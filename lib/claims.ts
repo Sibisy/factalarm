@@ -1,0 +1,168 @@
+import { z } from "zod";
+import { ensureProfile } from "./auth";
+import { CATEGORIES } from "./categories";
+import { STAGES } from "./stage-labels";
+import { createClient } from "./supabase/client";
+import { isInstagramUrl, normalizeUrl } from "./url";
+
+const CLAIM_COLUMNS = "id, text, category, stage, created_at, post:posts(raw_url)";
+const UNIQUE_VIOLATION = "23505";
+
+const claimSchema = z.object({
+  id: z.string().uuid(),
+  text: z.string(),
+  category: z.string(),
+  stage: z.enum(STAGES),
+  created_at: z.string(),
+  post: z.object({ raw_url: z.string() }),
+});
+
+export type Claim = z.infer<typeof claimSchema>;
+
+export const newClaimSchema = z.object({
+  url: z.string().url("링크를 확인해 주세요."),
+  text: z
+    .string()
+    .trim()
+    .min(1, "궁금한 내용을 적어 주세요.")
+    .max(300, "300자 안으로 적어 주세요.")
+    .refine((text) => !text.includes("○"), "○○ 부분을 채워 주세요."),
+  category: z.enum(CATEGORIES.map(({ value }) => value) as [string, ...string[]]),
+});
+
+export type NewClaim = z.infer<typeof newClaimSchema>;
+
+export async function listMyClaims(): Promise<Claim[]> {
+  await ensureProfile();
+
+  const { data, error } = await createClient()
+    .from("claim_followers")
+    .select(`created_at, claim:claims(${CLAIM_COLUMNS})`)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+
+  return z.array(z.object({ claim: claimSchema })).parse(data).map(({ claim }) => claim);
+}
+
+export async function getClaim(id: string): Promise<Claim | null> {
+  await ensureProfile();
+
+  const { data, error } = await createClient()
+    .from("claims")
+    .select(CLAIM_COLUMNS)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+
+  return data ? claimSchema.parse(data) : null;
+}
+
+export async function getFollowerCount(claimId: string): Promise<number> {
+  const { data, error } = await createClient().rpc("claim_follower_count", {
+    target_claim_id: claimId,
+  });
+  if (error) throw error;
+
+  return z.number().parse(data);
+}
+
+export type ExistingPost = {
+  followers: number;
+  claims: { id: string; text: string; followers: number }[];
+};
+
+// 같은 게시물이 이미 등록돼 있으면 그 주장들을 돌려준다.
+export async function findExistingPost(url: string): Promise<ExistingPost | null> {
+  await ensureProfile();
+  const supabase = createClient();
+
+  const { data, error } = await supabase
+    .from("posts")
+    .select("id, claims(id, text)")
+    .eq("normalized_url", normalizeUrl(url))
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+
+  const post = z
+    .object({
+      id: z.string().uuid(),
+      claims: z.array(z.object({ id: z.string().uuid(), text: z.string() })),
+    })
+    .parse(data);
+  if (post.claims.length === 0) return null;
+
+  const { data: followers, error: countError } = await supabase.rpc("post_follower_count", {
+    target_post_id: post.id,
+  });
+  if (countError) throw countError;
+
+  return {
+    followers: z.number().parse(followers),
+    claims: await Promise.all(
+      post.claims.map(async (claim) => ({
+        ...claim,
+        followers: await getFollowerCount(claim.id),
+      })),
+    ),
+  };
+}
+
+export async function followClaim(claimId: string): Promise<void> {
+  const profile = await ensureProfile();
+
+  const { error } = await createClient()
+    .from("claim_followers")
+    .insert({ claim_id: claimId, user_id: profile.id });
+  // 이미 팔로우한 주장이면 그대로 둔다.
+  if (error && error.code !== UNIQUE_VIOLATION) throw error;
+}
+
+async function findOrCreatePost(rawUrl: string): Promise<string> {
+  const supabase = createClient();
+  const normalizedUrl = normalizeUrl(rawUrl);
+
+  const findPost = () =>
+    supabase.from("posts").select("id").eq("normalized_url", normalizedUrl).maybeSingle();
+
+  const { data: existing, error: findError } = await findPost();
+  if (findError) throw findError;
+  if (existing) return existing.id;
+
+  const { data: created, error: createError } = await supabase
+    .from("posts")
+    .insert({
+      normalized_url: normalizedUrl,
+      raw_url: rawUrl,
+      platform: isInstagramUrl(rawUrl) ? "instagram" : "other",
+    })
+    .select("id")
+    .single();
+  if (!createError) return created.id;
+  if (createError.code !== UNIQUE_VIOLATION) throw createError;
+
+  // 그사이 다른 학생이 같은 게시물을 먼저 등록한 경우
+  const { data: raced, error: retryError } = await findPost();
+  if (retryError || !raced) throw retryError ?? createError;
+  return raced.id;
+}
+
+export async function registerClaim({ url, text, category }: NewClaim): Promise<string> {
+  const profile = await ensureProfile();
+  const supabase = createClient();
+  const postId = await findOrCreatePost(url);
+
+  const { data: claim, error: claimError } = await supabase
+    .from("claims")
+    .insert({ post_id: postId, text, category, created_by: profile.id })
+    .select("id")
+    .single();
+  if (claimError) throw claimError;
+
+  const { error: followError } = await supabase
+    .from("claim_followers")
+    .insert({ claim_id: claim.id, user_id: profile.id });
+  if (followError) throw followError;
+
+  return claim.id;
+}

@@ -1,0 +1,154 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getClaim, getFollowerCount } from "@/lib/claims";
+import { formatDate } from "@/lib/format";
+import {
+  SAMPLE_CLAIMS,
+  type Relation,
+  type SampleArticle,
+  type TimelineItem,
+} from "@/lib/sample-claims";
+import type { Stage } from "@/lib/stage-labels";
+import { StageBadge } from "./stage-badge";
+
+type View = {
+  text: string;
+  stage: Stage;
+  originalUrl: string | null;
+  followers: number;
+  independentSources: number;
+  articles: SampleArticle[];
+  timeline: TimelineItem[];
+  isSample: boolean;
+};
+
+type State = { status: "loading" } | { status: "missing" } | { status: "error" } | { status: "ready"; view: View };
+
+const RELATION_LABELS: Record<Relation, { label: string; color: string }> = {
+  refutes: { label: "반박", color: "bg-red-100 text-red-800" },
+  supports: { label: "지지", color: "bg-blue-100 text-blue-800" },
+  pending: { label: "판단 보류", color: "bg-slate-200 text-slate-800" },
+};
+
+async function loadView(id: string): Promise<View | null> {
+  const sample = SAMPLE_CLAIMS.find((claim) => claim.id === id);
+  if (sample) return { ...sample, originalUrl: null, isSample: true };
+
+  // 주소가 잘못되었으면 DB가 오류를 내므로 미리 걸러낸다.
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+
+  const claim = await getClaim(id);
+  if (!claim) return null;
+
+  return {
+    text: claim.text,
+    stage: claim.stage,
+    originalUrl: claim.post.raw_url,
+    followers: await getFollowerCount(id),
+    independentSources: 0,
+    articles: [],
+    timeline: [{ date: claim.created_at, message: "게시물을 등록했어요" }],
+    isSample: false,
+  };
+}
+
+export function ClaimDetail({ id }: { id: string }) {
+  const [state, setState] = useState<State>({ status: "loading" });
+
+  useEffect(() => {
+    loadView(id)
+      .then((view) => setState(view ? { status: "ready", view } : { status: "missing" }))
+      .catch((error) => {
+        console.error("상세 불러오기 실패", error);
+        setState({ status: "error" });
+      });
+  }, [id]);
+
+  if (state.status === "loading") return <Notice>불러오는 중이에요…</Notice>;
+  if (state.status === "missing") return <Notice>게시물을 찾을 수 없어요.</Notice>;
+  if (state.status === "error") {
+    return <Notice>불러오지 못했어요. 잠시 후 다시 열어 주세요.</Notice>;
+  }
+
+  const { view } = state;
+
+  return (
+    <div className="space-y-6">
+      {view.isSample && <Notice>화면 모양을 보여주는 예시예요. 언론사와 기사는 모두 가상이에요.</Notice>}
+
+      <section className="space-y-3">
+        <StageBadge stage={view.stage} />
+        <h1 className="text-xl font-bold">{view.text}</h1>
+        <p className="text-sm text-slate-600">{view.followers}명이 궁금해함</p>
+        {view.originalUrl && (
+          <a
+            href={view.originalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block font-semibold text-blue-600 underline"
+          >
+            원본 게시물 보기
+          </a>
+        )}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-bold">기사</h2>
+        {view.articles.length === 0 ? (
+          <p className="mt-2 text-slate-600">관련 기사를 찾으면 여기에 보여 드릴게요.</p>
+        ) : (
+          <>
+            <p className="mt-1 text-sm text-slate-600">
+              기사 {view.articles.length}건 · 독립 출처 {view.independentSources}곳
+            </p>
+            <ul className="mt-3 space-y-3">
+              {view.articles.map((article) => (
+                <ArticleItem key={`${article.press}-${article.date}`} article={article} />
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-bold">타임라인</h2>
+        <ol className="mt-3 space-y-3 border-l-2 border-slate-200 pl-4">
+          {view.timeline.map(({ date, message }) => (
+            <li key={`${date}-${message}`}>
+              <p className="text-sm text-slate-500">{formatDate(date)}</p>
+              <p>{message}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}
+
+function ArticleItem({ article }: { article: SampleArticle }) {
+  const relation = RELATION_LABELS[article.relation];
+
+  return (
+    <li className="rounded-2xl border border-slate-200 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={`rounded-full px-2 py-0.5 text-sm font-semibold ${relation.color}`}>
+          {relation.label}
+        </span>
+        {article.isCorrection && (
+          <span className="rounded-full bg-purple-100 px-2 py-0.5 text-sm font-semibold text-purple-800">
+            정정보도
+          </span>
+        )}
+      </div>
+      <p className="mt-2">{article.summary}</p>
+      <p className="mt-1 text-sm text-slate-500">
+        {article.press} · {formatDate(article.date)}
+      </p>
+    </li>
+  );
+}
+
+function Notice({ children }: { children: string }) {
+  return <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">{children}</p>;
+}
