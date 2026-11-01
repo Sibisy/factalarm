@@ -36,7 +36,7 @@ npm run dev
 | `SUPABASE_SERVICE_ROLE_KEY` | 서버 전용 키. DB 전체를 다룰 수 있어 | Supabase API Keys의 secret 키 |
 | `OPENROUTER_API_KEY` | AI 호출 | OpenRouter (각자 발급 권장) |
 | `CLAUDE_MODEL` | AI 모델 이름 | `anthropic/claude-haiku-5.5` |
-| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 뉴스 검색 (8단계) | 네이버 개발자센터 |
+| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 뉴스 검색 (8단계) | 네이버 클라우드 NAVER API HUB |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | 푸시 알림 | 팀원에게 전달받기 |
 | `CRON_SECRET` | 예약 작업 보호 | 팀원에게 전달받기 |
 | `DEMO_MODE` | 시연 모드 | `true` |
