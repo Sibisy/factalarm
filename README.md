@@ -140,5 +140,5 @@ supabase/migrations/  DB 변경 SQL
 - [ ] 관련 있는 기사를 학생이 냈을 때 "판단 보류 · 학생 제출" 실제 확인
 - [ ] 복구 코드를 실제 폰 두 대로 확인
 - [ ] Vercel Cron이 매일 오전 9시에 자동 실행되는지 확인
-- [ ] 온보딩 화면과 전체 디자인 다듬기
+- [ ] 온보딩 화면과 전체 디자인을 다듬기
 - [ ] Vercel의 `VAPID_PRIVATE_KEY`, `CRON_SECRET`을 Secret 형식으로 변경
