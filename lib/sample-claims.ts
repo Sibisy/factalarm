@@ -1,3 +1,4 @@
+import type { Correction } from "./correction";
 import type { Stage } from "./stage-labels";
 
 // 4단계에서 기사 검색이 붙기 전까지 화면 모양을 보여주는 예시다.
@@ -20,9 +21,9 @@ export type SampleClaim = {
   stage: Stage;
   createdAt: string;
   followers: number;
-  independentSources: number;
   articles: SampleArticle[];
   timeline: TimelineItem[];
+  correction: Correction;
 };
 
 export const SAMPLE_CLAIMS: SampleClaim[] = [
@@ -32,7 +33,11 @@ export const SAMPLE_CLAIMS: SampleClaim[] = [
     stage: "REFUTED_MULTI",
     createdAt: "2026-10-20T09:00:00+09:00",
     followers: 12,
-    independentSources: 2,
+    correction: {
+      explanation:
+        "보도에 따르면 음료만으로 키가 크는 효과는 확인되지 않았어요. 제조사도 광고 문구의 근거가 부족했다며 내용을 바로잡았어요.",
+      signals: ["promotion", "sensational"],
+    },
     articles: [
       {
         press: "가상일보",
@@ -67,7 +72,11 @@ export const SAMPLE_CLAIMS: SampleClaim[] = [
     stage: "MIXED",
     createdAt: "2026-10-25T18:00:00+09:00",
     followers: 5,
-    independentSources: 2,
+    correction: {
+      explanation:
+        "등교 시간 변경안이 논의 중이라는 보도가 있지만, 교육 당국 관계자는 확정된 내용이 없다고 밝혔어요. 보도가 엇갈려서 더 지켜봐야 해요.",
+      signals: ["no_source", "hearsay"],
+    },
     articles: [
       {
         press: "샘플경제",

@@ -1,15 +1,16 @@
 import "server-only";
 import { z } from "zod";
 import { getSourceTier } from "@/config/sources";
-import { extractKeywords, judgeArticle, type ArticleJudgment } from "./ai";
+import { extractKeywords, judgeArticle, writeCorrection, type ArticleJudgment } from "./ai";
 import { now } from "./clock";
+import { correctionSchema, type Correction } from "./correction";
 import { getNewsProvider } from "./news";
 import type { NewsArticle, SearchContext } from "./news/types";
 import { getCheckNotification, WEEK_NOTICE_MESSAGE } from "./notifications";
 import { sendPushToFollowers } from "./push";
 import { getAgeInDays, getNextCheckAt, shouldSendWeekNotice } from "./schedule";
-import { computeStage, type Judgment } from "./stage";
-import { STAGE_LABELS, STAGES } from "./stage-labels";
+import { classifyEvidence, computeStage, needsCorrectionCard, type Judgment } from "./stage";
+import { STAGE_LABELS, STAGES, type Stage } from "./stage-labels";
 import { createAdminClient } from "./supabase/admin";
 
 const QUERY_SUFFIXES = ["정정보도", "반박", "사실무근", "오보", "팩트체크", "공식 확인"];
@@ -33,15 +34,18 @@ const claimRowSchema = z.object({
   demo_time_offset_hours: z.number(),
   search_keywords: z.array(z.string()).nullable(),
   week_notice_sent: z.boolean(),
+  correction: correctionSchema.nullable(),
 });
 
 const judgedRowSchema = z.object({
   relation: z.enum(["refutes", "supports", "unrelated", "mentions_only"]),
   confidence: z.number(),
+  summary: z.string().nullable(),
   is_official_statement: z.boolean(),
   article: z.object({
     url: z.string(),
     title: z.string(),
+    press: z.string().nullable(),
     domain: z.string(),
     source_tier: z.enum(["OFFICIAL", "FACTCHECK", "PRESS"]),
   }),
@@ -86,6 +90,35 @@ async function judgeAll(claim: string, articles: NewsArticle[]): Promise<Article
   return judgments;
 }
 
+// 새 소식이 있을 때만 다시 쓴다. AI가 실패하면 카드가 없어도 추적은 계속한다.
+async function updateCorrection({
+  text,
+  current,
+  stage,
+  hasNews,
+  judged,
+}: {
+  text: string;
+  current: Correction | null;
+  stage: Stage;
+  hasNews: boolean;
+  judged: z.infer<typeof judgedRowSchema>[];
+}): Promise<Correction | null> {
+  if (!needsCorrectionCard(stage)) return null;
+  if (current && !hasNews) return current;
+
+  const reports = judged
+    .filter((row) => ["refutes", "supports"].includes(classifyEvidence(toJudgment(row))))
+    .map(({ summary, article }) => `${article.press ?? article.domain}: ${summary ?? article.title}`);
+
+  try {
+    return await writeCorrection(text, reports);
+  } catch (error) {
+    console.error("바로잡기 카드 작성 실패", error);
+    return current;
+  }
+}
+
 // 요청이 동시에 와도 1차 검색은 한 번만 돈다. 실패하면 다음에 다시 시도할 수 있게 되돌린다.
 export async function runFirstCheck(claimId: string): Promise<void> {
   const supabase = createAdminClient();
@@ -117,7 +150,7 @@ export async function checkClaim(
   const { data: claimRow, error: claimError } = await supabase
     .from("claims")
     .select(
-      "id, text, stage, created_at, demo_time_offset_hours, search_keywords, week_notice_sent",
+      "id, text, stage, created_at, demo_time_offset_hours, search_keywords, week_notice_sent, correction",
     )
     .eq("id", claimId)
     .single();
@@ -136,7 +169,7 @@ export async function checkClaim(
     const { data, error } = await supabase
       .from("claim_articles")
       .select(
-        "relation, confidence, is_official_statement, article:articles(url, title, domain, source_tier)",
+        "relation, confidence, summary, is_official_statement, article:articles(url, title, press, domain, source_tier)",
       )
       .eq("claim_id", claimId);
     if (error) throw error;
@@ -189,7 +222,15 @@ export async function checkClaim(
     if (linkError) throw linkError;
   }
 
-  const stage = computeStage((await loadJudged()).map(toJudgment));
+  const judged = await loadJudged();
+  const stage = computeStage(judged.map(toJudgment));
+  const correction = await updateCorrection({
+    text: claim.text,
+    current: claim.correction,
+    stage,
+    hasNews: newArticles.length > 0 || stage !== claim.stage,
+    judged,
+  });
   const eventTime = checkedAt.toISOString();
   const events: Record<string, string>[] = [];
 
@@ -257,6 +298,7 @@ export async function checkClaim(
       next_check_at: getNextCheckAt(createdAt, checkedAt).toISOString(),
       search_keywords: keywords,
       week_notice_sent: claim.week_notice_sent || sendWeekNotice,
+      correction,
     })
     .eq("id", claimId);
   if (updateError) throw updateError;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { listMyClaims, type Claim } from "@/lib/claims";
+import { getRefutedPercent } from "@/lib/stats";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { ClaimCard } from "./claim-card";
 
@@ -39,19 +40,28 @@ export function MyClaims() {
     );
   }
 
+  const refutedPercent = getRefutedPercent(state.claims.map(({ stage }) => stage));
+
   return (
-    <ul className="space-y-3">
-      {state.claims.map((claim) => (
-        <li key={claim.id}>
-          <ClaimCard
-            id={claim.id}
-            text={claim.text}
-            stage={claim.stage}
-            createdAt={claim.created_at}
-          />
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-3">
+      {refutedPercent !== null && (
+        <p className="rounded-xl bg-blue-50 px-4 py-3 font-semibold">
+          내가 의심한 게시물 중 {refutedPercent}%가 반박됐어요
+        </p>
+      )}
+      <ul className="space-y-3">
+        {state.claims.map((claim) => (
+          <li key={claim.id}>
+            <ClaimCard
+              id={claim.id}
+              text={claim.text}
+              stage={claim.stage}
+              updatedAt={claim.last_checked_at ?? claim.created_at}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

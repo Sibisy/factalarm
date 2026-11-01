@@ -7,12 +7,12 @@ export function ClaimCard({
   id,
   text,
   stage,
-  createdAt,
+  updatedAt,
 }: {
   id: string;
   text: string;
   stage: Stage;
-  createdAt: string;
+  updatedAt: string;
 }) {
   return (
     <Link
@@ -22,7 +22,7 @@ export function ClaimCard({
       <p className="font-semibold">{text}</p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <StageBadge stage={stage} />
-        <span className="text-sm text-slate-500">{formatDate(createdAt)}</span>
+        <span className="text-sm text-slate-500">업데이트 {formatDate(updatedAt)}</span>
       </div>
     </Link>
   );

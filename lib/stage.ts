@@ -3,6 +3,17 @@ import type { Stage } from "./stage-labels";
 
 const MIN_CONFIDENCE = 0.7;
 
+export const REFUTED_STAGES: Stage[] = ["REFUTED_SINGLE", "REFUTED_MULTI", "OFFICIAL_REFUTED"];
+export const SUPPORTED_STAGES: Stage[] = [
+  "SUPPORTED_SINGLE",
+  "SUPPORTED_MULTI",
+  "OFFICIAL_CONFIRMED",
+];
+
+export function needsCorrectionCard(stage: Stage): boolean {
+  return REFUTED_STAGES.includes(stage) || stage === "MIXED";
+}
+
 export type Relation = "refutes" | "supports" | "unrelated" | "mentions_only";
 export type SourceTier = "OFFICIAL" | "FACTCHECK" | "PRESS";
 export type Evidence = "refutes" | "supports" | "pending" | "ignored";

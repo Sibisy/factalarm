@@ -9,7 +9,8 @@ import {
   requestFirstCheck,
   type ClaimArticle,
 } from "@/lib/claims";
-import { countIndependentSources } from "@/lib/clusters";
+import { clusterArticles } from "@/lib/clusters";
+import type { Correction } from "@/lib/correction";
 import { formatDate } from "@/lib/format";
 import {
   SAMPLE_CLAIMS,
@@ -19,19 +20,20 @@ import {
 } from "@/lib/sample-claims";
 import { classifyEvidence, hasOpposingReports, type Judgment } from "@/lib/stage";
 import type { Stage } from "@/lib/stage-labels";
+import { CorrectionCard, type CorrectionSource } from "./correction-card";
 import { DemoPanel } from "./demo-panel";
 import { StageBadge } from "./stage-badge";
 
-type ArticleView = SampleArticle & { url?: string };
+type ArticleView = SampleArticle & { url?: string; title: string; domain: string };
 
 type View = {
   text: string;
   stage: Stage;
   originalUrl: string | null;
   followers: number;
-  independentSources: number;
   articles: ArticleView[];
   timeline: TimelineItem[];
+  correction: Correction | null;
   hasOpposing: boolean;
   isSample: boolean;
 };
@@ -55,9 +57,28 @@ function toJudgment({ relation, confidence, is_official_statement, article }: Cl
   };
 }
 
+function getCorrectionSources(articles: ArticleView[]): CorrectionSource[] {
+  const sources = articles
+    .filter(({ relation }) => relation !== "pending")
+    .map(({ press, url }) => [press, { press, url }] as const);
+  return [...new Map(sources).values()];
+}
+
 async function loadView(id: string): Promise<View | null> {
   const sample = SAMPLE_CLAIMS.find((claim) => claim.id === id);
-  if (sample) return { ...sample, originalUrl: null, hasOpposing: false, isSample: true };
+  if (sample) {
+    return {
+      ...sample,
+      articles: sample.articles.map((article) => ({
+        ...article,
+        title: article.summary,
+        domain: article.press,
+      })),
+      originalUrl: null,
+      hasOpposing: false,
+      isSample: true,
+    };
+  }
 
   // 주소가 잘못되었으면 DB가 오류를 내므로 미리 걸러낸다.
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
@@ -86,8 +107,10 @@ async function loadView(id: string): Promise<View | null> {
     stage: claim.stage,
     originalUrl: claim.post.raw_url,
     followers,
-    independentSources: countIndependentSources(related.map(({ judgment }) => judgment)),
+    correction: claim.correction,
     articles: related.map(({ claimArticle, evidence }) => ({
+      title: claimArticle.article.title,
+      domain: claimArticle.article.domain,
       press: claimArticle.article.press ?? claimArticle.article.domain,
       date: claimArticle.article.published_at ?? "",
       summary: claimArticle.summary ?? claimArticle.article.title,
@@ -124,6 +147,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
   }
 
   const { view } = state;
+  const clusters = clusterArticles(view.articles);
 
   return (
     <div className="space-y-6">
@@ -150,6 +174,13 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
         <DemoPanel claimId={id} onChecked={() => setVersion((current) => current + 1)} />
       )}
 
+      {view.correction && (
+        <CorrectionCard
+          correction={view.correction}
+          sources={getCorrectionSources(view.articles)}
+        />
+      )}
+
       <section>
         <h2 className="text-lg font-bold">기사</h2>
         {view.articles.length === 0 ? (
@@ -157,11 +188,11 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
         ) : (
           <>
             <p className="mt-1 text-sm text-slate-600">
-              기사 {view.articles.length}건 · 독립 출처 {view.independentSources}곳
+              기사 {view.articles.length}건 · 독립 출처 {clusters.length}곳
             </p>
             <ul className="mt-3 space-y-3">
-              {view.articles.map((article) => (
-                <ArticleItem key={`${article.press}-${article.date}`} article={article} />
+              {clusters.map(([first, ...others]) => (
+                <ArticleGroup key={`${first.press}-${first.date}`} first={first} others={others} />
               ))}
             </ul>
           </>
@@ -183,11 +214,31 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
   );
 }
 
+function ArticleGroup({ first, others }: { first: ArticleView; others: ArticleView[] }) {
+  return (
+    <li className="rounded-2xl border border-slate-200 px-4 py-3">
+      <ArticleItem article={first} />
+      {others.length > 0 && (
+        <details className="mt-3 border-t border-slate-200 pt-3">
+          <summary className="text-sm font-semibold text-slate-600">
+            비슷한 기사 {others.length}건 더 보기
+          </summary>
+          <div className="mt-3 space-y-4">
+            {others.map((article) => (
+              <ArticleItem key={`${article.press}-${article.date}`} article={article} />
+            ))}
+          </div>
+        </details>
+      )}
+    </li>
+  );
+}
+
 function ArticleItem({ article }: { article: ArticleView }) {
   const relation = RELATION_LABELS[article.relation];
 
   return (
-    <li className="rounded-2xl border border-slate-200 px-4 py-3">
+    <div>
       <div className="flex flex-wrap items-center gap-2">
         <span className={`rounded-full px-2 py-0.5 text-sm font-semibold ${relation.color}`}>
           {relation.label}
@@ -212,7 +263,7 @@ function ArticleItem({ article }: { article: ArticleView }) {
           원문 보기
         </a>
       )}
-    </li>
+    </div>
   );
 }
 

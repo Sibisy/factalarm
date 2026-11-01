@@ -35,7 +35,7 @@ export default function HomePage() {
                 id={claim.id}
                 text={claim.text}
                 stage={claim.stage}
-                createdAt={claim.createdAt}
+                updatedAt={claim.createdAt}
               />
             </li>
           ))}

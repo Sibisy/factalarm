@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { classifyEvidence, computeStage, hasOpposingReports, type Judgment } from "./stage";
+import {
+  classifyEvidence,
+  computeStage,
+  hasOpposingReports,
+  needsCorrectionCard,
+  type Judgment,
+} from "./stage";
 
 const TITLES: Record<string, string> = {
   a: "서울에서 열린 첫 행사",
@@ -77,6 +83,22 @@ describe("computeStage", () => {
   ])("%s", (_, judgments, expected) => {
     expect(computeStage(judgments)).toBe(expected);
   });
+});
+
+describe("needsCorrectionCard", () => {
+  it.each(["REFUTED_SINGLE", "REFUTED_MULTI", "OFFICIAL_REFUTED", "MIXED"] as const)(
+    "%s는 보여준다",
+    (stage) => {
+      expect(needsCorrectionCard(stage)).toBe(true);
+    },
+  );
+
+  it.each(["CHECKING", "RELATED_ONLY", "SUPPORTED_MULTI", "OFFICIAL_CONFIRMED"] as const)(
+    "%s는 보여주지 않는다",
+    (stage) => {
+      expect(needsCorrectionCard(stage)).toBe(false);
+    },
+  );
 });
 
 describe("hasOpposingReports", () => {
