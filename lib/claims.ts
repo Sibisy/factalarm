@@ -5,7 +5,7 @@ import { STAGES } from "./stage-labels";
 import { createClient } from "./supabase/client";
 import { isInstagramUrl, normalizeUrl } from "./url";
 
-const CLAIM_COLUMNS = "id, text, category, stage, created_at, post:posts(raw_url)";
+const CLAIM_COLUMNS = "id, text, category, stage, created_at, last_checked_at, post:posts(raw_url)";
 const UNIQUE_VIOLATION = "23505";
 
 const claimSchema = z.object({
@@ -14,10 +14,33 @@ const claimSchema = z.object({
   category: z.string(),
   stage: z.enum(STAGES),
   created_at: z.string(),
+  last_checked_at: z.string().nullable(),
   post: z.object({ raw_url: z.string() }),
 });
 
 export type Claim = z.infer<typeof claimSchema>;
+
+const claimArticleSchema = z.object({
+  relation: z.enum(["refutes", "supports", "unrelated", "mentions_only"]),
+  confidence: z.number(),
+  summary: z.string().nullable(),
+  is_correction_notice: z.boolean(),
+  is_official_statement: z.boolean(),
+  article: z.object({
+    url: z.string(),
+    title: z.string(),
+    press: z.string().nullable(),
+    domain: z.string(),
+    published_at: z.string().nullable(),
+    source_tier: z.enum(["OFFICIAL", "FACTCHECK", "PRESS"]),
+  }),
+});
+
+export type ClaimArticle = z.infer<typeof claimArticleSchema>;
+
+const timelineEventSchema = z.object({ message: z.string(), created_at: z.string() });
+
+export type TimelineEvent = z.infer<typeof timelineEventSchema>;
 
 export const newClaimSchema = z.object({
   url: z.string().url("링크를 확인해 주세요."),
@@ -55,6 +78,45 @@ export async function getClaim(id: string): Promise<Claim | null> {
   if (error) throw error;
 
   return data ? claimSchema.parse(data) : null;
+}
+
+export async function listClaimArticles(claimId: string): Promise<ClaimArticle[]> {
+  const { data, error } = await createClient()
+    .from("claim_articles")
+    .select(
+      "relation, confidence, summary, is_correction_notice, is_official_statement, article:articles(url, title, press, domain, published_at, source_tier)",
+    )
+    .eq("claim_id", claimId);
+  if (error) throw error;
+
+  return z.array(claimArticleSchema).parse(data);
+}
+
+export async function listTimeline(claimId: string): Promise<TimelineEvent[]> {
+  const { data, error } = await createClient()
+    .from("timeline_events")
+    .select("message, created_at")
+    .eq("claim_id", claimId)
+    .order("created_at");
+  if (error) throw error;
+
+  return z.array(timelineEventSchema).parse(data);
+}
+
+const pendingChecks = new Map<string, Promise<void>>();
+
+// 실패해도 화면은 보여주고, 다음에 열 때 다시 시도한다.
+export function requestFirstCheck(claimId: string): Promise<void> {
+  const pending = pendingChecks.get(claimId);
+  if (pending) return pending;
+
+  const check = fetch(`/api/claims/${claimId}/check`, { method: "POST" })
+    .then((response) => {
+      if (!response.ok) console.error("1차 검색 실패", response.status);
+    })
+    .finally(() => pendingChecks.delete(claimId));
+  pendingChecks.set(claimId, check);
+  return check;
 }
 
 export async function getFollowerCount(claimId: string): Promise<number> {

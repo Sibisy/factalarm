@@ -16,7 +16,7 @@
 - TypeScript를 쓰고, AI 응답과 외부 입력은 zod로 검증한다.
 - 현재 시각은 반드시 `lib/clock.ts`를 통해 얻는다 (시연용 시간 넘기기 때문).
 - 뉴스 검색은 `NewsProvider` 인터페이스로만 호출한다 (`NaverNewsProvider`, `MockNewsProvider`).
-- Claude API 호출은 `lib/ai.ts`에 모은다. 모델명은 환경변수 `CLAUDE_MODEL`에서 읽는다.
+- Claude 호출(OpenRouter 경유)은 `lib/ai.ts`에 모은다. 모델명은 환경변수 `CLAUDE_MODEL`에서 읽는다.
 - API 키는 서버 코드에서만 쓰고 브라우저로 보내지 않는다. `.env.example`을 항상 최신으로 유지한다.
 - 다음 로직은 순수 함수로 만들고 단위 테스트를 작성한다:
   URL 정규화, 출처 묶기(독립성), 증거 단계 계산, 추적 일정 계산.

@@ -1,0 +1,235 @@
+import "server-only";
+import { z } from "zod";
+import { getSourceTier } from "@/config/sources";
+import { extractKeywords, judgeArticle, type ArticleJudgment } from "./ai";
+import { now } from "./clock";
+import { getNewsProvider } from "./news";
+import type { NewsArticle, SearchContext } from "./news/types";
+import { computeStage, type Judgment } from "./stage";
+import { STAGE_LABELS, STAGES } from "./stage-labels";
+import { createAdminClient } from "./supabase/admin";
+
+const QUERY_SUFFIXES = ["정정보도", "반박", "사실무근", "오보", "팩트체크", "공식 확인"];
+const MAX_ARTICLES_PER_RUN = 20;
+const JUDGE_BATCH_SIZE = 4;
+
+// AI가 응답하지 못하면 기사를 버리지 않고 판단 보류로 남긴다.
+const HELD_JUDGMENT: ArticleJudgment = {
+  relation: "mentions_only",
+  confidence: 0,
+  summary_one_line: "자동 요약을 만들지 못했어요. 원문을 확인해 주세요.",
+  is_correction_notice: false,
+  is_official_statement: false,
+};
+
+const claimRowSchema = z.object({
+  id: z.string().uuid(),
+  text: z.string(),
+  stage: z.enum(STAGES),
+  created_at: z.string(),
+  demo_time_offset_hours: z.number(),
+  search_keywords: z.array(z.string()).nullable(),
+});
+
+const judgedRowSchema = z.object({
+  relation: z.enum(["refutes", "supports", "unrelated", "mentions_only"]),
+  confidence: z.number(),
+  is_official_statement: z.boolean(),
+  article: z.object({
+    url: z.string(),
+    title: z.string(),
+    domain: z.string(),
+    source_tier: z.enum(["OFFICIAL", "FACTCHECK", "PRESS"]),
+  }),
+});
+
+function toJudgment(row: z.infer<typeof judgedRowSchema>): Judgment {
+  return {
+    title: row.article.title,
+    domain: row.article.domain,
+    relation: row.relation,
+    confidence: row.confidence,
+    isOfficialStatement: row.is_official_statement,
+    sourceTier: row.article.source_tier,
+  };
+}
+
+async function searchArticles(keywords: string[], context: SearchContext): Promise<NewsArticle[]> {
+  const base = keywords.join(" ");
+  const queries = [base, ...QUERY_SUFFIXES.map((suffix) => `${base} ${suffix}`)];
+  const provider = getNewsProvider();
+
+  const results = await Promise.all(queries.map((query) => provider.search(query, context)));
+  return [...new Map(results.flat().map((article) => [article.url, article])).values()];
+}
+
+async function judgeAll(claim: string, articles: NewsArticle[]): Promise<ArticleJudgment[]> {
+  const judgments: ArticleJudgment[] = [];
+
+  for (let i = 0; i < articles.length; i += JUDGE_BATCH_SIZE) {
+    const batch = articles.slice(i, i + JUDGE_BATCH_SIZE);
+    judgments.push(
+      ...(await Promise.all(
+        batch.map((article) =>
+          judgeArticle(claim, article).catch((error) => {
+            console.error("기사 판정 실패", error);
+            return HELD_JUDGMENT;
+          }),
+        ),
+      )),
+    );
+  }
+  return judgments;
+}
+
+// 요청이 동시에 와도 1차 검색은 한 번만 돈다. 실패하면 다음에 다시 시도할 수 있게 되돌린다.
+export async function runFirstCheck(claimId: string): Promise<void> {
+  const supabase = createAdminClient();
+
+  const { data: started, error } = await supabase
+    .from("claims")
+    .update({ last_checked_at: now().toISOString() })
+    .eq("id", claimId)
+    .is("last_checked_at", null)
+    .select("id");
+  if (error) throw error;
+  if (started.length === 0) return;
+
+  try {
+    await checkClaim(claimId, { isFirstCheck: true });
+  } catch (checkError) {
+    await supabase.from("claims").update({ last_checked_at: null }).eq("id", claimId);
+    throw checkError;
+  }
+}
+
+// 주장 하나를 검색 → 판정 → 단계 계산 → 타임라인 기록까지 처리한다.
+export async function checkClaim(
+  claimId: string,
+  { isFirstCheck = false }: { isFirstCheck?: boolean } = {},
+): Promise<void> {
+  const supabase = createAdminClient();
+
+  const { data: claimRow, error: claimError } = await supabase
+    .from("claims")
+    .select("id, text, stage, created_at, demo_time_offset_hours, search_keywords")
+    .eq("id", claimId)
+    .single();
+  if (claimError) throw claimError;
+
+  const claim = claimRowSchema.parse(claimRow);
+  const checkedAt = now(claim.demo_time_offset_hours);
+  const keywords = claim.search_keywords ?? (await extractKeywords(claim.text));
+
+  const found = await searchArticles(keywords, {
+    claimCreatedAt: new Date(claim.created_at),
+    now: checkedAt,
+  });
+
+  const loadJudged = async () => {
+    const { data, error } = await supabase
+      .from("claim_articles")
+      .select(
+        "relation, confidence, is_official_statement, article:articles(url, title, domain, source_tier)",
+      )
+      .eq("claim_id", claimId);
+    if (error) throw error;
+    return z.array(judgedRowSchema).parse(data);
+  };
+
+  const judgedUrls = new Set((await loadJudged()).map(({ article }) => article.url));
+  const newArticles = found
+    .filter(({ url }) => !judgedUrls.has(url))
+    .slice(0, MAX_ARTICLES_PER_RUN);
+  const judgments = await judgeAll(claim.text, newArticles);
+
+  for (const [index, article] of newArticles.entries()) {
+    const judgment = judgments[index];
+    const { data: saved, error: articleError } = await supabase
+      .from("articles")
+      .upsert(
+        {
+          url: article.url,
+          title: article.title,
+          description: article.description,
+          press: article.press,
+          domain: article.domain,
+          published_at: article.publishedAt,
+          source_tier: getSourceTier(
+            article.domain,
+            article.title,
+            judgment.is_official_statement,
+          ),
+        },
+        { onConflict: "url" },
+      )
+      .select("id")
+      .single();
+    if (articleError) throw articleError;
+
+    const { error: linkError } = await supabase.from("claim_articles").upsert(
+      {
+        claim_id: claimId,
+        article_id: saved.id,
+        relation: judgment.relation,
+        confidence: judgment.confidence,
+        summary: judgment.summary_one_line,
+        is_correction_notice: judgment.is_correction_notice,
+        is_official_statement: judgment.is_official_statement,
+        judged_at: checkedAt.toISOString(),
+      },
+      { onConflict: "claim_id,article_id", ignoreDuplicates: true },
+    );
+    if (linkError) throw linkError;
+  }
+
+  const stage = computeStage((await loadJudged()).map(toJudgment));
+  const eventTime = checkedAt.toISOString();
+  const events: Record<string, string>[] = [];
+
+  if (isFirstCheck) {
+    events.push({
+      claim_id: claimId,
+      type: "registered",
+      message: "게시물을 등록했어요",
+      created_at: claim.created_at,
+    });
+  }
+  if (newArticles.length > 0) {
+    events.push({
+      claim_id: claimId,
+      type: "articles_found",
+      message: `새 기사 ${newArticles.length}건을 찾았어요`,
+      created_at: eventTime,
+    });
+  }
+  if (judgments.some(({ is_correction_notice }) => is_correction_notice)) {
+    events.push({
+      claim_id: claimId,
+      type: "correction_found",
+      message: "정정보도가 나왔어요",
+      created_at: eventTime,
+    });
+  }
+  if (stage !== claim.stage) {
+    events.push({
+      claim_id: claimId,
+      type: "stage_changed",
+      from_stage: claim.stage,
+      to_stage: stage,
+      message: `단계가 바뀌었어요: ${STAGE_LABELS[stage].label}`,
+      created_at: eventTime,
+    });
+  }
+
+  for (const event of events) {
+    const { error } = await supabase.from("timeline_events").insert(event);
+    if (error) throw error;
+  }
+
+  const { error: updateError } = await supabase
+    .from("claims")
+    .update({ stage, last_checked_at: eventTime, search_keywords: keywords })
+    .eq("id", claimId);
+  if (updateError) throw updateError;
+}

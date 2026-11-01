@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getClaim, getFollowerCount } from "@/lib/claims";
+import {
+  getClaim,
+  getFollowerCount,
+  listClaimArticles,
+  listTimeline,
+  requestFirstCheck,
+  type ClaimArticle,
+} from "@/lib/claims";
+import { countIndependentSources } from "@/lib/clusters";
 import { formatDate } from "@/lib/format";
 import {
   SAMPLE_CLAIMS,
@@ -9,8 +17,11 @@ import {
   type SampleArticle,
   type TimelineItem,
 } from "@/lib/sample-claims";
+import { classifyEvidence, hasOpposingReports, type Judgment } from "@/lib/stage";
 import type { Stage } from "@/lib/stage-labels";
 import { StageBadge } from "./stage-badge";
+
+type ArticleView = SampleArticle & { url?: string };
 
 type View = {
   text: string;
@@ -18,8 +29,9 @@ type View = {
   originalUrl: string | null;
   followers: number;
   independentSources: number;
-  articles: SampleArticle[];
+  articles: ArticleView[];
   timeline: TimelineItem[];
+  hasOpposing: boolean;
   isSample: boolean;
 };
 
@@ -31,24 +43,62 @@ const RELATION_LABELS: Record<Relation, { label: string; color: string }> = {
   pending: { label: "판단 보류", color: "bg-slate-200 text-slate-800" },
 };
 
+function toJudgment({ relation, confidence, is_official_statement, article }: ClaimArticle): Judgment {
+  return {
+    title: article.title,
+    domain: article.domain,
+    relation,
+    confidence,
+    isOfficialStatement: is_official_statement,
+    sourceTier: article.source_tier,
+  };
+}
+
 async function loadView(id: string): Promise<View | null> {
   const sample = SAMPLE_CLAIMS.find((claim) => claim.id === id);
-  if (sample) return { ...sample, originalUrl: null, isSample: true };
+  if (sample) return { ...sample, originalUrl: null, hasOpposing: false, isSample: true };
 
   // 주소가 잘못되었으면 DB가 오류를 내므로 미리 걸러낸다.
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
 
-  const claim = await getClaim(id);
+  let claim = await getClaim(id);
   if (!claim) return null;
+
+  if (!claim.last_checked_at) {
+    await requestFirstCheck(id);
+    claim = (await getClaim(id)) ?? claim;
+  }
+
+  const [claimArticles, events, followers] = await Promise.all([
+    listClaimArticles(id),
+    listTimeline(id),
+    getFollowerCount(id),
+  ]);
+
+  const related = claimArticles
+    .map((claimArticle) => ({ claimArticle, judgment: toJudgment(claimArticle) }))
+    .map((item) => ({ ...item, evidence: classifyEvidence(item.judgment) }))
+    .filter(({ evidence }) => evidence !== "ignored");
 
   return {
     text: claim.text,
     stage: claim.stage,
     originalUrl: claim.post.raw_url,
-    followers: await getFollowerCount(id),
-    independentSources: 0,
-    articles: [],
-    timeline: [{ date: claim.created_at, message: "게시물을 등록했어요" }],
+    followers,
+    independentSources: countIndependentSources(related.map(({ judgment }) => judgment)),
+    articles: related.map(({ claimArticle, evidence }) => ({
+      press: claimArticle.article.press ?? claimArticle.article.domain,
+      date: claimArticle.article.published_at ?? "",
+      summary: claimArticle.summary ?? claimArticle.article.title,
+      relation: evidence as Relation,
+      isCorrection: claimArticle.is_correction_notice,
+      url: claimArticle.article.url,
+    })),
+    timeline:
+      events.length > 0
+        ? events.map(({ created_at, message }) => ({ date: created_at, message }))
+        : [{ date: claim.created_at, message: "게시물을 등록했어요" }],
+    hasOpposing: hasOpposingReports(claim.stage, claimArticles.map(toJudgment)),
     isSample: false,
   };
 }
@@ -65,7 +115,7 @@ export function ClaimDetail({ id }: { id: string }) {
       });
   }, [id]);
 
-  if (state.status === "loading") return <Notice>불러오는 중이에요…</Notice>;
+  if (state.status === "loading") return <Notice>기사를 확인하는 중이에요…</Notice>;
   if (state.status === "missing") return <Notice>게시물을 찾을 수 없어요.</Notice>;
   if (state.status === "error") {
     return <Notice>불러오지 못했어요. 잠시 후 다시 열어 주세요.</Notice>;
@@ -79,6 +129,7 @@ export function ClaimDetail({ id }: { id: string }) {
 
       <section className="space-y-3">
         <StageBadge stage={view.stage} />
+        {view.hasOpposing && <p className="text-sm text-slate-600">다른 보도도 있어요</p>}
         <h1 className="text-xl font-bold">{view.text}</h1>
         <p className="text-sm text-slate-600">{view.followers}명이 궁금해함</p>
         {view.originalUrl && (
@@ -96,7 +147,7 @@ export function ClaimDetail({ id }: { id: string }) {
       <section>
         <h2 className="text-lg font-bold">기사</h2>
         {view.articles.length === 0 ? (
-          <p className="mt-2 text-slate-600">관련 기사를 찾으면 여기에 보여 드릴게요.</p>
+          <p className="mt-2 text-slate-600">아직 찾은 기사가 없어요. 찾으면 여기에 보여 드릴게요.</p>
         ) : (
           <>
             <p className="mt-1 text-sm text-slate-600">
@@ -114,8 +165,8 @@ export function ClaimDetail({ id }: { id: string }) {
       <section>
         <h2 className="text-lg font-bold">타임라인</h2>
         <ol className="mt-3 space-y-3 border-l-2 border-slate-200 pl-4">
-          {view.timeline.map(({ date, message }) => (
-            <li key={`${date}-${message}`}>
+          {view.timeline.map(({ date, message }, index) => (
+            <li key={`${index}-${date}`}>
               <p className="text-sm text-slate-500">{formatDate(date)}</p>
               <p>{message}</p>
             </li>
@@ -126,7 +177,7 @@ export function ClaimDetail({ id }: { id: string }) {
   );
 }
 
-function ArticleItem({ article }: { article: SampleArticle }) {
+function ArticleItem({ article }: { article: ArticleView }) {
   const relation = RELATION_LABELS[article.relation];
 
   return (
@@ -143,8 +194,18 @@ function ArticleItem({ article }: { article: SampleArticle }) {
       </div>
       <p className="mt-2">{article.summary}</p>
       <p className="mt-1 text-sm text-slate-500">
-        {article.press} · {formatDate(article.date)}
+        {article.press} · {article.date ? formatDate(article.date) : "날짜 미상"}
       </p>
+      {article.url && (
+        <a
+          href={article.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-block text-sm font-semibold text-blue-600 underline"
+        >
+          원문 보기
+        </a>
+      )}
     </li>
   );
 }
