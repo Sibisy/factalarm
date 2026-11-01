@@ -56,7 +56,7 @@ export function EvidenceForm({ claimId, onAdded }: { claimId: string; onAdded: (
 
     if (result === "checked") {
       setUrl("");
-      setMessage("기사를 확인했어요. 고마워요!");
+      setMessage("확인했어요. 이 게시물과 관련 있는 기사면 목록에 보여 드려요.");
       onAdded();
     } else {
       setMessage(EVIDENCE_MESSAGES[result]);
@@ -67,7 +67,10 @@ export function EvidenceForm({ claimId, onAdded }: { claimId: string; onAdded: (
     <details className="rounded-2xl border border-slate-200 px-4 py-3">
       <summary className="font-semibold">근거 기사 추가하기</summary>
       <form onSubmit={handleSubmit} className="mt-3 space-y-3">
-        <p className="text-sm text-slate-600">기사 링크를 내면 같은 기준으로 확인해요. 이름은 표시되지 않아요.</p>
+        <p className="text-sm text-slate-600">
+          낸 기사는 &apos;판단 보류&apos;로 함께 보여 줘요. 이름은 표시되지 않고, 증거 단계에는
+          반영되지 않아요.
+        </p>
         <input
           value={url}
           onChange={(event) => setUrl(event.target.value)}

@@ -31,6 +31,22 @@ export function classifyEvidence({ relation, confidence }: Judgment): Evidence {
   return relation;
 }
 
+type SubmittedJudgment = {
+  relation: Relation;
+  is_correction_notice: boolean;
+  is_official_statement: boolean;
+};
+
+// 누구나 페이지를 만들어 낼 수 있으므로, 학생이 낸 기사의 판정은 믿지 않고 판단 보류로 둔다.
+export function holdSubmittedJudgment<T extends SubmittedJudgment>(judgment: T): T {
+  return {
+    ...judgment,
+    relation: judgment.relation === "unrelated" ? "unrelated" : "mentions_only",
+    is_correction_notice: false,
+    is_official_statement: false,
+  };
+}
+
 function isOfficial({ isOfficialStatement, sourceTier }: Judgment): boolean {
   return isOfficialStatement || sourceTier === "OFFICIAL";
 }

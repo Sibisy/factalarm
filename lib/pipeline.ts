@@ -9,7 +9,13 @@ import type { NewsArticle, SearchContext } from "./news/types";
 import { getCheckNotification, WEEK_NOTICE_MESSAGE } from "./notifications";
 import { sendPushToFollowers } from "./push";
 import { getAgeInDays, getNextCheckAt, shouldSendWeekNotice } from "./schedule";
-import { classifyEvidence, computeStage, needsCorrectionCard, type Judgment } from "./stage";
+import {
+  classifyEvidence,
+  computeStage,
+  holdSubmittedJudgment,
+  needsCorrectionCard,
+  type Judgment,
+} from "./stage";
 import { STAGE_LABELS, STAGES, type Stage } from "./stage-labels";
 import { createAdminClient } from "./supabase/admin";
 
@@ -42,6 +48,7 @@ const judgedRowSchema = z.object({
   confidence: z.number(),
   summary: z.string().nullable(),
   is_official_statement: z.boolean(),
+  is_submitted: z.boolean(),
   article: z.object({
     url: z.string(),
     title: z.string(),
@@ -173,7 +180,7 @@ export async function checkClaim(
     const { data, error } = await supabase
       .from("claim_articles")
       .select(
-        "relation, confidence, summary, is_official_statement, article:articles(url, title, press, domain, source_tier)",
+        "relation, confidence, summary, is_official_statement, is_submitted, article:articles(url, title, press, domain, source_tier)",
       )
       .eq("claim_id", claimId);
     if (error) throw error;
@@ -184,7 +191,10 @@ export async function checkClaim(
   const newArticles = found
     .filter(({ url }) => !judgedUrls.has(url))
     .slice(0, MAX_ARTICLES_PER_RUN);
-  const judgments = await judgeAll(claim.text, newArticles);
+  const isSubmitted = ({ url }: NewsArticle) => url === submittedArticle?.url;
+  const judgments = (await judgeAll(claim.text, newArticles)).map((judgment, index) =>
+    isSubmitted(newArticles[index]) ? holdSubmittedJudgment(judgment) : judgment,
+  );
 
   for (const [index, article] of newArticles.entries()) {
     const judgment = judgments[index];
@@ -219,6 +229,7 @@ export async function checkClaim(
         summary: judgment.summary_one_line,
         is_correction_notice: judgment.is_correction_notice,
         is_official_statement: judgment.is_official_statement,
+        is_submitted: isSubmitted(article),
         judged_at: checkedAt.toISOString(),
       },
       { onConflict: "claim_id,article_id", ignoreDuplicates: true },
@@ -226,7 +237,7 @@ export async function checkClaim(
     if (linkError) throw linkError;
   }
 
-  const judged = await loadJudged();
+  const judged = (await loadJudged()).filter(({ is_submitted }) => !is_submitted);
   const stage = computeStage(judged.map(toJudgment));
   const correction = await updateCorrection({
     text: claim.text,

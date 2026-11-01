@@ -3,6 +3,7 @@ import {
   classifyEvidence,
   computeStage,
   hasOpposingReports,
+  holdSubmittedJudgment,
   needsCorrectionCard,
   type Judgment,
 } from "./stage";
@@ -82,6 +83,22 @@ describe("computeStage", () => {
     ],
   ])("%s", (_, judgments, expected) => {
     expect(computeStage(judgments)).toBe(expected);
+  });
+});
+
+describe("holdSubmittedJudgment", () => {
+  const judged = { is_correction_notice: true, is_official_statement: true };
+
+  it.each(["refutes", "supports", "mentions_only"] as const)("%s도 판단 보류로 둔다", (relation) => {
+    expect(holdSubmittedJudgment({ ...judged, relation })).toEqual({
+      relation: "mentions_only",
+      is_correction_notice: false,
+      is_official_statement: false,
+    });
+  });
+
+  it("무관한 기사는 그대로 무관하다", () => {
+    expect(holdSubmittedJudgment({ ...judged, relation: "unrelated" }).relation).toBe("unrelated");
   });
 });
 

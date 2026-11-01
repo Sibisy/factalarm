@@ -26,7 +26,12 @@ import { CorrectionCard, type CorrectionSource } from "./correction-card";
 import { DemoPanel } from "./demo-panel";
 import { StageBadge } from "./stage-badge";
 
-type ArticleView = SampleArticle & { url?: string; title: string; domain: string };
+type ArticleView = SampleArticle & {
+  url?: string;
+  title: string;
+  domain: string;
+  isSubmitted?: boolean;
+};
 
 type View = {
   text: string;
@@ -122,6 +127,7 @@ async function loadView(id: string): Promise<View | null> {
       summary: claimArticle.summary ?? claimArticle.article.title,
       relation: evidence as Relation,
       isCorrection: claimArticle.is_correction_notice,
+      isSubmitted: claimArticle.is_submitted,
       url: claimArticle.article.url,
     })),
     timeline:
@@ -261,6 +267,11 @@ function ArticleItem({ article }: { article: ArticleView }) {
         {article.isCorrection && (
           <span className="rounded-full bg-purple-100 px-2 py-0.5 text-sm font-semibold text-purple-800">
             정정보도
+          </span>
+        )}
+        {article.isSubmitted && (
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-700">
+            학생 제출
           </span>
         )}
       </div>

@@ -11,7 +11,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const bodySchema = z.object({ url: z.string().url().max(2000) });
 
-// 학생이 낸 기사도 자동 검색과 같은 판정을 거친다. 제출자 이름은 화면에 보이지 않는다.
+// 학생이 낸 기사는 판단 보류로만 보여주고 단계에는 반영하지 않는다. 제출자 이름은 화면에 보이지 않는다.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const denied = await checkClaimAccess(id);

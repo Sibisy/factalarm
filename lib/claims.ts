@@ -29,6 +29,7 @@ const claimArticleSchema = z.object({
   summary: z.string().nullable(),
   is_correction_notice: z.boolean(),
   is_official_statement: z.boolean(),
+  is_submitted: z.boolean(),
   article: z.object({
     url: z.string(),
     title: z.string(),
@@ -87,7 +88,7 @@ export async function listClaimArticles(claimId: string): Promise<ClaimArticle[]
   const { data, error } = await createClient()
     .from("claim_articles")
     .select(
-      "relation, confidence, summary, is_correction_notice, is_official_statement, article:articles(url, title, press, domain, published_at, source_tier)",
+      "relation, confidence, summary, is_correction_notice, is_official_statement, is_submitted, article:articles(url, title, press, domain, published_at, source_tier)",
     )
     .eq("claim_id", claimId);
   if (error) throw error;
