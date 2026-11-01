@@ -143,7 +143,10 @@ export async function runFirstCheck(claimId: string): Promise<void> {
 // 주장 하나를 검색 → 판정 → 단계 계산 → 타임라인 기록까지 처리한다.
 export async function checkClaim(
   claimId: string,
-  { isFirstCheck = false }: { isFirstCheck?: boolean } = {},
+  {
+    isFirstCheck = false,
+    submittedArticle,
+  }: { isFirstCheck?: boolean; submittedArticle?: NewsArticle } = {},
 ): Promise<void> {
   const supabase = createAdminClient();
 
@@ -160,10 +163,11 @@ export async function checkClaim(
   const checkedAt = now(claim.demo_time_offset_hours);
   const keywords = claim.search_keywords ?? (await extractKeywords(claim.text));
 
-  const found = await searchArticles(keywords, {
+  const searched = await searchArticles(keywords, {
     claimCreatedAt: new Date(claim.created_at),
     now: checkedAt,
   });
+  const found = submittedArticle ? [submittedArticle, ...searched] : searched;
 
   const loadJudged = async () => {
     const { data, error } = await supabase
@@ -242,11 +246,12 @@ export async function checkClaim(
       created_at: claim.created_at,
     });
   }
-  if (newArticles.length > 0) {
+  const relatedCount = judgments.filter(({ relation }) => relation !== "unrelated").length;
+  if (relatedCount > 0) {
     events.push({
       claim_id: claimId,
       type: "articles_found",
-      message: `새 기사 ${newArticles.length}건을 찾았어요`,
+      message: `새 기사 ${relatedCount}건을 찾았어요`,
       created_at: eventTime,
     });
   }

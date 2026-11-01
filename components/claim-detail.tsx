@@ -10,6 +10,7 @@ import {
   type ClaimArticle,
 } from "@/lib/claims";
 import { clusterArticles } from "@/lib/clusters";
+import { isFollowingClaim } from "@/lib/community";
 import type { Correction } from "@/lib/correction";
 import { formatDate } from "@/lib/format";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/lib/sample-claims";
 import { classifyEvidence, hasOpposingReports, type Judgment } from "@/lib/stage";
 import type { Stage } from "@/lib/stage-labels";
+import { DisputeForm, EvidenceForm, FollowButton } from "./claim-actions";
 import { CorrectionCard, type CorrectionSource } from "./correction-card";
 import { DemoPanel } from "./demo-panel";
 import { StageBadge } from "./stage-badge";
@@ -36,6 +38,7 @@ type View = {
   correction: Correction | null;
   hasOpposing: boolean;
   isSample: boolean;
+  isFollowing: boolean;
 };
 
 type State = { status: "loading" } | { status: "missing" } | { status: "error" } | { status: "ready"; view: View };
@@ -77,6 +80,7 @@ async function loadView(id: string): Promise<View | null> {
       originalUrl: null,
       hasOpposing: false,
       isSample: true,
+      isFollowing: false,
     };
   }
 
@@ -86,7 +90,9 @@ async function loadView(id: string): Promise<View | null> {
   let claim = await getClaim(id);
   if (!claim) return null;
 
-  if (!claim.last_checked_at) {
+  const isFollowing = await isFollowingClaim(id);
+
+  if (!claim.last_checked_at && isFollowing) {
     await requestFirstCheck(id);
     claim = (await getClaim(id)) ?? claim;
   }
@@ -124,6 +130,7 @@ async function loadView(id: string): Promise<View | null> {
         : [{ date: claim.created_at, message: "게시물을 등록했어요" }],
     hasOpposing: hasOpposingReports(claim.stage, claimArticles.map(toJudgment)),
     isSample: false,
+    isFollowing,
   };
 }
 
@@ -148,6 +155,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
 
   const { view } = state;
   const clusters = clusterArticles(view.articles);
+  const reload = () => setVersion((current) => current + 1);
 
   return (
     <div className="space-y-6">
@@ -170,9 +178,9 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
         )}
       </section>
 
-      {demoMode && !view.isSample && (
-        <DemoPanel claimId={id} onChecked={() => setVersion((current) => current + 1)} />
-      )}
+      {!view.isSample && !view.isFollowing && <FollowButton claimId={id} onFollowed={reload} />}
+
+      {demoMode && view.isFollowing && <DemoPanel claimId={id} onChecked={reload} />}
 
       {view.correction && (
         <CorrectionCard
@@ -210,6 +218,13 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
           ))}
         </ol>
       </section>
+
+      {view.isFollowing && (
+        <section className="space-y-3">
+          <EvidenceForm claimId={id} onAdded={reload} />
+          <DisputeForm claimId={id} />
+        </section>
+      )}
     </div>
   );
 }

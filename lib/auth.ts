@@ -33,6 +33,10 @@ async function loadProfile(): Promise<Profile> {
   return profileSchema.parse(data);
 }
 
+export function clearProfileCache() {
+  pending = null;
+}
+
 // 화면이 동시에 여러 번 불러도 익명 계정이 하나만 만들어지게 한다.
 export function ensureProfile(): Promise<Profile> {
   pending ??= loadProfile().catch((error) => {
