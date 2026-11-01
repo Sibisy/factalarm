@@ -34,6 +34,7 @@ npm run dev
 | `NEXT_PUBLIC_SUPABASE_URL` | DB 주소 | Supabase 프로젝트 설정 |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 브라우저용 공개 키 | Supabase API Keys의 publishable 키 |
 | `SUPABASE_SERVICE_ROLE_KEY` | 서버 전용 키. DB 전체를 다룰 수 있어 | Supabase API Keys의 secret 키 |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | OpenAI 모델 호출. 키가 설정되어 있으면 OpenRouter보다 우선 사용 | OpenAI API 플랫폼 (`OPENAI_MODEL` 기본값: `gpt-4o-mini`) |
 | `OPENROUTER_API_KEY` | AI 호출 | OpenRouter (각자 발급 권장) |
 | `CLAUDE_MODEL` | AI 모델 이름 | `anthropic/claude-haiku-5.5` |
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 뉴스 검색 (8단계) | 네이버 개발자센터 |
@@ -42,6 +43,8 @@ npm run dev
 | `DEMO_MODE` | 시연 모드 | `true` |
 
 VAPID 키를 새로 만들면 이미 알림을 켠 폰은 다시 켜야 하니까, 팀에서 같은 값을 써.
+
+OpenAI를 사용하려면 `.env.local`에 `OPENAI_API_KEY`를 설정하고 서버를 다시 실행해. 키가 없으면 기존 OpenRouter 설정을 사용해. 배포 환경에서도 같은 변수를 서버용 환경변수로 설정해야 해.
 
 ## 자주 쓰는 명령어
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { correctionSchema, SIGNAL_LABELS, type Correction } from "./correction";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 const MAX_ATTEMPTS = 2;
 const MAX_TOKENS = 800;
 
@@ -68,14 +69,15 @@ function parseJson(content: string): unknown {
 }
 
 async function requestCompletion(system: string, user: string): Promise<string> {
-  const response = await fetch(OPENROUTER_URL, {
+  const useOpenAI = Boolean(process.env.OPENAI_API_KEY);
+  const response = await fetch(useOpenAI ? OPENAI_URL : OPENROUTER_URL, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+      Authorization: `Bearer ${useOpenAI ? process.env.OPENAI_API_KEY : process.env.OPENROUTER_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: process.env.CLAUDE_MODEL,
+      model: useOpenAI ? (process.env.OPENAI_MODEL || "gpt-4o-mini") : process.env.CLAUDE_MODEL,
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
@@ -84,7 +86,7 @@ async function requestCompletion(system: string, user: string): Promise<string> 
       max_tokens: MAX_TOKENS,
     }),
   });
-  if (!response.ok) throw new Error(`OpenRouter 오류: ${response.status}`);
+  if (!response.ok) throw new Error(`${useOpenAI ? "OpenAI" : "OpenRouter"} 오류: ${response.status}`);
 
   const data = z
     .object({
