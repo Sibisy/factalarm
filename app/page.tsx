@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ClaimCard } from "@/components/claim-card";
 import { MyClaims } from "@/components/my-claims";
+import { PushPrompt } from "@/components/push-prompt";
 import { SAMPLE_CLAIMS } from "@/lib/sample-claims";
 
 export default function HomePage() {
@@ -17,6 +18,8 @@ export default function HomePage() {
       >
         링크로 등록하기
       </Link>
+
+      <PushPrompt />
 
       <MyClaims />
 

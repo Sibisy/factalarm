@@ -5,6 +5,9 @@ import { extractKeywords, judgeArticle, type ArticleJudgment } from "./ai";
 import { now } from "./clock";
 import { getNewsProvider } from "./news";
 import type { NewsArticle, SearchContext } from "./news/types";
+import { getCheckNotification, WEEK_NOTICE_MESSAGE } from "./notifications";
+import { sendPushToFollowers } from "./push";
+import { getAgeInDays, getNextCheckAt, shouldSendWeekNotice } from "./schedule";
 import { computeStage, type Judgment } from "./stage";
 import { STAGE_LABELS, STAGES } from "./stage-labels";
 import { createAdminClient } from "./supabase/admin";
@@ -29,6 +32,7 @@ const claimRowSchema = z.object({
   created_at: z.string(),
   demo_time_offset_hours: z.number(),
   search_keywords: z.array(z.string()).nullable(),
+  week_notice_sent: z.boolean(),
 });
 
 const judgedRowSchema = z.object({
@@ -112,7 +116,9 @@ export async function checkClaim(
 
   const { data: claimRow, error: claimError } = await supabase
     .from("claims")
-    .select("id, text, stage, created_at, demo_time_offset_hours, search_keywords")
+    .select(
+      "id, text, stage, created_at, demo_time_offset_hours, search_keywords, week_notice_sent",
+    )
     .eq("id", claimId)
     .single();
   if (claimError) throw claimError;
@@ -203,7 +209,8 @@ export async function checkClaim(
       created_at: eventTime,
     });
   }
-  if (judgments.some(({ is_correction_notice }) => is_correction_notice)) {
+  const hasCorrection = judgments.some(({ is_correction_notice }) => is_correction_notice);
+  if (hasCorrection) {
     events.push({
       claim_id: claimId,
       type: "correction_found",
@@ -222,6 +229,21 @@ export async function checkClaim(
     });
   }
 
+  const createdAt = new Date(claim.created_at);
+  const sendWeekNotice = shouldSendWeekNotice(
+    stage,
+    getAgeInDays(createdAt, checkedAt),
+    claim.week_notice_sent,
+  );
+  if (sendWeekNotice) {
+    events.push({
+      claim_id: claimId,
+      type: "week_notice",
+      message: WEEK_NOTICE_MESSAGE,
+      created_at: eventTime,
+    });
+  }
+
   for (const event of events) {
     const { error } = await supabase.from("timeline_events").insert(event);
     if (error) throw error;
@@ -229,7 +251,68 @@ export async function checkClaim(
 
   const { error: updateError } = await supabase
     .from("claims")
-    .update({ stage, last_checked_at: eventTime, search_keywords: keywords })
+    .update({
+      stage,
+      last_checked_at: eventTime,
+      next_check_at: getNextCheckAt(createdAt, checkedAt).toISOString(),
+      search_keywords: keywords,
+      week_notice_sent: claim.week_notice_sent || sendWeekNotice,
+    })
     .eq("id", claimId);
   if (updateError) throw updateError;
+
+  // 등록 직후 결과는 화면에서 바로 보여주므로 푸시를 보내지 않는다.
+  if (isFirstCheck) return;
+
+  const messages = [
+    getCheckNotification(claim.stage, stage, hasCorrection),
+    sendWeekNotice ? WEEK_NOTICE_MESSAGE : null,
+  ].filter((message) => message !== null);
+
+  for (const message of messages) {
+    await sendPushToFollowers(claimId, message).catch((error) => {
+      console.error("푸시 알림 실패", error);
+    });
+  }
+}
+
+// 확인할 때가 된 주장을 처리한다. 하나가 실패해도 나머지는 계속한다.
+export async function checkDueClaims(limit: number): Promise<{ checked: number; failed: number }> {
+  const { data, error } = await createAdminClient()
+    .from("claims")
+    .select("id")
+    .lte("next_check_at", now().toISOString())
+    .not("last_checked_at", "is", null)
+    .order("next_check_at")
+    .limit(limit);
+  if (error) throw error;
+
+  let failed = 0;
+  for (const { id } of data) {
+    await checkClaim(id).catch((checkError) => {
+      console.error("주장 추적 실패", id, checkError);
+      failed += 1;
+    });
+  }
+  return { checked: data.length - failed, failed };
+}
+
+// 시연 패널: 이 주장의 시간만 앞으로 돌리고 바로 다시 확인한다.
+export async function advanceDemoClaim(claimId: string, hours: number): Promise<void> {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("claims")
+    .select("demo_time_offset_hours")
+    .eq("id", claimId)
+    .single();
+  if (error) throw error;
+
+  const { error: updateError } = await supabase
+    .from("claims")
+    .update({ demo_time_offset_hours: data.demo_time_offset_hours + hours })
+    .eq("id", claimId);
+  if (updateError) throw updateError;
+
+  await checkClaim(claimId);
 }

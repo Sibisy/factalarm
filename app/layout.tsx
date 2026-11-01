@@ -20,8 +20,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ko">
       <body>
         <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-white">
-          <header className="border-b border-slate-200 px-4 py-3">
+          <header className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
             <p className="text-lg font-bold text-blue-600">팩트알림</p>
+            {process.env.DEMO_MODE === "true" && (
+              <span className="rounded-full bg-purple-100 px-3 py-1 text-sm font-semibold text-purple-800">
+                시연 모드
+              </span>
+            )}
           </header>
           <main className="flex-1 px-4 py-6">{children}</main>
           <BottomNav />

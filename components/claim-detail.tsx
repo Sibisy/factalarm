@@ -19,6 +19,7 @@ import {
 } from "@/lib/sample-claims";
 import { classifyEvidence, hasOpposingReports, type Judgment } from "@/lib/stage";
 import type { Stage } from "@/lib/stage-labels";
+import { DemoPanel } from "./demo-panel";
 import { StageBadge } from "./stage-badge";
 
 type ArticleView = SampleArticle & { url?: string };
@@ -103,8 +104,9 @@ async function loadView(id: string): Promise<View | null> {
   };
 }
 
-export function ClaimDetail({ id }: { id: string }) {
+export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean }) {
   const [state, setState] = useState<State>({ status: "loading" });
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     loadView(id)
@@ -113,7 +115,7 @@ export function ClaimDetail({ id }: { id: string }) {
         console.error("상세 불러오기 실패", error);
         setState({ status: "error" });
       });
-  }, [id]);
+  }, [id, version]);
 
   if (state.status === "loading") return <Notice>기사를 확인하는 중이에요…</Notice>;
   if (state.status === "missing") return <Notice>게시물을 찾을 수 없어요.</Notice>;
@@ -143,6 +145,10 @@ export function ClaimDetail({ id }: { id: string }) {
           </a>
         )}
       </section>
+
+      {demoMode && !view.isSample && (
+        <DemoPanel claimId={id} onChecked={() => setVersion((current) => current + 1)} />
+      )}
 
       <section>
         <h2 className="text-lg font-bold">기사</h2>

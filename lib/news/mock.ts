@@ -18,8 +18,8 @@ const DEATH_RUMOR_ARTICLES: MockArticle[] = [
   {
     day: 3,
     url: "https://news.example.com/yesi/no-signs",
-    title: "정부 소식통 \"북한 내부에 특이 동향 없는 듯\"",
-    description: "공식 발표는 아니지만, 익명의 소식통이 사망설과 달리 특이한 움직임은 없어 보인다고 전했다는 내용.",
+    title: "소식통 \"특이 동향 없어, 사망설은 사실과 달라\"",
+    description: "한 언론이 복수의 소식통을 취재해 김정은 사망설이 사실과 다르다고 보도한 내용.",
     press: "예시뉴스",
     domain: "yesi.example.com",
   },
