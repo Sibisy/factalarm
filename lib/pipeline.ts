@@ -8,7 +8,7 @@ import { getNewsProvider } from "./news";
 import type { NewsArticle, SearchContext } from "./news/types";
 import { getCheckNotification, WEEK_NOTICE_MESSAGE } from "./notifications";
 import { sendPushToFollowers } from "./push";
-import { getAgeInDays, getNextCheckAt, shouldSendWeekNotice } from "./schedule";
+import { getAgeInDays, getNextCheckAt, planDueChecks, shouldSendWeekNotice } from "./schedule";
 import {
   classifyEvidence,
   computeStage,
@@ -335,19 +335,20 @@ export async function checkClaim(
 }
 
 // 확인할 때가 된 주장을 처리한다. 하나가 실패해도 나머지는 계속한다.
+// 첫 확인이 실패했던 주장도 여기서 다시 첫 확인을 시도한다.
 export async function checkDueClaims(limit: number): Promise<{ checked: number; failed: number }> {
   const { data, error } = await createAdminClient()
     .from("claims")
-    .select("id")
+    .select("id, last_checked_at")
     .lte("next_check_at", now().toISOString())
-    .not("last_checked_at", "is", null)
     .order("next_check_at")
     .limit(limit);
   if (error) throw error;
 
   let failed = 0;
-  for (const { id } of data) {
-    await checkClaim(id).catch((checkError) => {
+  for (const { id, kind } of planDueChecks(data)) {
+    const run = kind === "first" ? runFirstCheck(id) : checkClaim(id);
+    await run.catch((checkError) => {
       console.error("주장 추적 실패", id, checkError);
       failed += 1;
     });
