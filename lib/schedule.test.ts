@@ -3,8 +3,32 @@ import {
   getAgeInDays,
   getCheckIntervalDays,
   getNextCheckAt,
+  planDueChecks,
   shouldSendWeekNotice,
 } from "./schedule";
+
+describe("planDueChecks", () => {
+  it("한 번도 확인되지 않은 주장은 첫 확인, 나머지는 다시 확인으로 나눈다", () => {
+    expect(
+      planDueChecks([
+        { id: "a", last_checked_at: null },
+        { id: "b", last_checked_at: "2026-01-02T00:00:00Z" },
+      ]),
+    ).toEqual([
+      { id: "a", kind: "first" },
+      { id: "b", kind: "recheck" },
+    ]);
+  });
+
+  it("순서를 바꾸지 않는다", () => {
+    const rows = ["c", "a", "b"].map((id) => ({ id, last_checked_at: null }));
+    expect(planDueChecks(rows).map((check) => check.id)).toEqual(["c", "a", "b"]);
+  });
+
+  it("빈 목록이면 할 일이 없다", () => {
+    expect(planDueChecks([])).toEqual([]);
+  });
+});
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const createdAt = new Date("2026-01-01T00:00:00Z");
