@@ -38,7 +38,7 @@
 | 배포·예약 작업 | Vercel, Vercel Cron → `/api/cron/track` |
 | 푸시 알림 | Service Worker + `web-push` (VAPID 키) |
 | AI | OpenRouter를 통해 Claude 모델 호출, 모델명은 환경변수 `CLAUDE_MODEL` (기본 사용: `anthropic/claude-haiku-5.5`) |
-| 뉴스 검색 | 네이버 검색 API(뉴스). `NewsProvider` 인터페이스로 분리 → `NaverNewsProvider`, `MockNewsProvider` |
+| 뉴스 검색 | NAVER API HUB 뉴스 검색 (네이버 클라우드). `NewsProvider` 인터페이스로 분리 → `NaverNewsProvider`, `MockNewsProvider` |
 | 입력 검증 | zod |
 
 **환경변수 (.env.example)**
