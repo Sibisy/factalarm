@@ -74,9 +74,12 @@
 
 사용자가 할 일:
 - [ ] Vercel 2단계 인증을 껐다 켜서 키 교체 (예전 키가 채팅에 노출됨)
-- [ ] Vercel의 `VAPID_PRIVATE_KEY`, `CRON_SECRET`을 Secret으로 변경 후 재배포
-  - 2026-11-23: 새 `CRON_SECRET`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`를 만들어 `.env.local`에 넣었다. 예전 파일은 `.env.local.bak`
-  - 사용자가 이 3개를 Vercel에 붙여넣고(비공개 2개는 Sensitive) 재배포해야 한다. 그전까지 로컬과 Vercel 키가 다르다
+- [x] Vercel의 `VAPID_PRIVATE_KEY`, `CRON_SECRET`을 Secret으로 변경 후 재배포 (2026-11-23)
+  - 새 `CRON_SECRET`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`를 만들어 `.env.local`과 Vercel에 넣었다. 예전 파일은 `.env.local.bak`
+  - 비공개 2개는 지우고 Secret으로 다시 추가했다. 재배포한 앱에 새 공개키가 들어간 것을 확인했다
+  - [ ] 다음 날 09시 Cron 뒤에 `last_checked_at`이 바뀌었는지 확인해서 새 `CRON_SECRET`이 맞는지 본다
+  - [ ] 폰에서 앱을 열고 "알림 켜기"를 다시 눌러야 한다
+  - Vercel 화면 팁: 프로젝트 주소 뒤에 `/settings/environment-variables`, `/deployments`를 붙이면 바로 간다
   - 키가 바뀌면 기기에 남은 예전 구독은 앱이 지우고 "알림 켜기"를 다시 보여주도록 고쳤다 (`lib/push-key.ts`)
   - 예전 키로 만든 `push_subscriptions` 행은 보내면 403이 나와 남는다. 해가 없어서 지우지 않았다
 - [x] 예전 폰 테스트 주장 3건 복구 (2026-11-23, ID로 첫 확인을 다시 돌림. 기사 5개, `REFUTED_MULTI`)
