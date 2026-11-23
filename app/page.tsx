@@ -11,12 +11,13 @@ export default function HomePage() {
     <div className="space-y-8">
       <section>
         <h1 className="text-[26px] leading-[1.35] font-bold">
-          인스타에서 본 소문,
+          인스타에서 본 그 소문,
           <br />
-          뉴스가 어떻게 말하는지
-          <br />
-          끝까지 따라가 줄게
+          기사로는 어떻게 나왔을까요?
         </h1>
+        <p className="mt-2 text-[15px] text-slate-500">
+          진짜인지 궁금한 게시물을 기사가 나오면 바로 알려드려요
+        </p>
         <ol className="mt-5 space-y-2.5">
           {STEPS.map((step, index) => (
             <li key={step} className="flex items-center gap-3 text-[15px] text-slate-700">
@@ -45,7 +46,7 @@ export default function HomePage() {
       <section className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 className="text-xl font-bold">예시</h2>
-          <p className="text-[13px] text-slate-500">언론사와 기사는 지어낸 것</p>
+          <p className="text-[13px] text-slate-500">언론사와 기사는 가상의 자료입니다.</p>
         </div>
         <ul className="divide-y divide-slate-100">
           {SAMPLE_CLAIMS.map((claim) => (
