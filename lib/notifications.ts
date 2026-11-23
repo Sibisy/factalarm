@@ -1,5 +1,5 @@
 import { REFUTED_STAGES, SUPPORTED_STAGES } from "./stage";
-import { STAGE_LABELS, type Stage } from "./stage-labels";
+import { getStageText, type Stage } from "./stage-labels";
 
 export const WEEK_NOTICE_MESSAGE =
   "1주일이 지났지만 아직 검증되지 않았어요. 계속 지켜보고 있을게요.";
@@ -11,7 +11,7 @@ function isReversal(from: Stage, to: Stage): boolean {
 }
 
 function plainLabel(stage: Stage): string {
-  return STAGE_LABELS[stage].label.replace(/^\S+\s/, "");
+  return getStageText(stage);
 }
 
 export function getCheckNotification(from: Stage, to: Stage, hasCorrection: boolean) {

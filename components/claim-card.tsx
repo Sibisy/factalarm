@@ -17,9 +17,9 @@ export function ClaimCard({
   return (
     <Link
       href={`/claims/${id}`}
-      className="block rounded-2xl border border-slate-200 px-4 py-4 active:bg-slate-50"
+      className="block border-t-2 border-slate-900 py-3 active:bg-slate-50"
     >
-      <p className="font-semibold">{text}</p>
+      <p className="font-serif text-lg font-bold leading-snug">{text}</p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <StageBadge stage={stage} />
         <span className="text-sm text-slate-500">업데이트 {formatDate(updatedAt)}</span>

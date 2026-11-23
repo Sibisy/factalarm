@@ -7,18 +7,27 @@ import { SAMPLE_CLAIMS } from "@/lib/sample-claims";
 export default function HomePage() {
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-blue-600 px-5 py-6 text-white">
-        <p className="text-2xl font-bold leading-snug">
+      <section>
+        <p className="font-serif text-[1.7rem] font-black leading-tight">
           인스타에서 본 소문,
           <br />
           뉴스가 어떻게 말하는지
           <br />
           끝까지 따라가 줄게
         </p>
-        <ol className="mt-4 space-y-1 text-sm text-blue-50">
-          <li>1. 궁금한 게시물 링크를 등록해요</li>
-          <li>2. 정해진 날마다 뉴스를 다시 찾아요</li>
-          <li>3. 보도가 바뀌면 알림으로 알려 줘요</li>
+        <ol className="mt-4 grid grid-cols-3 divide-x divide-slate-900 border-y border-slate-900 text-sm">
+          <li className="px-2 py-2">
+            <span className="block font-serif text-lg font-black">1</span>
+            게시물 링크 등록
+          </li>
+          <li className="px-2 py-2">
+            <span className="block font-serif text-lg font-black">2</span>
+            정해진 날마다 뉴스 다시 찾기
+          </li>
+          <li className="px-2 py-2">
+            <span className="block font-serif text-lg font-black">3</span>
+            보도가 바뀌면 알림
+          </li>
         </ol>
       </section>
 

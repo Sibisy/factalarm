@@ -229,14 +229,14 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
 
       <section>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">기사</h2>
+          <h2 className="text-xl font-black">기사</h2>
           {view.articles.length > 0 && (
             <button
               type="button"
               aria-pressed={hidePress}
               onClick={() => setHidePress((current) => !current)}
-              className={`rounded-full px-4 py-2 text-sm font-bold ${
-                hidePress ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-800"
+              className={`border-2 border-slate-900 px-3 py-1.5 text-sm font-bold ${
+                hidePress ? "bg-slate-900 text-white" : "bg-transparent text-slate-900"
               }`}
             >
               {hidePress ? "언론사 보이기" : "언론사 가리기"}
@@ -327,7 +327,7 @@ function EvidenceBar({ counts }: { counts: EvidenceCounts }) {
 
   return (
     <div className="mt-3">
-      <div role="img" aria-label={summary} className="flex h-4 overflow-hidden rounded-full bg-slate-100">
+      <div role="img" aria-label={summary} className="flex h-4 overflow-hidden border border-slate-900 bg-slate-100">
         {EVIDENCE_BAR.map(({ key, color }) =>
           shares[key] > 0 ? <div key={key} className={color} style={{ width: `${shares[key]}%` }} /> : null,
         )}

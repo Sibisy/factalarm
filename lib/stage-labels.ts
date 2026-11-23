@@ -14,3 +14,8 @@ export const STAGE_LABELS = {
 export type Stage = keyof typeof STAGE_LABELS;
 
 export const STAGES = Object.keys(STAGE_LABELS) as [Stage, ...Stage[]];
+
+// 앞의 이모지를 뺀 문구. 알림과 도장 배지에 쓴다.
+export function getStageText(stage: Stage): string {
+  return STAGE_LABELS[stage].label.replace(/^\S+\s/, "");
+}
