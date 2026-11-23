@@ -45,11 +45,11 @@ export function MyClaims() {
   return (
     <div className="space-y-3">
       {refutedPercent !== null && (
-        <p className="rounded-xl bg-blue-50 px-4 py-3 font-semibold">
+        <p className="rounded-xl bg-blue-50 px-4 py-3 text-[15px] font-semibold text-blue-900">
           내가 의심한 게시물 중 {refutedPercent}%가 반박됐어요
         </p>
       )}
-      <ul className="space-y-3">
+      <ul className="divide-y divide-slate-100">
         {state.claims.map((claim) => (
           <li key={claim.id}>
             <ClaimCard

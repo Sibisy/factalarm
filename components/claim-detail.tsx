@@ -192,20 +192,20 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {view.isSample && <Notice>보여주기용 예시예요. 언론사랑 기사는 다 지어낸 거예요.</Notice>}
 
-      <section className="space-y-3">
+      <section className="space-y-2">
         <StageBadge stage={view.stage} />
-        {view.hasOpposing && <p className="text-sm text-slate-600">다른 보도도 있어요</p>}
-        <h1 className="text-xl font-bold">{view.text}</h1>
-        <p className="text-sm text-slate-600">{view.followers}명이 궁금해함</p>
+        {view.hasOpposing && <p className="text-[13px] text-slate-500">다른 보도도 있어요</p>}
+        <h1 className="text-[22px] leading-snug font-bold">{view.text}</h1>
+        <p className="text-[14px] text-slate-500">{view.followers}명이 궁금해함</p>
         {view.originalUrl && (
           <a
             href={view.originalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="block font-semibold text-blue-600 underline"
+            className="inline-block text-[14px] font-semibold text-blue-600"
           >
             원본 게시물 보기
           </a>
@@ -234,14 +234,14 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
 
       <section>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-black">기사</h2>
+          <h2 className="text-xl font-bold">기사</h2>
           {view.articles.length > 0 && (
             <button
               type="button"
               aria-pressed={hidePress}
               onClick={() => setHidePress((current) => !current)}
-              className={`border-2 border-slate-900 px-3 py-1.5 text-sm font-bold ${
-                hidePress ? "bg-slate-900 text-white" : "bg-transparent text-slate-900"
+              className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold ${
+                hidePress ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-700"
               }`}
             >
               {hidePress ? "언론사 보이기" : "언론사 가리기"}
@@ -276,11 +276,11 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
       </section>
 
       <section>
-        <h2 className="text-lg font-bold">타임라인</h2>
-        <ol className="mt-3 space-y-3 border-l-2 border-slate-200 pl-4">
+        <h2 className="text-xl font-bold">타임라인</h2>
+        <ol className="mt-3 space-y-4 border-l-2 border-slate-100 pl-4">
           {view.timeline.map(({ date, message }, index) => (
             <li key={`${index}-${date}`}>
-              <p className="text-sm text-slate-500">{formatDate(date)}</p>
+              <p className="text-[13px] text-slate-500">{formatDate(date)}</p>
               <p>{message}</p>
             </li>
           ))}
@@ -307,13 +307,13 @@ function TrackingSummary({
   lastCheckedAt: string | null;
 }) {
   return (
-    <section className="rounded-2xl bg-blue-50 px-4 py-4">
-      <p className="text-lg font-bold text-blue-900">{day}일째 따라가는 중</p>
-      <p className="mt-1 text-sm text-blue-900">
+    <section className="rounded-2xl bg-slate-100 px-5 py-4">
+      <p className="text-[17px] font-bold">{day}일째 따라가는 중</p>
+      <p className="mt-1 text-[14px] text-slate-700">
         지금까지 기사 {articleCount}건을 찾았어요
         {lastCheckedAt ? ` · 마지막 확인 ${formatDate(lastCheckedAt)}` : ""}
       </p>
-      <p className="mt-2 text-sm text-blue-800">
+      <p className="mt-1 text-[13px] text-slate-500">
         며칠마다 자동으로 다시 검색해요.
       </p>
     </section>
@@ -332,15 +332,15 @@ function EvidenceBar({ counts }: { counts: EvidenceCounts }) {
 
   return (
     <div className="mt-3">
-      <div role="img" aria-label={summary} className="flex h-4 overflow-hidden border border-slate-900 bg-slate-100">
+      <div role="img" aria-label={summary} className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-slate-100">
         {EVIDENCE_BAR.map(({ key, color }) =>
           shares[key] > 0 ? <div key={key} className={color} style={{ width: `${shares[key]}%` }} /> : null,
         )}
       </div>
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-slate-700">
+      <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-medium text-slate-600">
         {EVIDENCE_BAR.map(({ key, label, color }) => (
           <li key={key} className="flex items-center gap-1">
-            <span className={`inline-block h-3 w-3 rounded-full ${color}`} aria-hidden />
+            <span className={`inline-block h-2 w-2 rounded-full ${color}`} aria-hidden />
             {label} {counts[key]}곳
           </li>
         ))}
@@ -359,11 +359,11 @@ function ArticleGroup({
   pressName: (press: string) => string;
 }) {
   return (
-    <li className="rounded-2xl border border-slate-200 px-4 py-3">
+    <li className="rounded-2xl bg-slate-50 px-4 py-4">
       <ArticleItem article={first} pressName={pressName} />
       {others.length > 0 && (
         <details className="mt-3 border-t border-slate-200 pt-3">
-          <summary className="text-sm font-semibold text-slate-600">
+          <summary className="text-[13px] font-semibold text-slate-500">
             비슷한 기사 {others.length}건 더 보기
           </summary>
           <div className="mt-3 space-y-4">
@@ -394,25 +394,24 @@ function ArticleItem({
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`rounded-full px-2 py-0.5 text-sm font-semibold ${relation.color}`}>
+        <span className={`rounded-md px-1.5 py-0.5 text-[12px] font-semibold ${relation.color}`}>
           {relation.label}
         </span>
         {article.isCorrection && (
-          <span className="rounded-full bg-purple-100 px-2 py-0.5 text-sm font-semibold text-purple-800">
+          <span className="rounded-md bg-purple-50 px-1.5 py-0.5 text-[12px] font-semibold text-purple-700">
             정정보도
           </span>
         )}
         {article.isSubmitted && (
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-700">
+          <span className="rounded-md bg-slate-200 px-1.5 py-0.5 text-[12px] font-semibold text-slate-700">
             학생 제출
           </span>
         )}
       </div>
-      <p className="mt-2 text-xs font-semibold text-slate-500">AI 요약</p>
-      <p className="text-base font-bold leading-snug">{article.summary}</p>
+      <p className="mt-2 text-[16px] leading-snug font-semibold">{article.summary}</p>
       {showTitle && (
         <p className="mt-1 text-sm text-slate-500">
-          <span className="font-semibold">원래 제목</span> {article.title}
+          원래 제목 · {article.title}
         </p>
       )}
       <p className="mt-1 text-sm text-slate-500">
@@ -423,7 +422,7 @@ function ArticleItem({
           href={article.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 inline-block text-sm font-semibold text-blue-600 underline"
+          className="mt-2 inline-block text-[13px] font-semibold text-blue-600"
         >
           원문 보기
         </a>
@@ -433,5 +432,5 @@ function ArticleItem({
 }
 
 function Notice({ children }: { children: string }) {
-  return <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">{children}</p>;
+  return <p className="rounded-xl bg-slate-100 px-4 py-3 text-[14px] text-slate-600">{children}</p>;
 }
