@@ -16,7 +16,7 @@ export default function HomePage() {
           기사로는 어떻게 나왔을까요?
         </h1>
         <p className="mt-2 text-[15px] text-slate-500">
-          진짜인지 궁금한 게시물을 기사가 나오면 바로 알려드려요
+          진짜인지 궁금한 게시물, 기사가 나오면 바로 알려드려요
         </p>
         <ol className="mt-5 space-y-2.5">
           {STEPS.map((step, index) => (
