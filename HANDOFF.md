@@ -75,6 +75,10 @@
 사용자가 할 일:
 - [ ] Vercel 2단계 인증을 껐다 켜서 키 교체 (예전 키가 채팅에 노출됨)
 - [ ] Vercel의 `VAPID_PRIVATE_KEY`, `CRON_SECRET`을 Secret으로 변경 후 재배포
+  - 2026-11-23: 새 `CRON_SECRET`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`를 만들어 `.env.local`에 넣었다. 예전 파일은 `.env.local.bak`
+  - 사용자가 이 3개를 Vercel에 붙여넣고(비공개 2개는 Sensitive) 재배포해야 한다. 그전까지 로컬과 Vercel 키가 다르다
+  - 키가 바뀌면 기기에 남은 예전 구독은 앱이 지우고 "알림 켜기"를 다시 보여주도록 고쳤다 (`lib/push-key.ts`)
+  - 예전 키로 만든 `push_subscriptions` 행은 보내면 403이 나와 남는다. 해가 없어서 지우지 않았다
 - [x] 예전 폰 테스트 주장 3건 복구 (2026-11-23, ID로 첫 확인을 다시 돌림. 기사 5개, `REFUTED_MULTI`)
   - 원인: Cron이 첫 확인이 실패한 주장(`last_checked_at` 없음)을 건너뛰었다. `fix/retry-first-check`에서 Cron이 첫 확인부터 다시 하도록 고쳤다
   - `9487c98c`는 바로잡기 카드 AI 응답이 비어서 카드가 아직 없다. 다음 확인 때 다시 만든다
