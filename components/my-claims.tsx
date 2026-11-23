@@ -35,7 +35,7 @@ export function MyClaims() {
     return (
       <div className="rounded-2xl bg-slate-100 px-4 py-10 text-center">
         <p className="font-semibold">아직 등록한 소문이 없어요</p>
-        <p className="mt-1 text-sm text-slate-600">수상한 게시물을 보면 링크를 넣어 봐요.</p>
+        <p className="mt-1 text-sm text-slate-600">수상한 게시물 링크를 넣으면 여기 쌓여요.</p>
       </div>
     );
   }

@@ -254,7 +254,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
           <>
             {hidePress && (
               <p className="mt-2 text-sm text-slate-600">
-                언론사 이름을 가렸어요. 누가 썼는지 말고 내용만 보고 판단해 봐요.
+                언론사 이름을 가렸어요.
               </p>
             )}
             <EvidenceBar counts={countEvidenceSources(clusters)} />
@@ -314,7 +314,7 @@ function TrackingSummary({
         {lastCheckedAt ? ` · 마지막 확인 ${formatDate(lastCheckedAt)}` : ""}
       </p>
       <p className="mt-2 text-sm text-blue-800">
-        등록만 해 두면 며칠마다 알아서 다시 찾아봐요.
+        며칠마다 자동으로 다시 검색해요.
       </p>
     </section>
   );
