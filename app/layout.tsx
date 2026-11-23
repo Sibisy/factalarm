@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { BottomNav } from "@/components/bottom-nav";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
@@ -27,7 +29,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-white">
           <header className="flex h-14 items-center justify-between px-5">
-            <p className="text-lg font-bold">팩트알림</p>
+            <Link href="/" className="flex items-center gap-2 active:opacity-70">
+              <Image src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg" priority />
+              <span className="text-lg font-bold">팩트알림</span>
+            </Link>
             {process.env.DEMO_MODE === "true" && (
               <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">
                 시연 모드
