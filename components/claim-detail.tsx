@@ -21,6 +21,7 @@ import {
   type EvidenceCounts,
 } from "@/lib/evidence-view";
 import { formatDate } from "@/lib/format";
+import { toPlainText } from "@/lib/plain-text";
 import {
   SAMPLE_CLAIMS,
   type Relation,
@@ -137,7 +138,7 @@ async function loadView(id: string): Promise<View | null> {
       domain: claimArticle.article.domain,
       press: claimArticle.article.press ?? claimArticle.article.domain,
       date: claimArticle.article.published_at ?? "",
-      summary: claimArticle.summary ?? claimArticle.article.title,
+      summary: toPlainText(claimArticle.summary ?? claimArticle.article.title),
       relation: evidence as Relation,
       isCorrection: claimArticle.is_correction_notice,
       isSubmitted: claimArticle.is_submitted,
@@ -145,7 +146,11 @@ async function loadView(id: string): Promise<View | null> {
     })),
     timeline:
       events.length > 0
-        ? events.map(({ created_at, message }) => ({ date: created_at, message }))
+        ? events.map(({ created_at, message }) => ({
+            date: created_at,
+            // 예전에 저장된 "단계가 바뀌었어요: 🔴 …" 형식을 새 문구로 보여준다.
+            message: message.replace(/^단계가 바뀌었어요: \S+\s/u, "단계가 바뀌었어요. 지금은 "),
+          }))
         : [{ date: claim.created_at, message: "게시물을 등록했어요" }],
     hasOpposing: hasOpposingReports(claim.stage, claimArticles.map(toJudgment)),
     isSample: false,
@@ -170,10 +175,10 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
       });
   }, [id, version]);
 
-  if (state.status === "loading") return <Notice>기사를 확인하는 중이에요…</Notice>;
+  if (state.status === "loading") return <Notice>기사 찾는 중</Notice>;
   if (state.status === "missing") return <Notice>게시물을 찾을 수 없어요.</Notice>;
   if (state.status === "error") {
-    return <Notice>불러오지 못했어요. 잠시 후 다시 열어 주세요.</Notice>;
+    return <Notice>불러오지 못했어요. 조금 있다가 다시 열어 주세요.</Notice>;
   }
 
   const { view } = state;
@@ -188,7 +193,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
 
   return (
     <div className="space-y-6">
-      {view.isSample && <Notice>화면 모양을 보여주는 예시예요. 언론사와 기사는 모두 가상이에요.</Notice>}
+      {view.isSample && <Notice>보여주기용 예시예요. 언론사랑 기사는 다 지어낸 거예요.</Notice>}
 
       <section className="space-y-3">
         <StageBadge stage={view.stage} />
@@ -244,12 +249,12 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
           )}
         </div>
         {view.articles.length === 0 ? (
-          <p className="mt-2 text-slate-600">아직 찾은 기사가 없어요. 찾으면 여기에 보여 드릴게요.</p>
+          <p className="mt-2 text-slate-600">아직 찾은 기사가 없어요. 찾으면 여기 올라와요.</p>
         ) : (
           <>
             {hidePress && (
               <p className="mt-2 text-sm text-slate-600">
-                누가 썼는지보다 무슨 내용인지 먼저 볼 수 있게 언론사 이름을 가렸어요.
+                언론사 이름을 가렸어요. 누가 썼는지 말고 내용만 보고 판단해 봐요.
               </p>
             )}
             <EvidenceBar counts={countEvidenceSources(clusters)} />
@@ -309,7 +314,7 @@ function TrackingSummary({
         {lastCheckedAt ? ` · 마지막 확인 ${formatDate(lastCheckedAt)}` : ""}
       </p>
       <p className="mt-2 text-sm text-blue-800">
-        새로 등록하지 않아도 정해진 날마다 뉴스를 다시 찾아서 여기에 쌓아요.
+        등록만 해 두면 며칠마다 알아서 다시 찾아봐요.
       </p>
     </section>
   );

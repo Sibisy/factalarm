@@ -30,8 +30,8 @@ export function SchoolBoard() {
       });
   }, []);
 
-  if (state.status === "loading") return <Notice>불러오는 중이에요…</Notice>;
-  if (state.status === "error") return <Notice>불러오지 못했어요. 잠시 후 다시 열어 주세요.</Notice>;
+  if (state.status === "loading") return <Notice>불러오는 중</Notice>;
+  if (state.status === "error") return <Notice>불러오지 못했어요. 조금 있다가 다시 열어 주세요.</Notice>;
   if (state.status === "no_school") {
     return (
       <div className="rounded-2xl bg-slate-100 px-4 py-8 text-center">
@@ -42,7 +42,7 @@ export function SchoolBoard() {
       </div>
     );
   }
-  if (state.rows.length === 0) return <Notice>아직 우리 학교에서 체크한 게시물이 없어요.</Notice>;
+  if (state.rows.length === 0) return <Notice>아직 우리 학교에서 등록한 소문이 없어요.</Notice>;
 
   const recent = state.rows
     .filter(({ stage_changed_at }) => stage_changed_at !== null)

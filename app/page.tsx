@@ -33,7 +33,7 @@ export default function HomePage() {
 
       <section>
         <h1 className="text-2xl font-bold">내 기록</h1>
-        <p className="mt-1 text-slate-600">내가 체크한 게시물이 여기에 모여요.</p>
+        <p className="mt-1 text-slate-600">내가 등록한 소문이 여기 모여요.</p>
       </section>
 
       <Link
@@ -50,7 +50,7 @@ export default function HomePage() {
       <section className="space-y-3">
         <div>
           <h2 className="text-lg font-bold">예시</h2>
-          <p className="text-sm text-slate-600">언론사와 기사는 모두 가상이에요.</p>
+          <p className="text-sm text-slate-600">예시라서 언론사랑 기사는 다 지어낸 거예요.</p>
         </div>
         <ul className="space-y-3">
           {SAMPLE_CLAIMS.map((claim) => (

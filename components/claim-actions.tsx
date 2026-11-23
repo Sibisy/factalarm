@@ -10,9 +10,9 @@ import {
 } from "@/lib/community";
 
 const EVIDENCE_MESSAGES: Record<Exclude<EvidenceResult, "checked">, string> = {
-  too_many: "오늘은 더 낼 수 없어요. 내일 다시 시도해 주세요.",
-  unreadable: "이 링크는 읽을 수 없어요. https로 시작하는 기사 주소인지 확인해 주세요.",
-  failed: "처리하지 못했어요. 잠시 후 다시 시도해 주세요.",
+  too_many: "기사는 하루에 5개까지 낼 수 있어요. 내일 또 내 주세요.",
+  unreadable: "기사를 못 읽었어요. https로 시작하는 기사 주소가 맞는지 봐 주세요.",
+  failed: "잘 안 됐어요. 조금 있다가 다시 해 주세요.",
 };
 
 export function FollowButton({ claimId, onFollowed }: { claimId: string; onFollowed: () => void }) {
@@ -56,7 +56,7 @@ export function EvidenceForm({ claimId, onAdded }: { claimId: string; onAdded: (
 
     if (result === "checked") {
       setUrl("");
-      setMessage("확인했어요. 이 게시물과 관련 있는 기사면 목록에 보여 드려요.");
+      setMessage("받았어요. 관련 있는 기사면 목록에 올라가요.");
       onAdded();
     } else {
       setMessage(EVIDENCE_MESSAGES[result]);
@@ -68,8 +68,8 @@ export function EvidenceForm({ claimId, onAdded }: { claimId: string; onAdded: (
       <summary className="font-semibold">근거 기사 추가하기</summary>
       <form onSubmit={handleSubmit} className="mt-3 space-y-3">
         <p className="text-sm text-slate-600">
-          낸 기사는 &apos;판단 보류&apos;로 함께 보여 줘요. 이름은 표시되지 않고, 증거 단계에는
-          반영되지 않아요.
+          학생이 낸 기사는 판단 보류로 들어가요. 누가 냈는지는 안 보이고, 단계도
+          바뀌지 않아요.
         </p>
         <input
           value={url}
@@ -85,7 +85,7 @@ export function EvidenceForm({ claimId, onAdded }: { claimId: string; onAdded: (
           disabled={working}
           className="w-full rounded-xl bg-slate-100 py-3 font-bold text-slate-800 disabled:opacity-50"
         >
-          {working ? "확인하는 중…" : "기사 내기"}
+          {working ? "읽는 중" : "기사 내기"}
         </button>
         {message && <p className="text-sm text-slate-700">{message}</p>}
       </form>
@@ -113,11 +113,11 @@ export function DisputeForm({ claimId }: { claimId: string }) {
       setSent(true);
     } catch (error) {
       console.error("이의 제기 실패", error);
-      setMessage("보내지 못했어요. 잠시 후 다시 시도해 주세요.");
+      setMessage("못 보냈어요. 조금 있다가 다시 해 주세요.");
     }
   }
 
-  if (sent) return <p className="text-sm text-slate-700">보내 줘서 고마워요. 확인해 볼게요.</p>;
+  if (sent) return <p className="text-sm text-slate-700">고마워요. 저희가 확인해 볼게요.</p>;
 
   return (
     <details className="rounded-2xl border border-slate-200 px-4 py-3">
@@ -128,7 +128,7 @@ export function DisputeForm({ claimId }: { claimId: string }) {
           onChange={(event) => setReason(event.target.value)}
           maxLength={500}
           rows={3}
-          placeholder="어떤 점이 이상한가요?"
+          placeholder="뭐가 이상했는지 적어 주세요"
           className="w-full rounded-xl border border-slate-300 px-4 py-3"
         />
         <input
@@ -136,7 +136,7 @@ export function DisputeForm({ claimId }: { claimId: string }) {
           onChange={(event) => setEvidenceUrl(event.target.value)}
           inputMode="url"
           autoComplete="off"
-          placeholder="근거 기사 링크 (선택)"
+          placeholder="근거 기사 링크, 없으면 비워 둬도 돼요"
           className="w-full rounded-xl border border-slate-300 px-4 py-3"
         />
         <button type="submit" className="w-full rounded-xl bg-slate-100 py-3 font-bold text-slate-800">

@@ -16,7 +16,7 @@ import {
   needsCorrectionCard,
   type Judgment,
 } from "./stage";
-import { STAGE_LABELS, STAGES, type Stage } from "./stage-labels";
+import { getStageText, STAGES, type Stage } from "./stage-labels";
 import { createAdminClient } from "./supabase/admin";
 
 const QUERY_SUFFIXES = ["정정보도", "반박", "사실무근", "오보", "팩트체크", "공식 확인"];
@@ -27,7 +27,7 @@ const JUDGE_BATCH_SIZE = 4;
 const HELD_JUDGMENT: ArticleJudgment = {
   relation: "mentions_only",
   confidence: 0,
-  summary_one_line: "자동 요약을 만들지 못했어요. 원문을 확인해 주세요.",
+  summary_one_line: "요약을 못 만들었어요. 원문을 봐 주세요.",
   is_correction_notice: false,
   is_official_statement: false,
 };
@@ -281,7 +281,7 @@ export async function checkClaim(
       type: "stage_changed",
       from_stage: claim.stage,
       to_stage: stage,
-      message: `단계가 바뀌었어요: ${STAGE_LABELS[stage].label}`,
+      message: `단계가 바뀌었어요. 지금은 ${getStageText(stage)}`,
       created_at: eventTime,
     });
   }

@@ -1,8 +1,10 @@
 import { REFUTED_STAGES, SUPPORTED_STAGES } from "./stage";
 import { getStageText, type Stage } from "./stage-labels";
 
-export const WEEK_NOTICE_MESSAGE =
-  "1주일이 지났지만 아직 검증되지 않았어요. 계속 지켜보고 있을게요.";
+export const WEEK_NOTICE_MESSAGE = "일주일 지났는데 아직 확인된 게 없어요. 계속 찾아볼게요.";
+
+const REVERSAL_MESSAGE = "전이랑 반대되는 기사가 나왔어요. 한번 다시 봐 주세요.";
+const CORRECTION_MESSAGE = "등록한 소문에 정정보도가 나왔어요.";
 
 function isReversal(from: Stage, to: Stage): boolean {
   const opposes = (decided: Stage[], opposite: Stage[]) =>
@@ -10,15 +12,9 @@ function isReversal(from: Stage, to: Stage): boolean {
   return opposes(REFUTED_STAGES, SUPPORTED_STAGES) || opposes(SUPPORTED_STAGES, REFUTED_STAGES);
 }
 
-function plainLabel(stage: Stage): string {
-  return getStageText(stage);
-}
-
 export function getCheckNotification(from: Stage, to: Stage, hasCorrection: boolean) {
-  if (from !== to && isReversal(from, to)) {
-    return "이전 판단과 다른 새 보도가 나왔어요. 다시 확인해 보세요";
-  }
-  if (hasCorrection) return "체크한 게시물과 관련된 정정보도가 나왔어요";
-  if (from !== to) return `체크한 게시물에 새 소식이 있어요: ${plainLabel(to)}`;
+  if (from !== to && isReversal(from, to)) return REVERSAL_MESSAGE;
+  if (hasCorrection) return CORRECTION_MESSAGE;
+  if (from !== to) return `등록한 소문에 새 소식이 있어요. 지금은 ${getStageText(to)}`;
   return null;
 }

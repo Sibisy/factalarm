@@ -47,7 +47,7 @@ export function DemoPanel({ claimId, onChecked }: { claimId: string; onChecked: 
           </button>
         ))}
       </div>
-      {running && <p className="mt-2 text-sm text-slate-600">확인하는 중이에요…</p>}
+      {running && <p className="mt-2 text-sm text-slate-600">확인하는 중</p>}
       {failed && <p className="mt-2 text-sm text-amber-800">실행하지 못했어요. 다시 눌러 주세요.</p>}
     </section>
   );

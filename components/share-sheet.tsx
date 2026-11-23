@@ -27,7 +27,7 @@ export function ShareSheet({ sharedUrl }: { sharedUrl: string | null }) {
         ) : (
           <>
             <p className="mb-4 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
-              공유된 내용에서 링크를 찾지 못했어요. 링크를 직접 붙여 넣어 주세요.
+              공유한 내용에 링크가 없어요. 링크를 직접 붙여 넣어 주세요.
             </p>
             <NewClaimForm />
           </>
@@ -49,9 +49,9 @@ function SharedPost({ url }: { url: string }) {
       });
   }, [url]);
 
-  if (state.status === "loading") return <p className="text-slate-600">확인하는 중이에요…</p>;
+  if (state.status === "loading") return <p className="text-slate-600">확인하는 중</p>;
   if (state.status === "error") {
-    return <p className="text-slate-600">확인하지 못했어요. 잠시 후 다시 공유해 주세요.</p>;
+    return <p className="text-slate-600">확인이 안 됐어요. 조금 있다가 다시 공유해 주세요.</p>;
   }
   if (state.status === "new") return <NewClaimForm sharedUrl={url} />;
 
@@ -99,7 +99,7 @@ function ExistingClaims({ post, onAddNew }: { post: ExistingPost; onAddNew: () =
 
       {failed && (
         <p role="alert" className="rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">
-          처리하지 못했어요. 잠시 후 다시 시도해 주세요.
+          잘 안 됐어요. 조금 있다가 다시 해 주세요.
         </p>
       )}
 

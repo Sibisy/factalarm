@@ -19,7 +19,7 @@ export function RecoverySection() {
       setCode(await createRecoveryCode());
     } catch (error) {
       console.error("복구 코드 만들기 실패", error);
-      setMessage("코드를 만들지 못했어요. 잠시 후 다시 시도해 주세요.");
+      setMessage("코드를 못 만들었어요. 조금 있다가 다시 해 주세요.");
     } finally {
       setWorking(false);
     }
@@ -42,7 +42,7 @@ export function RecoverySection() {
       setMessage("맞지 않거나 이미 사용한 코드예요.");
     } catch (error) {
       console.error("기록 옮기기 실패", error);
-      setMessage("기록을 옮기지 못했어요. 잠시 후 다시 시도해 주세요.");
+      setMessage("기록을 못 옮겼어요. 조금 있다가 다시 해 주세요.");
     }
     setWorking(false);
   }
@@ -52,8 +52,8 @@ export function RecoverySection() {
       <div>
         <h2 className="text-lg font-bold">복구 코드</h2>
         <p className="mt-1 text-sm text-slate-600">
-          폰을 바꿔도 이 코드로 기록을 옮길 수 있어요. 코드는 지금 한 번만 보여 주니 따로 적어
-          두세요. 다른 사람에게 알려 주면 안 돼요.
+          폰을 바꿀 때 이 코드로 기록을 옮겨요. 코드는 한 번만 보여 주니까 꼭 적어 두고,
+          다른 사람한테는 알려 주지 마세요.
         </p>
         {code ? (
           <p className="mt-3 rounded-xl bg-slate-100 px-4 py-4 text-center font-mono text-xl font-bold">

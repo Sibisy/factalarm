@@ -7,8 +7,8 @@ type Status = "hidden" | "ready" | "working" | "enabled" | "denied" | "error";
 
 const MESSAGES: Partial<Record<Status, string>> = {
   enabled: "알림이 켜져 있어요.",
-  denied: "알림이 꺼져 있어요. 휴대폰 설정에서 팩트알림 알림을 허용해 주세요.",
-  error: "알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.",
+  denied: "알림이 막혀 있어요. 폰 설정에서 팩트알림 알림을 켜 주세요.",
+  error: "알림을 못 켰어요. 조금 있다가 다시 해 주세요.",
 };
 
 export function PushPrompt({ alwaysShow = false }: { alwaysShow?: boolean }) {
@@ -40,8 +40,8 @@ export function PushPrompt({ alwaysShow = false }: { alwaysShow?: boolean }) {
     <section className="rounded-2xl bg-blue-50 px-4 py-4">
       {status === "ready" || status === "working" ? (
         <>
-          <p className="font-semibold">새 소식을 알림으로 받아 보세요</p>
-          <p className="mt-1 text-sm text-slate-600">정정·반박 보도가 나오면 바로 알려 드려요.</p>
+          <p className="font-semibold">새 기사가 나오면 알림 받기</p>
+          <p className="mt-1 text-sm text-slate-600">반박이나 정정 기사가 나오면 바로 울려요.</p>
           <button
             type="button"
             disabled={status === "working"}
