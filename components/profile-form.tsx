@@ -58,7 +58,7 @@ export function ProfileForm() {
           className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 uppercase"
         />
         <span className="mt-1 block text-sm text-slate-600">
-          같은 코드를 넣은 친구들끼리 게시판을 같이 봐요. 실명이나 전화번호는 적지 마세요.
+          같은 코드를 넣은 사람끼리 게시판을 같이 써요. 실명이나 전화번호는 적지 마세요.
         </span>
       </label>
       {message && <p className="text-sm text-slate-700">{message}</p>}

@@ -11,7 +11,7 @@ import {
 
 const EVIDENCE_MESSAGES: Record<Exclude<EvidenceResult, "checked">, string> = {
   too_many: "기사는 하루에 5개까지 낼 수 있어요. 내일 또 내 주세요.",
-  unreadable: "기사를 못 읽었어요. https로 시작하는 기사 주소가 맞는지 봐 주세요.",
+  unreadable: "기사를 읽을 수 없는 주소예요. https로 시작하는 기사 링크를 넣어 주세요.",
   failed: "잘 안 됐어요. 조금 있다가 다시 해 주세요.",
 };
 

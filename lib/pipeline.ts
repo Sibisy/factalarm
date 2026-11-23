@@ -27,7 +27,7 @@ const JUDGE_BATCH_SIZE = 4;
 const HELD_JUDGMENT: ArticleJudgment = {
   relation: "mentions_only",
   confidence: 0,
-  summary_one_line: "요약을 못 만들었어요. 원문을 봐 주세요.",
+  summary_one_line: "요약을 못 만들었어요. 원문에서 확인하세요.",
   is_correction_notice: false,
   is_official_statement: false,
 };

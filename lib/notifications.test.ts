@@ -24,7 +24,7 @@ describe("getCheckNotification", () => {
     ["SUPPORTED_MULTI", "REFUTED_SINGLE"],
   ] as const)("%s에서 %s로 뒤집히면 다시 확인을 권한다", (from, to) => {
     expect(getCheckNotification(from, to, false)).toBe(
-      "전이랑 반대되는 기사가 나왔어요. 한번 다시 봐 주세요.",
+      "전이랑 반대되는 기사가 나왔어요.",
     );
   });
 

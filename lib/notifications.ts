@@ -3,7 +3,7 @@ import { getStageText, type Stage } from "./stage-labels";
 
 export const WEEK_NOTICE_MESSAGE = "일주일 지났는데 아직 확인된 게 없어요. 계속 찾아볼게요.";
 
-const REVERSAL_MESSAGE = "전이랑 반대되는 기사가 나왔어요. 한번 다시 봐 주세요.";
+const REVERSAL_MESSAGE = "전이랑 반대되는 기사가 나왔어요.";
 const CORRECTION_MESSAGE = "등록한 소문에 정정보도가 나왔어요.";
 
 function isReversal(from: Stage, to: Stage): boolean {
