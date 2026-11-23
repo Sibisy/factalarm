@@ -1,55 +1,53 @@
 @import "tailwindcss";
 
 /*
- * 신문 스타일 테마.
- * 화면 곳곳에 쓰인 blue·slate 색과 둥근 모서리를 여기서 한 번에 종이색·먹색·각진 모서리로 바꾼다.
+ * 화면 테마. 화면 곳곳에 쓰인 blue·slate·red 색과 모서리를 여기서 한 번에 바꾼다.
+ * 흰 바탕, 연회색 상자, 파란 강조색 하나만 쓴다.
  */
 @theme {
-  --font-serif: var(--font-serif-kr), "Noto Serif KR", "Nanum Myeongjo", serif;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Noto Sans KR", sans-serif;
 
-  /* 먹색과 남색 잉크 */
-  --color-blue-50: #f1ece1;
-  --color-blue-100: #e2e6ea;
-  --color-blue-200: #c9d1da;
-  --color-blue-500: #34506f;
-  --color-blue-600: #1c1b18;
-  --color-blue-700: #1c1b18;
-  --color-blue-800: #2c4560;
-  --color-blue-900: #1c1b18;
+  --color-blue-50: #e8f3ff;
+  --color-blue-100: #c9e2ff;
+  --color-blue-200: #90c2ff;
+  --color-blue-500: #3182f6;
+  --color-blue-600: #3182f6;
+  --color-blue-700: #2272eb;
+  --color-blue-800: #1b64da;
+  --color-blue-900: #194aa6;
 
-  /* 따뜻한 종이 회색 */
-  --color-slate-50: #f4efe4;
-  --color-slate-100: #ece6d8;
-  --color-slate-200: #dcd4c2;
-  --color-slate-300: #c6bda8;
-  --color-slate-400: #9c937e;
-  --color-slate-500: #6e675a;
-  --color-slate-600: #575247;
-  --color-slate-700: #3f3b34;
-  --color-slate-800: #2a2824;
-  --color-slate-900: #1c1b18;
+  --color-slate-50: #f9fafb;
+  --color-slate-100: #f2f4f6;
+  --color-slate-200: #e5e8eb;
+  --color-slate-300: #d1d6db;
+  --color-slate-400: #b0b8c1;
+  --color-slate-500: #8b95a1;
+  --color-slate-600: #6b7684;
+  --color-slate-700: #4e5968;
+  --color-slate-800: #333d4b;
+  --color-slate-900: #191f28;
 
-  /* 신문처럼 거의 각진 모서리 */
-  --radius-sm: 1px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
-  --radius-xl: 2px;
-  --radius-2xl: 3px;
+  --color-red-100: #ffeeee;
+  --color-red-500: #f04452;
+  --color-red-800: #d22030;
+
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+}
+
+html {
+  background-color: #f2f4f6;
 }
 
 body {
-  background-color: #e9e3d6;
-  color: #1c1b18;
-  font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif;
+  color: #191f28;
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2 {
-  font-family: var(--font-serif);
-  letter-spacing: -0.01em;
-}
-
-/* 링크는 먹색 밑줄 */
-a {
-  text-underline-offset: 3px;
+  letter-spacing: -0.02em;
 }

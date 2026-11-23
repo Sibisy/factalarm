@@ -15,15 +15,17 @@ export function ClaimCard({
   updatedAt: string;
 }) {
   return (
-    <Link
-      href={`/claims/${id}`}
-      className="block border-t-2 border-slate-900 py-3 active:bg-slate-50"
-    >
-      <p className="font-serif text-lg font-bold leading-snug">{text}</p>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <StageBadge stage={stage} />
-        <span className="text-sm text-slate-500">업데이트 {formatDate(updatedAt)}</span>
+    <Link href={`/claims/${id}`} className="flex items-center gap-3 py-4 active:opacity-70">
+      <div className="min-w-0 flex-1">
+        <p className="text-[16px] leading-snug font-semibold">{text}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <StageBadge stage={stage} />
+          <span className="text-[13px] text-slate-500">{formatDate(updatedAt)}</span>
+        </div>
       </div>
+      <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-slate-300">
+        <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
     </Link>
   );
 }
