@@ -7,7 +7,7 @@ import { createClient } from "./supabase/client";
 import { isInstagramUrl, normalizeUrl } from "./url";
 
 const CLAIM_COLUMNS =
-  "id, text, category, stage, created_at, last_checked_at, correction, post:posts(raw_url)";
+  "id, text, category, stage, created_at, last_checked_at, demo_time_offset_hours, correction, post:posts(raw_url)";
 const UNIQUE_VIOLATION = "23505";
 
 const claimSchema = z.object({
@@ -17,6 +17,7 @@ const claimSchema = z.object({
   stage: z.enum(STAGES),
   created_at: z.string(),
   last_checked_at: z.string().nullable(),
+  demo_time_offset_hours: z.number(),
   correction: correctionSchema.nullable(),
   post: z.object({ raw_url: z.string() }),
 });

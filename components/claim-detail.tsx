@@ -9,9 +9,17 @@ import {
   requestFirstCheck,
   type ClaimArticle,
 } from "@/lib/claims";
+import { now } from "@/lib/clock";
 import { clusterArticles } from "@/lib/clusters";
 import { isFollowingClaim } from "@/lib/community";
 import type { Correction } from "@/lib/correction";
+import {
+  countEvidenceSources,
+  getEvidenceShares,
+  getPressAliases,
+  getTrackingDay,
+  type EvidenceCounts,
+} from "@/lib/evidence-view";
 import { formatDate } from "@/lib/format";
 import {
   SAMPLE_CLAIMS,
@@ -44,6 +52,9 @@ type View = {
   hasOpposing: boolean;
   isSample: boolean;
   isFollowing: boolean;
+  createdAt: string;
+  lastCheckedAt: string | null;
+  demoOffsetHours: number;
 };
 
 type State = { status: "loading" } | { status: "missing" } | { status: "error" } | { status: "ready"; view: View };
@@ -86,6 +97,8 @@ async function loadView(id: string): Promise<View | null> {
       hasOpposing: false,
       isSample: true,
       isFollowing: false,
+      lastCheckedAt: null,
+      demoOffsetHours: 0,
     };
   }
 
@@ -137,12 +150,16 @@ async function loadView(id: string): Promise<View | null> {
     hasOpposing: hasOpposingReports(claim.stage, claimArticles.map(toJudgment)),
     isSample: false,
     isFollowing,
+    createdAt: claim.created_at,
+    lastCheckedAt: claim.last_checked_at,
+    demoOffsetHours: claim.demo_time_offset_hours,
   };
 }
 
 export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean }) {
   const [state, setState] = useState<State>({ status: "loading" });
   const [version, setVersion] = useState(0);
+  const [hidePress, setHidePress] = useState(false);
 
   useEffect(() => {
     loadView(id)
@@ -162,6 +179,12 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
   const { view } = state;
   const clusters = clusterArticles(view.articles);
   const reload = () => setVersion((current) => current + 1);
+  const aliases = getPressAliases(view.articles.map(({ press }) => press));
+  const pressName = (press: string) => (hidePress ? (aliases.get(press) ?? "언론사") : press);
+  const trackingDay = getTrackingDay(
+    new Date(view.createdAt),
+    now(view.demoOffsetHours, demoMode),
+  );
 
   return (
     <div className="space-y-6">
@@ -184,6 +207,12 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
         )}
       </section>
 
+      <TrackingSummary
+        day={trackingDay}
+        articleCount={view.articles.length}
+        lastCheckedAt={view.lastCheckedAt}
+      />
+
       {!view.isSample && !view.isFollowing && <FollowButton claimId={id} onFollowed={reload} />}
 
       {demoMode && view.isFollowing && <DemoPanel claimId={id} onChecked={reload} />}
@@ -191,22 +220,50 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
       {view.correction && (
         <CorrectionCard
           correction={view.correction}
-          sources={getCorrectionSources(view.articles)}
+          sources={getCorrectionSources(view.articles).map((source) => ({
+            ...source,
+            press: pressName(source.press),
+          }))}
         />
       )}
 
       <section>
-        <h2 className="text-lg font-bold">기사</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">기사</h2>
+          {view.articles.length > 0 && (
+            <button
+              type="button"
+              aria-pressed={hidePress}
+              onClick={() => setHidePress((current) => !current)}
+              className={`rounded-full px-4 py-2 text-sm font-bold ${
+                hidePress ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-800"
+              }`}
+            >
+              {hidePress ? "언론사 보이기" : "언론사 가리기"}
+            </button>
+          )}
+        </div>
         {view.articles.length === 0 ? (
           <p className="mt-2 text-slate-600">아직 찾은 기사가 없어요. 찾으면 여기에 보여 드릴게요.</p>
         ) : (
           <>
-            <p className="mt-1 text-sm text-slate-600">
+            {hidePress && (
+              <p className="mt-2 text-sm text-slate-600">
+                누가 썼는지보다 무슨 내용인지 먼저 볼 수 있게 언론사 이름을 가렸어요.
+              </p>
+            )}
+            <EvidenceBar counts={countEvidenceSources(clusters)} />
+            <p className="mt-2 text-sm text-slate-600">
               기사 {view.articles.length}건 · 독립 출처 {clusters.length}곳
             </p>
             <ul className="mt-3 space-y-3">
               {clusters.map(([first, ...others]) => (
-                <ArticleGroup key={`${first.press}-${first.date}`} first={first} others={others} />
+                <ArticleGroup
+                  key={`${first.press}-${first.date}`}
+                  first={first}
+                  others={others}
+                  pressName={pressName}
+                />
               ))}
             </ul>
           </>
@@ -235,10 +292,70 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
   );
 }
 
-function ArticleGroup({ first, others }: { first: ArticleView; others: ArticleView[] }) {
+function TrackingSummary({
+  day,
+  articleCount,
+  lastCheckedAt,
+}: {
+  day: number;
+  articleCount: number;
+  lastCheckedAt: string | null;
+}) {
+  return (
+    <section className="rounded-2xl bg-blue-50 px-4 py-4">
+      <p className="text-lg font-bold text-blue-900">{day}일째 따라가는 중</p>
+      <p className="mt-1 text-sm text-blue-900">
+        지금까지 기사 {articleCount}건을 찾았어요
+        {lastCheckedAt ? ` · 마지막 확인 ${formatDate(lastCheckedAt)}` : ""}
+      </p>
+      <p className="mt-2 text-sm text-blue-800">
+        새로 등록하지 않아도 정해진 날마다 뉴스를 다시 찾아서 여기에 쌓아요.
+      </p>
+    </section>
+  );
+}
+
+const EVIDENCE_BAR: { key: keyof EvidenceCounts; label: string; color: string }[] = [
+  { key: "refutes", label: "반박", color: "bg-red-500" },
+  { key: "supports", label: "지지", color: "bg-blue-500" },
+  { key: "pending", label: "판단 보류", color: "bg-slate-400" },
+];
+
+function EvidenceBar({ counts }: { counts: EvidenceCounts }) {
+  const shares = getEvidenceShares(counts);
+  const summary = EVIDENCE_BAR.map(({ key, label }) => `${label} ${counts[key]}곳`).join(" · ");
+
+  return (
+    <div className="mt-3">
+      <div role="img" aria-label={summary} className="flex h-4 overflow-hidden rounded-full bg-slate-100">
+        {EVIDENCE_BAR.map(({ key, color }) =>
+          shares[key] > 0 ? <div key={key} className={color} style={{ width: `${shares[key]}%` }} /> : null,
+        )}
+      </div>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-slate-700">
+        {EVIDENCE_BAR.map(({ key, label, color }) => (
+          <li key={key} className="flex items-center gap-1">
+            <span className={`inline-block h-3 w-3 rounded-full ${color}`} aria-hidden />
+            {label} {counts[key]}곳
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ArticleGroup({
+  first,
+  others,
+  pressName,
+}: {
+  first: ArticleView;
+  others: ArticleView[];
+  pressName: (press: string) => string;
+}) {
   return (
     <li className="rounded-2xl border border-slate-200 px-4 py-3">
-      <ArticleItem article={first} />
+      <ArticleItem article={first} pressName={pressName} />
       {others.length > 0 && (
         <details className="mt-3 border-t border-slate-200 pt-3">
           <summary className="text-sm font-semibold text-slate-600">
@@ -246,7 +363,11 @@ function ArticleGroup({ first, others }: { first: ArticleView; others: ArticleVi
           </summary>
           <div className="mt-3 space-y-4">
             {others.map((article) => (
-              <ArticleItem key={`${article.press}-${article.date}`} article={article} />
+              <ArticleItem
+                key={`${article.press}-${article.date}`}
+                article={article}
+                pressName={pressName}
+              />
             ))}
           </div>
         </details>
@@ -255,8 +376,15 @@ function ArticleGroup({ first, others }: { first: ArticleView; others: ArticleVi
   );
 }
 
-function ArticleItem({ article }: { article: ArticleView }) {
+function ArticleItem({
+  article,
+  pressName,
+}: {
+  article: ArticleView;
+  pressName: (press: string) => string;
+}) {
   const relation = RELATION_LABELS[article.relation];
+  const showTitle = article.title !== article.summary;
 
   return (
     <div>
@@ -275,9 +403,15 @@ function ArticleItem({ article }: { article: ArticleView }) {
           </span>
         )}
       </div>
-      <p className="mt-2">{article.summary}</p>
+      <p className="mt-2 text-xs font-semibold text-slate-500">AI 요약</p>
+      <p className="text-base font-bold leading-snug">{article.summary}</p>
+      {showTitle && (
+        <p className="mt-1 text-sm text-slate-500">
+          <span className="font-semibold">원래 제목</span> {article.title}
+        </p>
+      )}
       <p className="mt-1 text-sm text-slate-500">
-        {article.press} · {article.date ? formatDate(article.date) : "날짜 미상"}
+        {pressName(article.press)} · {article.date ? formatDate(article.date) : "날짜 미상"}
       </p>
       {article.url && (
         <a
