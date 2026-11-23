@@ -38,7 +38,7 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
       router.push(`/claims/${claimId}`);
     } catch (error) {
       console.error("게시물 등록 실패", error);
-      setMessage("등록하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      setMessage("등록이 안 됐어요. 조금 있다가 다시 해 주세요.");
       setSubmitting(false);
     }
   }
@@ -60,7 +60,7 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
       )}
 
       <fieldset>
-        <legend className="font-semibold">어떤 유형인가요?</legend>
+        <legend className="font-semibold">어떤 소문이에요?</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {CATEGORIES.map(({ value, label, template }) => (
             <button
@@ -79,12 +79,12 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
       </fieldset>
 
       <label className="block">
-        <span className="font-semibold">어떤 내용이 궁금하세요?</span>
+        <span className="font-semibold">뭐가 궁금해요?</span>
         <input
           value={text}
           onChange={(event) => setText(event.target.value)}
           maxLength={300}
-          placeholder="한 문장으로 적어 주세요"
+          placeholder="한 문장으로 짧게"
           className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"
         />
       </label>
@@ -100,7 +100,7 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
         disabled={submitting}
         className="w-full rounded-xl bg-blue-600 py-4 text-lg font-bold text-white disabled:opacity-50"
       >
-        {submitting ? "등록하는 중…" : "알림 받기"}
+        {submitting ? "등록하는 중" : "알림 받기"}
       </button>
     </form>
   );

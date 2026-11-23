@@ -6,7 +6,7 @@ export const SIGNAL_LABELS = {
   anonymous_tip: "익명 제보",
   recycled_media: "오래된 사진·영상 재사용",
   promotion: "광고·홍보 목적",
-  hearsay: "확인되지 않은 '카더라'",
+  hearsay: "확인 안 된 카더라",
 } as const;
 
 type SignalCode = keyof typeof SIGNAL_LABELS;

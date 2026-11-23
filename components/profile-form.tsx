@@ -32,7 +32,7 @@ export function ProfileForm() {
       setMessage("저장했어요.");
     } catch (error) {
       console.error("프로필 저장 실패", error);
-      setMessage("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      setMessage("저장이 안 됐어요. 조금 있다가 다시 해 주세요.");
     }
   }
 
@@ -58,7 +58,7 @@ export function ProfileForm() {
           className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 uppercase"
         />
         <span className="mt-1 block text-sm text-slate-600">
-          같은 코드를 쓰는 친구들과 게시판을 함께 봐요. 실명이나 전화번호는 적지 마세요.
+          같은 코드를 넣은 친구들끼리 게시판을 같이 봐요. 실명이나 전화번호는 적지 마세요.
         </span>
       </label>
       {message && <p className="text-sm text-slate-700">{message}</p>}
