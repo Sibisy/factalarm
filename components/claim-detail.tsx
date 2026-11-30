@@ -35,6 +35,7 @@ import { DisputeForm, EvidenceForm, FollowButton } from "./claim-actions";
 import { CorrectionCard, type CorrectionSource } from "./correction-card";
 import { DemoPanel } from "./demo-panel";
 import { InstantCheck } from "./instant-check";
+import { ShareCard } from "./share-card";
 import { StageBadge } from "./stage-badge";
 
 type ArticleView = SampleArticle & {
@@ -284,6 +285,8 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
           </>
         )}
       </section>
+
+      <ShareCard claimId={id} version={version} />
 
       <section>
         <h2 className="text-xl font-bold">타임라인</h2>

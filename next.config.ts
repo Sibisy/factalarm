@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // 요약 카드 이미지가 서버에서 로고 파일을 직접 읽는다.
+  outputFileTracingIncludes: {
+    "/claims/[id]/card": ["./public/icons/icon-192.png"],
+  },
   async headers() {
     return [
       {
