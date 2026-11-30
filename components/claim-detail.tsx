@@ -12,6 +12,7 @@ import {
 import { now } from "@/lib/clock";
 import { clusterArticles } from "@/lib/clusters";
 import { isFollowingClaim } from "@/lib/community";
+import type { Breakdown } from "@/lib/breakdown";
 import type { Correction } from "@/lib/correction";
 import {
   countEvidenceSources,
@@ -33,6 +34,7 @@ import type { Stage } from "@/lib/stage-labels";
 import { DisputeForm, EvidenceForm, FollowButton } from "./claim-actions";
 import { CorrectionCard, type CorrectionSource } from "./correction-card";
 import { DemoPanel } from "./demo-panel";
+import { InstantCheck } from "./instant-check";
 import { StageBadge } from "./stage-badge";
 
 type ArticleView = SampleArticle & {
@@ -50,6 +52,7 @@ type View = {
   articles: ArticleView[];
   timeline: TimelineItem[];
   correction: Correction | null;
+  breakdown: Breakdown | null;
   hasOpposing: boolean;
   isSample: boolean;
   isFollowing: boolean;
@@ -95,6 +98,7 @@ async function loadView(id: string): Promise<View | null> {
         domain: article.press,
       })),
       originalUrl: null,
+      breakdown: null,
       hasOpposing: false,
       isSample: true,
       isFollowing: false,
@@ -133,6 +137,7 @@ async function loadView(id: string): Promise<View | null> {
     originalUrl: claim.post.raw_url,
     followers,
     correction: claim.correction,
+    breakdown: claim.breakdown,
     articles: related.map(({ claimArticle, evidence }) => ({
       title: claimArticle.article.title,
       domain: claimArticle.article.domain,
@@ -175,7 +180,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
       });
   }, [id, version]);
 
-  if (state.status === "loading") return <Notice>기사 찾는 중</Notice>;
+  if (state.status === "loading") return <Notice>소문을 나누고 이미 나온 기사를 찾는 중이에요</Notice>;
   if (state.status === "missing") return <Notice>게시물을 찾을 수 없어요.</Notice>;
   if (state.status === "error") {
     return <Notice>불러오지 못했어요. 조금 있다가 다시 열어 주세요.</Notice>;
@@ -184,7 +189,10 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
   const { view } = state;
   const clusters = clusterArticles(view.articles);
   const reload = () => setVersion((current) => current + 1);
-  const aliases = getPressAliases(view.articles.map(({ press }) => press));
+  const aliases = getPressAliases([
+    ...view.articles.map(({ press }) => press),
+    ...(view.breakdown?.parts.flatMap(({ sources }) => sources.map(({ press }) => press)) ?? []),
+  ]);
   const pressName = (press: string) => (hidePress ? (aliases.get(press) ?? "언론사") : press);
   const trackingDay = getTrackingDay(
     new Date(view.createdAt),
@@ -211,6 +219,8 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
           </a>
         )}
       </section>
+
+      {view.breakdown && <InstantCheck breakdown={view.breakdown} pressName={pressName} />}
 
       <TrackingSummary
         day={trackingDay}
