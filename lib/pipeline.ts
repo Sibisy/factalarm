@@ -1,10 +1,12 @@
 import "server-only";
 import { z } from "zod";
 import { getSourceTier } from "@/config/sources";
-import { extractKeywords, judgeArticle, writeCorrection, type ArticleJudgment } from "./ai";
+import { extractKeywords, judgeArticle, splitClaim, writeCorrection, type ArticleJudgment } from "./ai";
+import { buildBreakdown } from "./breakdown";
 import { now } from "./clock";
 import { correctionSchema, type Correction } from "./correction";
 import { getNewsProvider } from "./news";
+import { NaverNewsProvider } from "./news/naver";
 import type { NewsArticle, SearchContext } from "./news/types";
 import { getCheckNotification, WEEK_NOTICE_MESSAGE } from "./notifications";
 import { sendPushToFollowers } from "./push";
@@ -140,11 +142,75 @@ export async function runFirstCheck(claimId: string): Promise<void> {
   if (started.length === 0) return;
 
   try {
+    // 검색어를 먼저 정해 두면 1차 검색과 바로 확인이 같은 검색어를 쓴다.
+    const keywords = await ensureKeywords(claimId);
+    const instant = runInstantCheck(claimId, keywords).catch((instantError) => {
+      console.error("바로 확인 실패", instantError);
+    });
     await checkClaim(claimId, { isFirstCheck: true });
+    await instant;
   } catch (checkError) {
     await supabase.from("claims").update({ last_checked_at: null }).eq("id", claimId);
     throw checkError;
   }
+}
+
+async function ensureKeywords(claimId: string): Promise<string[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("claims")
+    .select("text, search_keywords")
+    .eq("id", claimId)
+    .single();
+  if (error) throw error;
+
+  const row = z
+    .object({ text: z.string(), search_keywords: z.array(z.string()).nullable() })
+    .parse(data);
+  if (row.search_keywords) return row.search_keywords;
+
+  const keywords = await extractKeywords(row.text);
+  const { error: updateError } = await supabase
+    .from("claims")
+    .update({ search_keywords: keywords })
+    .eq("id", claimId);
+  if (updateError) throw updateError;
+  return keywords;
+}
+
+const INSTANT_SUFFIXES = ["", " 사실", " 팩트체크"];
+const MAX_INSTANT_ARTICLES = 12;
+
+// 등록 직후 "바로 확인": 네이버 키가 있으면 시연 모드여도 진짜 네이버 뉴스에서 이미 나온 기사를 정확도순으로 찾는다.
+// 결과는 claims.breakdown에 기사 제목·언론사·링크만 담는다 (본문은 저장하지 않는다).
+export async function runInstantCheck(claimId: string, keywords: string[]): Promise<void> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase.from("claims").select("text").eq("id", claimId).single();
+  if (error) throw error;
+  const { text } = z.object({ text: z.string() }).parse(data);
+
+  // 네이버 키가 아직 없으면 지금 쓰는 검색(시연 모드면 가상 기사)으로 대신한다.
+  const provider = process.env.NAVER_CLIENT_ID
+    ? new NaverNewsProvider("sim")
+    : getNewsProvider();
+  const context = { claimCreatedAt: now(), now: now() };
+  const base = keywords.join(" ");
+  const results = await Promise.all(
+    INSTANT_SUFFIXES.map((suffix) => provider.search(`${base}${suffix}`, context)),
+  );
+  const articles = [...new Map(results.flat().map((article) => [article.url, article])).values()].slice(
+    0,
+    MAX_INSTANT_ARTICLES,
+  );
+
+  const draft = await splitClaim(text, articles);
+  const breakdown = buildBreakdown(draft, articles);
+
+  const { error: updateError } = await supabase
+    .from("claims")
+    .update({ breakdown })
+    .eq("id", claimId);
+  if (updateError) throw updateError;
 }
 
 // 주장 하나를 검색 → 판정 → 단계 계산 → 타임라인 기록까지 처리한다.

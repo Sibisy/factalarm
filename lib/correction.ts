@@ -9,9 +9,9 @@ export const SIGNAL_LABELS = {
   hearsay: "확인 안 된 카더라",
 } as const;
 
-type SignalCode = keyof typeof SIGNAL_LABELS;
+export type SignalCode = keyof typeof SIGNAL_LABELS;
 
-const SIGNAL_CODES = Object.keys(SIGNAL_LABELS) as [SignalCode, ...SignalCode[]];
+export const SIGNAL_CODES = Object.keys(SIGNAL_LABELS) as [SignalCode, ...SignalCode[]];
 
 export const correctionSchema = z.object({
   explanation: z
