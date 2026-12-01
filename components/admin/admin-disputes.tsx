@@ -42,7 +42,7 @@ export function AdminDisputes() {
             type="button"
             onClick={() => setFilter(key)}
             className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold ${
-              filter === key ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600"
+              filter === key ? "bg-slate-900 text-white" : "border border-slate-200 bg-white text-slate-600"
             }`}
           >
             {label}
@@ -51,12 +51,12 @@ export function AdminDisputes() {
       </div>
 
       {disputes.length === 0 && (
-        <p className="rounded-xl bg-slate-100 px-4 py-3 text-[14px] text-slate-600">처리할 이의 제기가 없어요.</p>
+        <p className="rounded-xl bg-white px-4 py-3 text-[14px] text-slate-600">처리할 이의 제기가 없어요.</p>
       )}
 
-      <ul className="space-y-3">
+      <ul className="grid gap-3 lg:grid-cols-2">
         {disputes.map((dispute) => (
-          <li key={dispute.id} className="rounded-2xl border border-slate-200 px-4 py-4">
+          <li key={dispute.id} className="rounded-2xl border border-slate-200 bg-white px-4 py-4">
             <div className="flex items-center justify-between gap-2">
               <span className={`rounded-md px-2 py-0.5 text-[12px] font-semibold ${STATUS[dispute.status].color}`}>
                 {STATUS[dispute.status].label}

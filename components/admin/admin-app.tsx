@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toCredentialEmail } from "@/lib/account-rules";
@@ -12,10 +14,10 @@ import { AdminMembers } from "./admin-members";
 import { AdminStatsView } from "./admin-stats";
 
 const TABS = [
-  { key: "stats", label: "통계" },
-  { key: "disputes", label: "이의 제기" },
-  { key: "claims", label: "소문" },
-  { key: "members", label: "회원" },
+  { key: "stats", label: "대시보드", description: "앱이 얼마나 쓰이고 있는지 한눈에 봐요." },
+  { key: "disputes", label: "이의 제기", description: "학생들이 '이 판단이 이상해요'를 누른 내용이에요." },
+  { key: "claims", label: "소문 관리", description: "부적절한 소문을 숨기거나, 지금 바로 다시 검색해요." },
+  { key: "members", label: "회원", description: "가입한 회원 명단이에요. 아이디·닉네임·학교 코드만 보관해요." },
 ] as const;
 
 type Tab = (typeof TABS)[number]["key"];
@@ -26,15 +28,28 @@ async function fetchMe(): Promise<Me> {
   return z.object({ admin: z.boolean(), username: z.string().nullable() }).parse(await response.json());
 }
 
+async function fetchOpenDisputes(): Promise<number> {
+  const response = await fetch("/api/admin/stats", { cache: "no-store" });
+  if (!response.ok) return 0;
+  const parsed = z.object({ totals: z.object({ openDisputes: z.number() }) }).safeParse(await response.json());
+  return parsed.success ? parsed.data.totals.openDisputes : 0;
+}
+
 export function AdminApp() {
   const [me, setMe] = useState<Me | null>(null);
   const [tab, setTab] = useState<Tab>("stats");
+  const [openDisputes, setOpenDisputes] = useState(0);
 
   useEffect(() => {
     fetchMe()
       .then(setMe)
       .catch(() => setMe({ admin: false, username: null }));
   }, []);
+
+  useEffect(() => {
+    if (!me?.admin) return;
+    fetchOpenDisputes().then(setOpenDisputes).catch(() => undefined);
+  }, [me, tab]);
 
   async function handleLogout() {
     await createClient().auth.signOut();
@@ -45,43 +60,98 @@ export function AdminApp() {
   if (!me) return null;
   if (!me.admin) return <AdminLogin onLoggedIn={setMe} />;
 
+  const current = TABS.find(({ key }) => key === tab) ?? TABS[0];
+
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-[13px] text-slate-500">관리자</p>
-          <h1 className="text-2xl font-bold">{me.username ?? "관리자"}</h1>
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-30 bg-slate-900 text-white">
+        <div className="flex h-14 items-center justify-between gap-3 px-4 md:px-6">
+          <div className="flex items-center gap-2.5">
+            <Image src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg" />
+            <span className="text-[17px] font-bold">팩트알림</span>
+            <span className="rounded-md bg-white/15 px-2 py-0.5 text-[12px] font-semibold">관리자</span>
+          </div>
+          <div className="flex items-center gap-2 text-[13px]">
+            <Link href="/" className="hidden rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:bg-white/10 sm:block">
+              앱으로 가기
+            </Link>
+            <span className="hidden text-slate-400 sm:inline">{me.username}</span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-lg bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20"
+            >
+              로그아웃
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="h-10 rounded-xl bg-slate-100 px-4 text-[14px] font-semibold text-slate-700"
-        >
-          로그아웃
-        </button>
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-2 md:hidden" aria-label="관리자 메뉴">
+          {TABS.map(({ key, label }) => (
+            <TabButton key={key} active={tab === key} onClick={() => setTab(key)} dark badge={key === "disputes" ? openDisputes : 0}>
+              {label}
+            </TabButton>
+          ))}
+        </nav>
+      </header>
+
+      <div className="flex flex-1">
+        <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white md:block">
+          <nav className="sticky top-14 space-y-1 p-3" aria-label="관리자 메뉴">
+            {TABS.map(({ key, label }) => (
+              <TabButton key={key} active={tab === key} onClick={() => setTab(key)} badge={key === "disputes" ? openDisputes : 0}>
+                {label}
+              </TabButton>
+            ))}
+          </nav>
+        </aside>
+
+        <main className="min-w-0 flex-1 px-4 py-6 md:px-8">
+          <div className="mx-auto max-w-6xl">
+            <h1 className="text-[24px] font-bold">{current.label}</h1>
+            <p className="mt-1 mb-6 text-[14px] text-slate-500">{current.description}</p>
+            {tab === "stats" && <AdminStatsView />}
+            {tab === "disputes" && <AdminDisputes />}
+            {tab === "claims" && <AdminClaims />}
+            {tab === "members" && <AdminMembers />}
+          </div>
+        </main>
       </div>
-
-      <nav className="flex gap-1 rounded-xl bg-slate-100 p-1" aria-label="관리자 메뉴">
-        {TABS.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={tab === key}
-            onClick={() => setTab(key)}
-            className={`h-10 flex-1 rounded-lg text-[14px] font-semibold ${
-              tab === key ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-
-      {tab === "stats" && <AdminStatsView />}
-      {tab === "disputes" && <AdminDisputes />}
-      {tab === "claims" && <AdminClaims />}
-      {tab === "members" && <AdminMembers />}
     </div>
+  );
+}
+
+function TabButton({
+  active,
+  onClick,
+  badge,
+  dark,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  badge: number;
+  dark?: boolean;
+  children: string;
+}) {
+  const color = dark
+    ? active
+      ? "bg-white text-slate-900"
+      : "text-slate-300 hover:bg-white/10"
+    : active
+      ? "bg-slate-900 text-white"
+      : "text-slate-600 hover:bg-slate-100";
+  return (
+    <button
+      type="button"
+      aria-current={active ? "page" : undefined}
+      onClick={onClick}
+      className={`flex h-10 shrink-0 items-center justify-between gap-2 rounded-lg px-3 text-[14px] font-semibold md:w-full ${color}`}
+    >
+      {children}
+      {badge > 0 && (
+        <span className="rounded-full bg-red-500 px-1.5 text-[11px] leading-5 font-bold text-white">{badge}</span>
+      )}
+    </button>
   );
 }
 
@@ -118,44 +188,53 @@ function AdminLogin({ onLoggedIn }: { onLoggedIn: (me: Me) => void }) {
   }
 
   return (
-    <div className="pt-4">
-      <p className="text-[14px] font-semibold text-blue-600">팩트알림 관리자</p>
-      <h1 className="mt-1 text-[26px] leading-snug font-bold">관리자 로그인</h1>
-      <p className="mt-2 text-[15px] text-slate-500">관리자로 등록된 아이디만 들어올 수 있어요</p>
-
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-        <TextField
-          label="아이디"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          autoComplete="username"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={20}
-        />
-        <PasswordField
-          label="비밀번호"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          autoComplete="current-password"
-          maxLength={64}
-        />
-        {error && (
-          <p role="alert" className="text-[14px] font-medium text-red-500">
-            {error}
-          </p>
-        )}
-        <div className="pt-2">
-          <SubmitButton disabled={working || !username.trim() || !password}>
-            {working ? "확인하는 중" : "들어가기"}
-          </SubmitButton>
+    <div className="flex min-h-dvh items-center justify-center bg-slate-900 px-4 py-10">
+      <div className="w-full max-w-sm rounded-3xl bg-white px-6 py-8 shadow-xl">
+        <div className="flex items-center gap-2">
+          <Image src="/icons/icon-192.png" alt="" width={32} height={32} className="rounded-lg" />
+          <span className="text-[17px] font-bold">팩트알림</span>
+          <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[12px] font-semibold text-white">관리자</span>
         </div>
-      </form>
+        <h1 className="mt-6 text-[24px] font-bold">관리자 로그인</h1>
+        <p className="mt-1 text-[14px] text-slate-500">관리자로 등록된 아이디만 들어올 수 있어요</p>
 
-      <p className="mt-10 rounded-xl bg-slate-100 px-4 py-3 text-[13px] leading-relaxed break-keep text-slate-600">
-        관리자로 들어가면 이 브라우저에서 쓰던 학생 기록과는 따로 돼요. 관리는 컴퓨터에서 하는 걸 추천해요.
-      </p>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <TextField
+            label="아이디"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={20}
+          />
+          <PasswordField
+            label="비밀번호"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="current-password"
+            maxLength={64}
+          />
+          {error && (
+            <p role="alert" className="text-[14px] font-medium text-red-500">
+              {error}
+            </p>
+          )}
+          <div className="pt-1">
+            <SubmitButton disabled={working || !username.trim() || !password}>
+              {working ? "확인하는 중" : "들어가기"}
+            </SubmitButton>
+          </div>
+        </form>
+
+        <p className="mt-6 text-[12px] leading-relaxed break-keep text-slate-400">
+          관리자로 들어가면 이 브라우저는 관리자 계정으로 로그인돼요. 관리는 컴퓨터에서 하는 걸 추천해요.
+        </p>
+        <Link href="/" className="mt-4 block text-center text-[13px] font-semibold text-slate-500">
+          앱으로 돌아가기
+        </Link>
+      </div>
     </div>
   );
 }

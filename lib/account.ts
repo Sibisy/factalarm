@@ -20,7 +20,23 @@ export async function getUsername(): Promise<string | null> {
   return data ? z.string().parse(data.username) : null;
 }
 
-export type AccountInfo = { username: string; joinedAt: string; followCount: number; createdCount: number };
+// 머리글에 보여줄 이름: 닉네임이 있으면 닉네임, 없으면 아이디
+export type AccountLabel = { username: string; nickname: string | null; name: string };
+
+export async function getAccountLabel(): Promise<AccountLabel | null> {
+  const [username, profile] = await Promise.all([getUsername(), ensureProfile()]);
+  if (!username) return null;
+  return { username, nickname: profile.nickname, name: profile.nickname || username };
+}
+
+export async function isAdmin(): Promise<boolean> {
+  const response = await fetch("/api/admin/me", { cache: "no-store" });
+  if (!response.ok) return false;
+  const parsed = z.object({ admin: z.boolean() }).safeParse(await response.json());
+  return parsed.success && parsed.data.admin;
+}
+
+export type AccountInfo = { username: string; nickname: string | null; joinedAt: string; followCount: number; createdCount: number };
 
 // 프로필 화면: 아이디, 가입일, 내가 궁금해한 소문 수, 내가 등록한 소문 수
 export async function getAccountInfo(): Promise<AccountInfo | null> {
@@ -40,6 +56,7 @@ export async function getAccountInfo(): Promise<AccountInfo | null> {
   const account = z.object({ username: z.string(), created_at: z.string() }).parse(data);
   return {
     username: account.username,
+    nickname: profile.nickname,
     joinedAt: account.created_at,
     followCount: follows.count ?? 0,
     createdCount: created.count ?? 0,

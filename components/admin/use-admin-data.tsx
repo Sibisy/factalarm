@@ -41,7 +41,7 @@ export async function adminPost(path: string, body?: unknown): Promise<boolean> 
 
 export function Loading({ state }: { state: { status: "loading" } | { status: "error" } }) {
   return (
-    <p className="rounded-xl bg-slate-100 px-4 py-3 text-[14px] text-slate-600">
+    <p className="rounded-xl bg-white px-4 py-3 text-[14px] text-slate-600">
       {state.status === "loading" ? "불러오는 중" : "불러오지 못했어요. 새로고침해 주세요."}
     </p>
   );
