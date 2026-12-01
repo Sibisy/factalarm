@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import type { AdminClaim } from "@/lib/admin-server";
 import { CATEGORIES } from "@/lib/categories";
+import { toKstDate } from "@/lib/admin-stats";
 import { formatDate } from "@/lib/format";
 import { StageBadge } from "../stage-badge";
+import type { ClaimFilter } from "./admin-nav";
 import { adminPost, Loading, useAdminData } from "./use-admin-data";
 
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
@@ -15,13 +17,14 @@ const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
 const SMALL_BUTTON =
   "h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50";
 
-export function AdminClaims() {
+export function AdminClaims({ filter, onClearFilter }: { filter?: ClaimFilter; onClearFilter: () => void }) {
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
   const { state, reload } = useAdminData<AdminClaim[]>(`/api/admin/claims?q=${encodeURIComponent(search)}`);
   const [working, setWorking] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [showTest, setShowTest] = useState(true);
+  // 대시보드에서 넘어왔으면 통계와 같게 테스트 소문은 빼고 보여준다.
+  const [showTest, setShowTest] = useState(!filter);
 
   function handleSearch(event: FormEvent) {
     event.preventDefault();
@@ -78,10 +81,18 @@ export function AdminClaims() {
     </div>
   );
 
-  const visible = state.status === "ready" ? state.data.filter((claim) => showTest || !claim.is_test) : [];
+  const visible = state.status === "ready" ? applyFilter(state.data, showTest, filter) : [];
 
   return (
     <div className="space-y-3">
+      {filter && (
+        <div className="flex items-center gap-2">
+          <span className="rounded-lg bg-blue-600 px-3 py-1.5 text-[13px] font-semibold text-white">{filter.label}</span>
+          <button type="button" onClick={onClearFilter} className="text-[13px] font-semibold text-slate-500 hover:underline">
+            걸러보기 지우기
+          </button>
+        </div>
+      )}
       <form onSubmit={handleSearch} className="flex max-w-lg gap-2">
         <input
           value={input}
@@ -191,4 +202,16 @@ export function AdminClaims() {
       )}
     </div>
   );
+}
+
+function applyFilter(claims: AdminClaim[], showTest: boolean, filter?: ClaimFilter): AdminClaim[] {
+  const result = claims.filter(
+    (claim) =>
+      (showTest || !claim.is_test) &&
+      (!filter?.stage || claim.stage === filter.stage) &&
+      (!filter?.category || claim.category === filter.category) &&
+      (!filter?.date || toKstDate(claim.created_at) === filter.date) &&
+      (filter?.hidden === undefined || claim.hidden === filter.hidden),
+  );
+  return filter?.sort === "followers" ? [...result].sort((a, b) => b.followers - a.followers) : result;
 }

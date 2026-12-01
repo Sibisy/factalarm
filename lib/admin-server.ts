@@ -139,6 +139,14 @@ export async function getStats() {
     .parse(followResult.data)
     .filter(({ claim_id, user_id }) => realClaimIds.has(claim_id) && !adminProfiles.has(user_id));
 
+  // 사용자: 기기 수가 아니라 실제로 써 본 사람 (궁금해요를 눌렀거나, 가입했거나, 학교 코드를 넣은 사람)
+  const activeIds = new Set([
+    ...follows.map(({ user_id }) => user_id),
+    ...accounts.map(({ profile_id }) => profile_id),
+    ...profiles.filter(({ school_code }) => school_code).map(({ id }) => id),
+  ]);
+  const users = profiles.filter(({ id }) => activeIds.has(id));
+
   return {
     statsSince,
     excluded: {
@@ -149,7 +157,7 @@ export async function getStats() {
     totals: {
       claims: claims.length,
       hiddenClaims: claims.filter(({ hidden }) => hidden).length,
-      profiles: profiles.length,
+      users: users.length,
       accounts: accounts.length,
       pushSubscriptions: pushes.length,
       follows: follows.length,
@@ -300,6 +308,7 @@ export type AdminMember = {
   schoolCode: string | null;
   joinedAt: string;
   follows: number;
+  pushEnabled: boolean;
 };
 
 // 가입한 사람 명단. 우리가 가진 정보는 아이디·닉네임·학교 코드뿐이다.
@@ -322,11 +331,19 @@ export async function listMembers(): Promise<AdminMember[]> {
   if (followError) throw followError;
   const counts = countBy(follows, ({ user_id }) => user_id);
 
+  const { data: pushes, error: pushError } = await admin
+    .from("push_subscriptions")
+    .select("user_id")
+    .in("user_id", ids);
+  if (pushError) throw pushError;
+  const pushUsers = new Set(pushes.map(({ user_id }) => user_id));
+
   return rows.map(({ username, created_at, profile }) => ({
     username,
     nickname: profile.nickname,
     schoolCode: profile.school_code,
     joinedAt: created_at,
     follows: counts[profile.id] ?? 0,
+    pushEnabled: pushUsers.has(profile.id),
   }));
 }
