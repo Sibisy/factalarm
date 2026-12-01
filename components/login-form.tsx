@@ -91,6 +91,12 @@ export function LoginForm() {
       <p className="mt-10 rounded-xl bg-slate-100 px-4 py-3 text-[13px] leading-relaxed text-slate-600">
         로그인하면 이 폰에서 등록한 기록도 계정으로 합쳐져요.
       </p>
+
+      <div className="mt-8 text-center">
+        <Link href="/admin" className="text-[13px] font-medium text-slate-400 underline-offset-2 hover:underline">
+          관리자 로그인
+        </Link>
+      </div>
     </div>
   );
 }
