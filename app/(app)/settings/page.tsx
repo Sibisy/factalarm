@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AccountSection } from "@/components/account-section";
 import { ProfileForm } from "@/components/profile-form";
 import { PushPrompt } from "@/components/push-prompt";
@@ -11,6 +12,12 @@ export default function SettingsPage() {
       <PushPrompt alwaysShow />
       <ProfileForm />
       <RecoverySection />
+      {/* 다른 앱들처럼 맨 아래에 작게 둔다. 관리자만 들어갈 수 있다. */}
+      <div className="border-t border-slate-100 pt-6 text-center">
+        <Link href="/admin" className="text-[13px] font-medium text-slate-400 underline-offset-2 hover:underline">
+          관리자 로그인
+        </Link>
+      </div>
     </div>
   );
 }
