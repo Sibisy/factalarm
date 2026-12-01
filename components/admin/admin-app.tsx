@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toCredentialEmail } from "@/lib/account-rules";
+import { logOut } from "@/lib/account";
 import { refreshHeaderLabel } from "@/lib/account-store";
 import { clearProfileCache } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
@@ -32,11 +33,18 @@ const TABS = [
 ] as const;
 
 type Tab = (typeof TABS)[number]["key"];
-type Me = { admin: boolean; username: string | null };
+type Me = { admin: boolean; username: string | null; mode: "credential" | "device" | null };
+const LOGGED_OUT: Me = { admin: false, username: null, mode: null };
 
 async function fetchMe(): Promise<Me> {
   const response = await fetch("/api/admin/me", { cache: "no-store" });
-  return z.object({ admin: z.boolean(), username: z.string().nullable() }).parse(await response.json());
+  return z
+    .object({
+      admin: z.boolean(),
+      username: z.string().nullable(),
+      mode: z.enum(["credential", "device"]).nullable().catch(null),
+    })
+    .parse(await response.json());
 }
 
 async function fetchOpenDisputes(): Promise<number> {
@@ -74,7 +82,7 @@ export function AdminApp() {
   useEffect(() => {
     fetchMe()
       .then(setMe)
-      .catch(() => setMe({ admin: false, username: null }));
+      .catch(() => setMe(LOGGED_OUT));
   }, []);
 
   useEffect(() => {
@@ -83,11 +91,13 @@ export function AdminApp() {
   }, [me, tab]);
 
   async function handleLogout() {
-    await createClient().auth.signOut();
+    // 앱에서 로그인한 폰이면 앱 로그아웃(이 폰만 계정에서 떼기), 관리자 화면에서 로그인했으면 세션 종료
+    if (me?.mode === "device") await logOut().catch(() => undefined);
+    else await createClient().auth.signOut();
     clearProfileCache();
     clearAdminCache();
     refreshHeaderLabel();
-    setMe({ admin: false, username: null });
+    setMe(LOGGED_OUT);
   }
 
   if (!me) {
@@ -298,7 +308,7 @@ function AdminLogin({ onLoggedIn }: { onLoggedIn: (me: Me) => void }) {
     }
 
     clearProfileCache();
-    const me = await fetchMe().catch(() => ({ admin: false, username: null }));
+    const me = await fetchMe().catch(() => LOGGED_OUT);
     if (!me.admin) {
       await supabase.auth.signOut();
       setError("관리자 계정이 아니에요.");
