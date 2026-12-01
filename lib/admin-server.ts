@@ -12,20 +12,15 @@ export async function getAdminUser(): Promise<{ id: string; username: string | n
   const { data: auth } = await (await createUserClient()).auth.getUser();
   if (!auth.user) return null;
 
+  // 두 가지를 동시에 물어봐서 기다리는 시간을 줄인다.
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("admin_users")
-    .select("auth_user_id")
-    .eq("auth_user_id", auth.user.id)
-    .maybeSingle();
+  const [{ data, error }, { data: account }] = await Promise.all([
+    admin.from("admin_users").select("auth_user_id").eq("auth_user_id", auth.user.id).maybeSingle(),
+    admin.from("profile_accounts").select("username").eq("credential_user_id", auth.user.id).maybeSingle(),
+  ]);
   if (error) throw error;
   if (!data) return null;
 
-  const { data: account } = await admin
-    .from("profile_accounts")
-    .select("username")
-    .eq("credential_user_id", auth.user.id)
-    .maybeSingle();
   return { id: auth.user.id, username: account?.username ?? null };
 }
 

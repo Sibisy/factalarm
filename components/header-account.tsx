@@ -2,29 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { ACCOUNT_CHANGED, getAccountLabel, isAdmin } from "@/lib/account";
-
-type State = { name: string; admin: boolean } | null | undefined;
+import { useEffect, useSyncExternalStore } from "react";
+import { ACCOUNT_CHANGED } from "@/lib/account";
+import {
+  getHeaderLabel,
+  getServerHeaderLabel,
+  refreshHeaderLabel,
+  subscribeHeaderLabel,
+} from "@/lib/account-store";
 
 // 머리글 오른쪽: 로그인했으면 "닉네임님"(없으면 아이디, 누르면 프로필), 관리자면 관리자 바로가기
+// 기억해 둔 이름을 바로 보여주고, 뒤에서 한 번 새로 확인한다.
 export function HeaderAccount() {
   const pathname = usePathname();
-  const [state, setState] = useState<State>(undefined);
+  const state = useSyncExternalStore(subscribeHeaderLabel, getHeaderLabel, getServerHeaderLabel);
 
   useEffect(() => {
-    const load = async () => {
-      try {
-        const label = await getAccountLabel();
-        setState(label ? { name: label.name, admin: await isAdmin().catch(() => false) } : null);
-      } catch {
-        setState(undefined);
-      }
+    refreshHeaderLabel();
+    const refresh = () => {
+      refreshHeaderLabel();
     };
-    load();
-    window.addEventListener(ACCOUNT_CHANGED, load);
-    return () => window.removeEventListener(ACCOUNT_CHANGED, load);
-  }, [pathname]);
+    window.addEventListener(ACCOUNT_CHANGED, refresh);
+    return () => window.removeEventListener(ACCOUNT_CHANGED, refresh);
+  }, []);
 
   if (state === undefined) return null;
 
