@@ -16,7 +16,6 @@ export type BoardRow = z.infer<typeof boardRowSchema>;
 
 export const profileFormSchema = z.object({
   nickname: z.string().trim().max(20, "닉네임은 20자 안으로 적어 주세요."),
-  schoolCode: z.string().trim().max(20, "학교 코드는 20자 안으로 적어 주세요."),
 });
 
 export const disputeSchema = z.object({
@@ -24,14 +23,14 @@ export const disputeSchema = z.object({
   evidenceUrl: z.union([z.literal(""), z.string().url("근거 링크를 확인해 주세요.")]),
 });
 
-export async function saveProfile(nickname: string, schoolCode: string): Promise<void> {
+// 학교 코드는 lib/schools.ts의 학교 만들기·들어가기로만 바꾼다.
+export async function saveProfile(nickname: string): Promise<void> {
   const profile = await ensureProfile();
 
   const { error } = await createClient()
     .from("profiles")
     .update({
       nickname: nickname || null,
-      school_code: schoolCode ? schoolCode.toUpperCase() : null,
     })
     .eq("id", profile.id);
   if (error) throw error;
@@ -46,6 +45,23 @@ export async function listSchoolBoard(): Promise<BoardRow[]> {
   if (error) throw error;
 
   return z.array(boardRowSchema).parse(data);
+}
+
+const topRowSchema = z.object({
+  claim_id: z.string().uuid(),
+  claim_text: z.string(),
+  stage: z.enum(STAGES),
+  new_followers: z.number(),
+});
+
+export type TopRow = z.infer<typeof topRowSchema>;
+
+// 우리 학교 이번 주 TOP 5 (최근 7일 새 궁금해요 수)
+export async function listSchoolTopWeek(): Promise<TopRow[]> {
+  await ensureProfile();
+  const { data, error } = await createClient().rpc("school_top_week");
+  if (error) throw error;
+  return z.array(topRowSchema).parse(data);
 }
 
 export async function isFollowingClaim(claimId: string): Promise<boolean> {

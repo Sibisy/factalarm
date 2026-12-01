@@ -1,13 +1,11 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { EvidenceCounts } from "@/lib/evidence-view";
 import { loadCardData, type CardData } from "@/lib/share-card-data";
+import { loadFonts, loadLogo } from "@/lib/og-assets";
 import { getStageText, type Stage } from "@/lib/stage-labels";
 
 // 공유용 요약 카드 (1080 × 1080). 카톡 링크 미리보기와 "카드 저장"에 쓴다.
 const SIZE = 1080;
-const FONT_BASE = "https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/public/static";
 
 const INK = "#191f28";
 const SUB = "#4e5968";
@@ -32,34 +30,6 @@ const BAR: { key: keyof EvidenceCounts; label: string; color: string }[] = [
   { key: "pending", label: "판단 보류", color: "#b0b8c1" },
 ];
 
-let fonts: Promise<{ name: string; data: ArrayBuffer; weight: 500 | 700 }[]> | null = null;
-
-function loadFonts() {
-  fonts ??= Promise.all(
-    [
-      { file: "Pretendard-Medium.otf", weight: 500 as const },
-      { file: "Pretendard-Bold.otf", weight: 700 as const },
-    ].map(async ({ file, weight }) => {
-      const response = await fetch(`${FONT_BASE}/${file}`);
-      if (!response.ok) throw new Error(`글꼴 불러오기 실패: ${response.status}`);
-      return { name: "Pretendard", data: await response.arrayBuffer(), weight };
-    }),
-  ).catch((error) => {
-    fonts = null;
-    throw error;
-  });
-  return fonts;
-}
-
-let logo: Promise<string> | null = null;
-
-// 로고는 파일에서 읽어 이미지 안에 바로 넣는다 (자기 주소로 다시 요청하지 않게).
-function loadLogo() {
-  logo ??= readFile(join(process.cwd(), "public/icons/icon-192.png")).then(
-    (data) => `data:image/png;base64,${data.toString("base64")}`,
-  );
-  return logo;
-}
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
