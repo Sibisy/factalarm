@@ -24,6 +24,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { toPlainText } from "@/lib/plain-text";
 import {
+  getSampleLastDate,
   SAMPLE_CLAIMS,
   type Relation,
   type SampleArticle,
@@ -95,7 +96,7 @@ async function loadView(id: string): Promise<View | null> {
       ...sample,
       articles: sample.articles.map((article) => ({
         ...article,
-        title: article.summary,
+        title: article.title ?? article.summary,
         domain: article.press,
       })),
       originalUrl: null,
@@ -197,18 +198,18 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
   const pressName = (press: string) => (hidePress ? (aliases.get(press) ?? "언론사") : press);
   const trackingDay = getTrackingDay(
     new Date(view.createdAt),
-    now(view.demoOffsetHours, demoMode),
+    view.isSample ? getSampleLastDate(view) : now(view.demoOffsetHours, demoMode),
   );
 
   return (
     <div className="space-y-7">
-      {view.isSample && <Notice>보여주기용 예시예요. 언론사랑 기사는 다 지어낸 거예요.</Notice>}
+      {view.isSample && <Notice>실제로 있었던 소문과 실제 기사로 만든 예시예요.</Notice>}
 
       <section className="space-y-2">
         <StageBadge stage={view.stage} />
         {view.hasOpposing && <p className="text-[13px] text-slate-500">다른 보도도 있어요</p>}
         <h1 className="text-[22px] leading-snug font-bold">{view.text}</h1>
-        <p className="text-[14px] text-slate-500">{view.followers}명이 궁금해함</p>
+        {!view.isSample && <p className="text-[14px] text-slate-500">{view.followers}명이 궁금해함</p>}
         {view.originalUrl && (
           <a
             href={view.originalUrl}

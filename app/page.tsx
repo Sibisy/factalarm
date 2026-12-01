@@ -46,7 +46,7 @@ export default function HomePage() {
       <section className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 className="text-xl font-bold">예시</h2>
-          <p className="text-[13px] text-slate-500">언론사와 기사는 가상의 자료입니다.</p>
+          <p className="text-[13px] text-slate-500">실제 기사로 만든 예시예요</p>
         </div>
         <ul className="divide-y divide-slate-100">
           {SAMPLE_CLAIMS.map((claim) => (
