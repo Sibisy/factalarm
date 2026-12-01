@@ -2,11 +2,25 @@
 
 export type School = { code: string; name: string };
 
-// 헷갈리는 글자(0, O, 1, I)는 빼고 5자리
-export const SCHOOL_CODE_PATTERN = /^[A-Z2-9]{5}$/;
+export const SCHOOL_CODE_LENGTH = 6;
+// 학생이 고칠 때는 영어 대문자와 숫자 6자리
+export const SCHOOL_CODE_PATTERN = /^[A-Z0-9]{6}$/;
+// 자동으로 채울 때는 헷갈리는 글자(0, O, 1, I)를 뺀다
+const SUGGEST_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export function normalizeSchoolCode(input: string): string {
-  return input.replace(/\s/g, "").toUpperCase();
+  return input
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, SCHOOL_CODE_LENGTH);
+}
+
+// random은 0 이상 1 미만의 수를 돌려주는 함수 (시험할 때 바꿔 끼운다)
+export function suggestSchoolCode(random: () => number = Math.random): string {
+  return Array.from(
+    { length: SCHOOL_CODE_LENGTH },
+    () => SUGGEST_ALPHABET[Math.floor(random() * SUGGEST_ALPHABET.length)],
+  ).join("");
 }
 
 export function inviteUrl(origin: string, code: string): string {

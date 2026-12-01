@@ -11,7 +11,14 @@ import { createClient } from "./supabase/client";
 
 // 학교 코드: 만들기, 들어가기, 나가기, 친구 초대
 
-export { inviteText, inviteUrl, normalizeSchoolCode, type School } from "./school-invite";
+export {
+  inviteText,
+  inviteUrl,
+  normalizeSchoolCode,
+  SCHOOL_CODE_LENGTH,
+  suggestSchoolCode,
+  type School,
+} from "./school-invite";
 
 export async function getMySchool(): Promise<School | null> {
   const profile = await ensureProfile();
@@ -36,14 +43,18 @@ export async function findSchool(code: string): Promise<School | null> {
 
 export type CreateResult =
   | { status: "created" | "existed"; school: School }
-  | { status: "too_many" | "invalid_name" | "failed" };
+  | { status: "too_many" | "invalid_name" | "invalid_code" | "code_taken" | "failed" };
 
-export async function createSchool(name: string): Promise<CreateResult> {
+export async function createSchool(name: string, code: string): Promise<CreateResult> {
   await ensureProfile();
-  const { data, error } = await createClient().rpc("create_school", { p_name: name });
+  const { data, error } = await createClient().rpc("create_school", {
+    p_name: name,
+    p_code: normalizeSchoolCode(code),
+  });
   if (error) {
-    if (error.message.includes("too_many")) return { status: "too_many" };
-    if (error.message.includes("invalid_name")) return { status: "invalid_name" };
+    for (const status of ["too_many", "invalid_name", "invalid_code", "code_taken"] as const) {
+      if (error.message.includes(status)) return { status };
+    }
     return { status: "failed" };
   }
   const [row] = z.array(z.object({ code: z.string(), name: z.string(), existed: z.boolean() })).parse(data);

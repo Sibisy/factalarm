@@ -1,9 +1,10 @@
 -- 학교 코드 만들기와 초대
--- 학생이 학교 이름을 넣으면 코드가 만들어지고, 친구는 초대 링크나 코드로 들어온다.
--- 학교 코드는 만들어진 것만 쓸 수 있다. 예전에 직접 적어 둔 코드는 그대로 둔다.
+-- 학생이 학교 이름을 넣으면 화면이 6자리 코드를 자동으로 채워 주고, 학생이 고칠 수도 있다.
+-- 친구는 초대 링크나 코드로 들어온다. 학교 코드는 만들어진 것만 쓸 수 있다.
+-- 예전에 직접 적어 둔 코드는 그대로 둔다.
 
 create table public.schools (
-  code text primary key check (code ~ '^[A-Z2-9]{5}$'),
+  code text primary key check (code ~ '^[A-Z0-9]{6}$'),
   name text not null check (char_length(name) between 2 and 30),
   name_key text not null unique,
   created_by uuid references public.profiles (id) on delete set null,
@@ -32,7 +33,7 @@ $$;
 
 -- 학교 만들기: 같은 이름이 있으면 그 학교를 돌려주고(existed = true), 없으면 새로 만든다.
 -- 새로 만들면 만든 사람도 그 학교로 들어간다. 도배를 막으려고 하루에 3개까지만 만들 수 있다.
-create function public.create_school(p_name text)
+create function public.create_school(p_name text, p_code text)
 returns table (code text, name text, existed boolean)
 language plpgsql
 security definer
@@ -41,9 +42,8 @@ as $$
 declare
   me uuid := public.current_profile_id();
   clean_name text := btrim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g'));
+  new_code text := upper(btrim(coalesce(p_code, '')));
   found public.schools%rowtype;
-  new_code text;
-  alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 begin
   if me is null then
     raise exception 'not_signed_in';
@@ -58,20 +58,18 @@ begin
     return;
   end if;
 
+  if new_code !~ '^[A-Z0-9]{6}$' then
+    raise exception 'invalid_code';
+  end if;
+  if exists (select 1 from public.schools where schools.code = new_code) then
+    raise exception 'code_taken';
+  end if;
   if (
     select count(*) from public.schools
     where created_by = me and created_at > now() - interval '1 day'
   ) >= 3 then
     raise exception 'too_many';
   end if;
-
-  loop
-    new_code := '';
-    for i in 1..5 loop
-      new_code := new_code || substr(alphabet, 1 + floor(random() * length(alphabet))::int, 1);
-    end loop;
-    exit when not exists (select 1 from public.schools where schools.code = new_code);
-  end loop;
 
   insert into public.schools (code, name, name_key, created_by)
   values (new_code, clean_name, public.school_name_key(clean_name), me);
@@ -110,7 +108,7 @@ begin
 end;
 $$;
 
-revoke execute on function public.create_school(text) from public, anon;
+revoke execute on function public.create_school(text, text) from public, anon;
 revoke execute on function public.join_school(text) from public, anon;
-grant execute on function public.create_school(text) to authenticated;
+grant execute on function public.create_school(text, text) to authenticated;
 grant execute on function public.join_school(text) to authenticated;

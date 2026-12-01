@@ -8,7 +8,9 @@ import {
   joinSchool,
   leaveSchool,
   normalizeSchoolCode,
+  SCHOOL_CODE_LENGTH,
   shareInvite,
+  suggestSchoolCode,
   type School,
   type ShareResult,
 } from "@/lib/schools";
@@ -161,13 +163,13 @@ function JoinByCode({ onJoined }: { onJoined: (school: School) => void }) {
         <input
           id="school-code"
           value={code}
-          onChange={(event) => setCode(normalizeSchoolCode(event.target.value).slice(0, 5))}
-          placeholder="예: DS7K2"
+          onChange={(event) => setCode(normalizeSchoolCode(event.target.value))}
+          placeholder="예: DAESIN"
           autoComplete="off"
           autoCapitalize="characters"
           className={`${INPUT} bg-white font-mono tracking-widest uppercase`}
         />
-        <button type="submit" disabled={working || code.length !== 5} className={`${BUTTON} bg-slate-900 text-white`}>
+        <button type="submit" disabled={working || code.length !== SCHOOL_CODE_LENGTH} className={`${BUTTON} bg-slate-900 text-white`}>
           확인
         </button>
       </div>
@@ -184,21 +186,29 @@ function CreateSchool({
   onInvite: (school: School) => void;
 }) {
   const [name, setName] = useState("");
+  // 코드는 처음부터 자동으로 채워 두고, 학생이 고칠 수 있다.
+  const [code, setCode] = useState(() => suggestSchoolCode());
   const [existing, setExisting] = useState<School | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
+  const canCreate = name.trim().length >= 2 && code.length === SCHOOL_CODE_LENGTH && !working;
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
+    if (!canCreate) return;
     setWorking(true);
     setError(null);
-    const result = await createSchool(name).catch(() => ({ status: "failed" as const }));
+    const result = await createSchool(name, code).catch(() => ({ status: "failed" as const }));
     setWorking(false);
     if (result.status === "created") {
       onJoined(result.school);
       onInvite(result.school);
     } else if (result.status === "existed") {
       setExisting(result.school);
+    } else if (result.status === "code_taken") {
+      setError("이미 다른 학교가 쓰는 코드예요. 다른 코드로 바꿔 주세요.");
+    } else if (result.status === "invalid_code") {
+      setError("코드는 영어 대문자와 숫자 6자리예요.");
     } else if (result.status === "too_many") {
       setError("오늘은 학교를 더 만들 수 없어요.");
     } else if (result.status === "invalid_name") {
@@ -235,24 +245,42 @@ function CreateSchool({
   }
 
   return (
-    <form onSubmit={handleCreate}>
-      <label className="text-[14px] font-medium text-slate-600" htmlFor="school-name">
-        우리 학교 코드 만들기
-      </label>
-      <div className="mt-1.5 flex gap-2">
-        <input
-          id="school-name"
-          value={name}
-          onChange={(event) => setName(event.target.value.slice(0, 30))}
-          placeholder="학교 이름 (예: 대신고, 한빛중)"
-          autoComplete="off"
-          className={`${INPUT} bg-white`}
-        />
-        <button type="submit" disabled={working || name.trim().length < 2} className={`${BUTTON} bg-slate-900 text-white`}>
-          만들기
-        </button>
+    <form onSubmit={handleCreate} className="space-y-3">
+      <p className="text-[14px] font-medium text-slate-600">우리 학교 코드 만들기</p>
+      <input
+        aria-label="학교 이름"
+        value={name}
+        onChange={(event) => setName(event.target.value.slice(0, 30))}
+        placeholder="학교 이름 (예: 대신고, 한빛중)"
+        autoComplete="off"
+        className={`${INPUT} w-full bg-white`}
+      />
+      <div>
+        <div className="flex gap-2">
+          <input
+            aria-label="학교 코드"
+            value={code}
+            onChange={(event) => setCode(normalizeSchoolCode(event.target.value))}
+            autoComplete="off"
+            autoCapitalize="characters"
+            className={`${INPUT} bg-white font-mono tracking-[0.25em] uppercase`}
+          />
+          <button
+            type="button"
+            onClick={() => setCode(suggestSchoolCode())}
+            className={`${BUTTON} bg-white text-slate-700`}
+          >
+            다시 뽑기
+          </button>
+        </div>
+        <p className="mt-1.5 text-[12px] text-slate-500">
+          자동으로 만든 코드예요. 영어 대문자와 숫자 6자리로 바꿀 수 있어요. 예: DAESIN
+        </p>
       </div>
-      {error && <p className="mt-1.5 text-[13px] text-red-500">{error}</p>}
+      <button type="submit" disabled={!canCreate} className={`${BUTTON} w-full bg-slate-900 text-white`}>
+        {working ? "만드는 중" : "학교 코드 만들기"}
+      </button>
+      {error && <p className="text-[13px] text-red-500">{error}</p>}
     </form>
   );
 }
