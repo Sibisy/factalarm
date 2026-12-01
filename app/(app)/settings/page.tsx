@@ -3,6 +3,7 @@ import { AccountSection } from "@/components/account-section";
 import { ProfileForm } from "@/components/profile-form";
 import { PushPrompt } from "@/components/push-prompt";
 import { RecoverySection } from "@/components/recovery-section";
+import { SchoolSection } from "@/components/school-section";
 
 export default function SettingsPage() {
   return (
@@ -11,6 +12,7 @@ export default function SettingsPage() {
       <AccountSection />
       <PushPrompt alwaysShow />
       <ProfileForm />
+      <SchoolSection />
       <RecoverySection />
       {/* 다른 앱들처럼 맨 아래에 작게 둔다. 관리자만 들어갈 수 있다. */}
       <div className="border-t border-slate-100 pt-6 text-center">

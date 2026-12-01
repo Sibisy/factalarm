@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ACCOUNT_CHANGED, getAccountInfo, logOut, type AccountInfo } from "@/lib/account";
 import { formatDate } from "@/lib/format";
 import { ProfileForm } from "./profile-form";
+import { SchoolSection } from "./school-section";
 
 export function ProfileView() {
   const router = useRouter();
@@ -89,6 +90,8 @@ export function ProfileView() {
           <p className="mt-1 text-[24px] font-bold">{account.createdCount}</p>
         </div>
       </section>
+
+      <SchoolSection />
 
       <section>
         <h2 className="mb-3 text-xl font-bold">프로필 수정</h2>
