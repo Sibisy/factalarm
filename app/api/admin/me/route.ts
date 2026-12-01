@@ -3,5 +3,5 @@ import { getAdminUser } from "@/lib/admin-server";
 
 export async function GET() {
   const user = await getAdminUser().catch(() => null);
-  return NextResponse.json({ admin: user !== null, username: user?.username ?? null, mode: user?.mode ?? null });
+  return NextResponse.json({ admin: user !== null, username: user?.username ?? null });
 }
