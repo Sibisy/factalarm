@@ -4,9 +4,17 @@ import { useCallback, useEffect, useState } from "react";
 
 type State<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
 
+// 한 번 불러온 데이터를 기억한다. 다른 메뉴에 갔다 와도 바로 보여주고, 뒤에서 새로 받아온다.
+// 관리자 로그아웃이나 새로고침(창 다시 열기)을 하면 사라진다.
+const cache = new Map<string, unknown>();
+
+export function clearAdminCache() {
+  cache.clear();
+}
+
 // 관리자 API에서 데이터를 불러온다. reload로 다시 불러올 수 있다.
 export function useAdminData<T>(path: string) {
-  const [state, setState] = useState<State<T>>({ status: "loading" });
+  const [loaded, setLoaded] = useState<{ path: string; state: State<T> } | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -15,11 +23,13 @@ export function useAdminData<T>(path: string) {
       .then(async (response) => {
         if (!response.ok) throw new Error(String(response.status));
         const data = (await response.json()) as T;
-        if (active) setState({ status: "ready", data });
+        cache.set(path, data);
+        if (active) setLoaded({ path, state: { status: "ready", data } });
       })
       .catch((error) => {
         console.error("관리자 데이터 불러오기 실패", path, error);
-        if (active) setState({ status: "error" });
+        // 기억해 둔 데이터가 있으면 그대로 보여주고, 없을 때만 오류를 보여준다.
+        if (active && !cache.has(path)) setLoaded({ path, state: { status: "error" } });
       });
     return () => {
       active = false;
@@ -27,6 +37,11 @@ export function useAdminData<T>(path: string) {
   }, [path, version]);
 
   const reload = useCallback(() => setVersion((current) => current + 1), []);
+
+  let state: State<T>;
+  if (loaded?.path === path) state = loaded.state;
+  else if (cache.has(path)) state = { status: "ready", data: cache.get(path) as T };
+  else state = { status: "loading" };
   return { state, reload };
 }
 

@@ -17,6 +17,7 @@ import { AdminMembers } from "./admin-members";
 import type { ClaimFilter, MemberFilter, NavTarget } from "./admin-nav";
 import { AdminNotice } from "./admin-notice";
 import { AdminStatsView } from "./admin-stats";
+import { clearAdminCache } from "./use-admin-data";
 
 const GROUPS = ["개요", "운영", "사람·기록"] as const;
 
@@ -84,6 +85,7 @@ export function AdminApp() {
   async function handleLogout() {
     await createClient().auth.signOut();
     clearProfileCache();
+    clearAdminCache();
     refreshHeaderLabel();
     setMe({ admin: false, username: null });
   }
