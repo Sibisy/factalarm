@@ -27,6 +27,7 @@ const claimSchema = z.object({
   demo_time_offset_hours: z.number(),
   correction: correctionSchema.nullable(),
   breakdown: breakdownSchema.nullable(),
+  hidden: z.boolean(),
 });
 
 const articleSchema = z.object({
@@ -64,12 +65,14 @@ export async function loadCardData(id: string): Promise<CardData | null> {
 
   const { data, error } = await supabase
     .from("claims")
-    .select("text, stage, created_at, demo_time_offset_hours, correction, breakdown")
+    .select("text, stage, created_at, demo_time_offset_hours, correction, breakdown, hidden")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
   const claim = claimSchema.parse(data);
+  // 관리자가 숨긴 소문은 카드도 만들지 않는다.
+  if (claim.hidden) return null;
 
   const { data: rows, error: articleError } = await supabase
     .from("claim_articles")
