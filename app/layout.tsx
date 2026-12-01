@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-white">
-          <header className="flex h-14 items-center justify-between px-5">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-white/95 px-5 backdrop-blur">
             <Link href="/" className="flex items-center gap-2 active:opacity-70">
               <Image src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg" priority />
               <span className="text-lg font-bold">팩트알림</span>

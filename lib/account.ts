@@ -20,6 +20,32 @@ export async function getUsername(): Promise<string | null> {
   return data ? z.string().parse(data.username) : null;
 }
 
+export type AccountInfo = { username: string; joinedAt: string; followCount: number; createdCount: number };
+
+// 프로필 화면: 아이디, 가입일, 내가 궁금해한 소문 수, 내가 등록한 소문 수
+export async function getAccountInfo(): Promise<AccountInfo | null> {
+  const profile = await ensureProfile();
+  const supabase = createClient();
+  const { data, error } = await supabase.from("profile_accounts").select("username, created_at").maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+
+  const [follows, created] = await Promise.all([
+    supabase.from("claim_followers").select("*", { count: "exact", head: true }),
+    supabase.from("claims").select("*", { count: "exact", head: true }).eq("created_by", profile.id),
+  ]);
+  if (follows.error) throw follows.error;
+  if (created.error) throw created.error;
+
+  const account = z.object({ username: z.string(), created_at: z.string() }).parse(data);
+  return {
+    username: account.username,
+    joinedAt: account.created_at,
+    followCount: follows.count ?? 0,
+    createdCount: created.count ?? 0,
+  };
+}
+
 async function post(path: string, body: unknown): Promise<AccountResult> {
   // 아직 익명 계정이 없으면 먼저 만든다. 서버는 이 폰을 익명 계정으로 알아본다.
   await ensureProfile();
