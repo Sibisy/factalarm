@@ -5,7 +5,7 @@ import { now } from "./clock";
 import { clusterArticles } from "./clusters";
 import { correctionSchema } from "./correction";
 import { countEvidenceSources, getTrackingDay, type EvidenceCounts } from "./evidence-view";
-import { SAMPLE_CLAIMS } from "./sample-claims";
+import { getSampleLastDate, SAMPLE_CLAIMS } from "./sample-claims";
 import { getCardClaimText, getCardSummary, type CardSummary } from "./share-card";
 import { classifyEvidence } from "./stage";
 import { STAGES, type Stage } from "./stage-labels";
@@ -54,7 +54,7 @@ export async function loadCardData(id: string): Promise<CardData | null> {
       stage: sample.stage,
       summary: getCardSummary({ correction: sample.correction, breakdown: null }),
       counts: countEvidenceSources(clusterArticles(articles)),
-      trackingDay: 0,
+      trackingDay: getTrackingDay(new Date(sample.createdAt), getSampleLastDate(sample)),
       isSample: true,
     };
   }
