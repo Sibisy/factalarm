@@ -12,6 +12,7 @@ import { AdminActions } from "./admin-actions";
 import { AdminClaims } from "./admin-claims";
 import { AdminDisputes } from "./admin-disputes";
 import { AdminMembers } from "./admin-members";
+import type { ClaimFilter, MemberFilter, NavTarget } from "./admin-nav";
 import { AdminNotice } from "./admin-notice";
 import { AdminStatsView } from "./admin-stats";
 
@@ -43,6 +44,22 @@ export function AdminApp() {
   const [me, setMe] = useState<Me | null>(null);
   const [tab, setTab] = useState<Tab>("stats");
   const [openDisputes, setOpenDisputes] = useState(0);
+  const [claimFilter, setClaimFilter] = useState<ClaimFilter | undefined>(undefined);
+  const [memberFilter, setMemberFilter] = useState<MemberFilter | undefined>(undefined);
+
+  // 메뉴를 직접 누르면 걸러보기 없이, 대시보드에서 누르면 걸러서 연다.
+  function openTab(next: Tab) {
+    setClaimFilter(undefined);
+    setMemberFilter(undefined);
+    setTab(next);
+  }
+
+  function navigate(target: NavTarget) {
+    setClaimFilter(target.tab === "claims" ? target.filter : undefined);
+    setMemberFilter(target.tab === "members" ? target.filter : undefined);
+    setTab(target.tab);
+    window.scrollTo({ top: 0 });
+  }
 
   useEffect(() => {
     fetchMe()
@@ -91,7 +108,7 @@ export function AdminApp() {
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-2 md:hidden" aria-label="관리자 메뉴">
           {TABS.map(({ key, label }) => (
-            <TabButton key={key} active={tab === key} onClick={() => setTab(key)} dark badge={key === "disputes" ? openDisputes : 0}>
+            <TabButton key={key} active={tab === key} onClick={() => openTab(key)} dark badge={key === "disputes" ? openDisputes : 0}>
               {label}
             </TabButton>
           ))}
@@ -102,7 +119,7 @@ export function AdminApp() {
         <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white md:block">
           <nav className="sticky top-14 space-y-1 p-3" aria-label="관리자 메뉴">
             {TABS.map(({ key, label }) => (
-              <TabButton key={key} active={tab === key} onClick={() => setTab(key)} badge={key === "disputes" ? openDisputes : 0}>
+              <TabButton key={key} active={tab === key} onClick={() => openTab(key)} badge={key === "disputes" ? openDisputes : 0}>
                 {label}
               </TabButton>
             ))}
@@ -113,10 +130,18 @@ export function AdminApp() {
           <div className="mx-auto max-w-6xl">
             <h1 className="text-[24px] font-bold">{current.label}</h1>
             <p className="mt-1 mb-6 text-[14px] text-slate-500">{current.description}</p>
-            {tab === "stats" && <AdminStatsView />}
+            {tab === "stats" && <AdminStatsView onNavigate={navigate} />}
             {tab === "disputes" && <AdminDisputes />}
-            {tab === "claims" && <AdminClaims />}
-            {tab === "members" && <AdminMembers />}
+            {tab === "claims" && (
+              <AdminClaims
+                key={claimFilter?.label ?? "all"}
+                filter={claimFilter}
+                onClearFilter={() => setClaimFilter(undefined)}
+              />
+            )}
+            {tab === "members" && (
+              <AdminMembers filter={memberFilter} onClearFilter={() => setMemberFilter(undefined)} />
+            )}
             {tab === "notice" && <AdminNotice />}
             {tab === "actions" && <AdminActions />}
           </div>
