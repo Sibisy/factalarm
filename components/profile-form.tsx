@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { ACCOUNT_CHANGED } from "@/lib/account";
 import { ensureProfile } from "@/lib/auth";
 import { profileFormSchema, saveProfile } from "@/lib/community";
 
@@ -30,6 +31,7 @@ export function ProfileForm() {
     try {
       await saveProfile(parsed.data.nickname, parsed.data.schoolCode);
       setMessage("저장했어요.");
+      window.dispatchEvent(new Event(ACCOUNT_CHANGED));
     } catch (error) {
       console.error("프로필 저장 실패", error);
       setMessage("저장이 안 됐어요. 조금 있다가 다시 해 주세요.");

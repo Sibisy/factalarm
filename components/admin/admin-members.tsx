@@ -9,31 +9,37 @@ export function AdminMembers() {
   if (state.status !== "ready") return <Loading state={state} />;
   const members = state.data;
 
+  if (members.length === 0) {
+    return <p className="rounded-xl bg-white px-4 py-3 text-[14px] text-slate-600">아직 가입한 회원이 없어요.</p>;
+  }
+
   return (
     <div className="space-y-3">
-      <p className="text-[14px] text-slate-600">
-        가입한 회원 {members.length}명. 우리가 가진 정보는 아이디, 닉네임, 학교 코드뿐이에요.
-      </p>
-      {members.length === 0 ? (
-        <p className="rounded-xl bg-slate-100 px-4 py-3 text-[14px] text-slate-600">아직 가입한 회원이 없어요.</p>
-      ) : (
-        <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200">
-          {members.map((member) => (
-            <li key={member.username} className="flex items-center justify-between gap-3 px-4 py-3">
-              <div className="min-w-0">
-                <p className="truncate text-[15px] font-semibold">{member.username}</p>
-                <p className="truncate text-[12px] text-slate-500">
-                  {member.nickname ?? "닉네임 없음"} · {member.schoolCode ?? "학교 코드 없음"}
-                </p>
-              </div>
-              <div className="shrink-0 text-right text-[12px] text-slate-500">
-                <p>{formatDate(member.joinedAt)} 가입</p>
-                <p>궁금해요 {member.follows}개</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      <p className="text-[14px] font-semibold">가입한 회원 {members.length}명</p>
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table className="w-full min-w-[32rem] text-left text-[13px]">
+          <thead className="bg-slate-50 text-[12px] text-slate-500">
+            <tr>
+              <th className="px-4 py-2.5 font-semibold">아이디</th>
+              <th className="px-3 py-2.5 font-semibold">닉네임</th>
+              <th className="px-3 py-2.5 font-semibold">학교 코드</th>
+              <th className="px-3 py-2.5 font-semibold">가입일</th>
+              <th className="px-4 py-2.5 text-right font-semibold">궁금해요</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {members.map((member) => (
+              <tr key={member.username}>
+                <td className="px-4 py-3 font-semibold">{member.username}</td>
+                <td className="px-3 py-3">{member.nickname ?? <span className="text-slate-400">없음</span>}</td>
+                <td className="px-3 py-3">{member.schoolCode ?? <span className="text-slate-400">없음</span>}</td>
+                <td className="px-3 py-3 whitespace-nowrap">{formatDate(member.joinedAt)}</td>
+                <td className="px-4 py-3 text-right">{member.follows}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

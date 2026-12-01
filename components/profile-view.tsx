@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getAccountInfo, logOut, type AccountInfo } from "@/lib/account";
+import { ACCOUNT_CHANGED, getAccountInfo, logOut, type AccountInfo } from "@/lib/account";
 import { formatDate } from "@/lib/format";
 import { ProfileForm } from "./profile-form";
 
@@ -14,9 +14,14 @@ export function ProfileView() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    getAccountInfo()
-      .then(setAccount)
-      .catch(() => setAccount(null));
+    const load = () =>
+      getAccountInfo()
+        .then(setAccount)
+        .catch(() => setAccount(null));
+    load();
+    // 닉네임을 바꾸면 위 이름도 바로 바뀌게 한다.
+    window.addEventListener(ACCOUNT_CHANGED, load);
+    return () => window.removeEventListener(ACCOUNT_CHANGED, load);
   }, []);
 
   async function handleLogout() {
@@ -64,11 +69,13 @@ export function ProfileView() {
           aria-hidden
           className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[26px] font-bold text-blue-600"
         >
-          {account.username.slice(0, 1).toUpperCase()}
+          {(account.nickname || account.username).slice(0, 1).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <h1 className="truncate text-[22px] font-bold">{account.username}님</h1>
-          <p className="text-[14px] text-slate-500">{formatDate(account.joinedAt)} 가입</p>
+          <h1 className="truncate text-[22px] font-bold">{account.nickname || account.username}님</h1>
+          <p className="truncate text-[14px] text-slate-500">
+            아이디 {account.username} · {formatDate(account.joinedAt)} 가입
+          </p>
         </div>
       </section>
 

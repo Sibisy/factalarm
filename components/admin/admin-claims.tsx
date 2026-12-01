@@ -12,6 +12,9 @@ const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
   CATEGORIES.map(({ value, label }) => [value, label]),
 );
 
+const SMALL_BUTTON =
+  "h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50";
+
 export function AdminClaims() {
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
@@ -33,75 +36,122 @@ export function AdminClaims() {
     reload();
   }
 
+  const actions = (claim: AdminClaim) => (
+    <div className="flex gap-1.5">
+      <button
+        type="button"
+        disabled={working === claim.id}
+        onClick={() =>
+          run(
+            claim.id,
+            () => adminPost(`/api/admin/claims/${claim.id}`, { hidden: !claim.hidden }),
+            claim.hidden ? "다시 보이게 했어요." : "숨겼어요. 등록한 학생과 팔로우한 학생에게만 보여요.",
+          )
+        }
+        className={SMALL_BUTTON}
+      >
+        {claim.hidden ? "보이기" : "숨기기"}
+      </button>
+      <button
+        type="button"
+        disabled={working === claim.id}
+        onClick={() => run(claim.id, () => adminPost(`/api/admin/claims/${claim.id}/recheck`), "다시 검색했어요.")}
+        className={SMALL_BUTTON}
+      >
+        {working === claim.id ? "처리 중" : "다시 검색"}
+      </button>
+    </div>
+  );
+
   return (
     <div className="space-y-3">
-      <form onSubmit={handleSearch} className="flex gap-2">
+      <form onSubmit={handleSearch} className="flex max-w-lg gap-2">
         <input
           value={input}
           onChange={(event) => setInput(event.target.value)}
           placeholder="소문 내용으로 찾기"
           maxLength={50}
-          className="h-11 min-w-0 flex-1 rounded-xl bg-slate-100 px-4 text-[15px] outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 text-[15px] outline-none focus:ring-2 focus:ring-blue-500"
         />
-        <button type="submit" className="h-11 rounded-xl bg-slate-800 px-4 text-[14px] font-semibold text-white">
+        <button type="submit" className="h-11 rounded-xl bg-slate-900 px-5 text-[14px] font-semibold text-white">
           찾기
         </button>
       </form>
-      {message && <p className="text-[13px] text-slate-600">{message}</p>}
+      {message && (
+        <p role="status" className="rounded-xl bg-blue-50 px-4 py-2 text-[13px] text-blue-800">
+          {message}
+        </p>
+      )}
 
       {state.status !== "ready" ? (
         <Loading state={state} />
       ) : state.data.length === 0 ? (
-        <p className="rounded-xl bg-slate-100 px-4 py-3 text-[14px] text-slate-600">찾은 소문이 없어요.</p>
+        <p className="rounded-xl bg-white px-4 py-3 text-[14px] text-slate-600">찾은 소문이 없어요.</p>
       ) : (
-        <ul className="space-y-3">
-          {state.data.map((claim) => (
-            <li
-              key={claim.id}
-              className={`rounded-2xl border px-4 py-4 ${claim.hidden ? "border-slate-200 bg-slate-50" : "border-slate-200"}`}
-            >
-              <div className="flex flex-wrap items-center gap-1.5">
-                <StageBadge stage={claim.stage} />
-                {claim.hidden && (
-                  <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[12px] font-semibold text-white">숨김</span>
-                )}
-              </div>
-              <Link href={`/claims/${claim.id}`} className="mt-2 block text-[15px] leading-snug font-semibold">
-                {claim.text}
-              </Link>
-              <p className="mt-1 text-[12px] text-slate-500">
-                {CATEGORY_LABELS[claim.category] ?? claim.category} · {formatDate(claim.created_at)} · 궁금해요{" "}
-                {claim.followers} · 이의 {claim.disputes}
-              </p>
-              <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  disabled={working === claim.id}
-                  onClick={() =>
-                    run(
-                      claim.id,
-                      () => adminPost(`/api/admin/claims/${claim.id}`, { hidden: !claim.hidden }),
-                      claim.hidden ? "다시 보이게 했어요." : "숨겼어요. 등록한 학생과 팔로우한 학생에게만 보여요.",
-                    )
-                  }
-                  className="h-9 flex-1 rounded-lg bg-slate-100 text-[13px] font-semibold text-slate-700 disabled:opacity-50"
-                >
-                  {claim.hidden ? "다시 보이기" : "숨기기"}
-                </button>
-                <button
-                  type="button"
-                  disabled={working === claim.id}
-                  onClick={() =>
-                    run(claim.id, () => adminPost(`/api/admin/claims/${claim.id}/recheck`), "다시 검색했어요.")
-                  }
-                  className="h-9 flex-1 rounded-lg bg-slate-100 text-[13px] font-semibold text-slate-700 disabled:opacity-50"
-                >
-                  {working === claim.id ? "처리 중" : "지금 다시 검색"}
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* 컴퓨터: 표 */}
+          <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-slate-50 text-[12px] text-slate-500">
+                <tr>
+                  <th className="px-4 py-2.5 font-semibold">소문</th>
+                  <th className="px-3 py-2.5 font-semibold">단계</th>
+                  <th className="px-3 py-2.5 font-semibold">분야</th>
+                  <th className="px-3 py-2.5 font-semibold">등록일</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">궁금해요</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">이의</th>
+                  <th className="px-4 py-2.5 font-semibold">관리</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {state.data.map((claim) => (
+                  <tr key={claim.id} className={claim.hidden ? "bg-slate-50 text-slate-400" : ""}>
+                    <td className="max-w-xs px-4 py-3">
+                      <Link href={`/claims/${claim.id}`} className="line-clamp-2 font-semibold hover:underline">
+                        {claim.hidden && (
+                          <span className="mr-1.5 rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-white">숨김</span>
+                        )}
+                        {claim.text}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-3">
+                      <StageBadge stage={claim.stage} />
+                    </td>
+                    <td className="px-3 py-3 whitespace-nowrap">{CATEGORY_LABELS[claim.category] ?? claim.category}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">{formatDate(claim.created_at)}</td>
+                    <td className="px-3 py-3 text-right">{claim.followers}</td>
+                    <td className={`px-3 py-3 text-right ${claim.disputes ? "font-bold text-red-500" : ""}`}>
+                      {claim.disputes}
+                    </td>
+                    <td className="px-4 py-3">{actions(claim)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* 폰: 카드 */}
+          <ul className="space-y-3 md:hidden">
+            {state.data.map((claim) => (
+              <li key={claim.id} className="rounded-2xl border border-slate-200 bg-white px-4 py-4">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <StageBadge stage={claim.stage} />
+                  {claim.hidden && (
+                    <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[12px] font-semibold text-white">숨김</span>
+                  )}
+                </div>
+                <Link href={`/claims/${claim.id}`} className="mt-2 block text-[15px] leading-snug font-semibold">
+                  {claim.text}
+                </Link>
+                <p className="mt-1 text-[12px] text-slate-500">
+                  {CATEGORY_LABELS[claim.category] ?? claim.category} · {formatDate(claim.created_at)} · 궁금해요{" "}
+                  {claim.followers} · 이의 {claim.disputes}
+                </p>
+                <div className="mt-3">{actions(claim)}</div>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
