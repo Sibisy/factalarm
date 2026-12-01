@@ -40,9 +40,22 @@ export async function adminPost(path: string, body?: unknown): Promise<boolean> 
 }
 
 export function Loading({ state }: { state: { status: "loading" } | { status: "error" } }) {
+  if (state.status === "error") {
+    return (
+      <p className="rounded-xl border border-red-100 bg-white px-4 py-3 text-[14px] text-red-600">
+        불러오지 못했어요. 위의 새로고침을 눌러 주세요.
+      </p>
+    );
+  }
+  // 불러오는 동안 빈 화면 대신 자리만 먼저 보여준다.
   return (
-    <p className="rounded-xl bg-white px-4 py-3 text-[14px] text-slate-600">
-      {state.status === "loading" ? "불러오는 중" : "불러오지 못했어요. 새로고침해 주세요."}
-    </p>
+    <div className="space-y-3" aria-label="불러오는 중">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {[0, 1, 2].map((index) => (
+          <div key={index} className="h-24 animate-pulse rounded-2xl bg-slate-200/70" />
+        ))}
+      </div>
+      <div className="h-48 animate-pulse rounded-2xl bg-slate-200/70" />
+    </div>
   );
 }

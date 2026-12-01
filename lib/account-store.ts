@@ -1,0 +1,68 @@
+"use client";
+
+import { getAccountLabel, isAdmin } from "./account";
+
+// 머리글에 보여줄 이름을 이 기기에 기억해 뒀다가 바로 보여주고, 뒤에서 새로 확인한다.
+// 기억하는 건 이름(닉네임 또는 아이디)과 관리자 여부뿐이다.
+
+export type HeaderLabel = { name: string; admin: boolean } | null;
+
+const CACHE_KEY = "factalarm:header-label";
+const listeners = new Set<() => void>();
+let current: HeaderLabel | undefined = readCache();
+let loading: Promise<void> | null = null;
+
+function readCache(): HeaderLabel | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY);
+    if (raw === null) return undefined;
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed === null) return null;
+    if (
+      typeof parsed === "object" &&
+      typeof (parsed as { name?: unknown }).name === "string" &&
+      typeof (parsed as { admin?: unknown }).admin === "boolean"
+    ) {
+      return parsed as HeaderLabel;
+    }
+  } catch {
+    // 저장소를 못 쓰는 브라우저면 그냥 새로 불러온다.
+  }
+  return undefined;
+}
+
+function set(value: HeaderLabel) {
+  current = value;
+  try {
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify(value));
+  } catch {
+    // 저장이 안 돼도 화면에는 보인다.
+  }
+  listeners.forEach((listener) => listener());
+}
+
+export function subscribeHeaderLabel(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function getHeaderLabel(): HeaderLabel | undefined {
+  return current;
+}
+
+export function getServerHeaderLabel(): HeaderLabel | undefined {
+  return undefined;
+}
+
+export function refreshHeaderLabel(): Promise<void> {
+  loading ??= (async () => {
+    const label = await getAccountLabel();
+    set(label ? { name: label.name, admin: await isAdmin().catch(() => false) } : null);
+  })()
+    .catch(() => undefined)
+    .finally(() => {
+      loading = null;
+    });
+  return loading;
+}
