@@ -21,6 +21,7 @@ export function AdminClaims() {
   const { state, reload } = useAdminData<AdminClaim[]>(`/api/admin/claims?q=${encodeURIComponent(search)}`);
   const [working, setWorking] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [showTest, setShowTest] = useState(true);
 
   function handleSearch(event: FormEvent) {
     event.preventDefault();
@@ -55,6 +56,20 @@ export function AdminClaims() {
       <button
         type="button"
         disabled={working === claim.id}
+        onClick={() =>
+          run(
+            claim.id,
+            () => adminPost(`/api/admin/claims/${claim.id}`, { isTest: !claim.is_test }),
+            claim.is_test ? "실제 소문으로 바꿨어요. 통계에 들어가요." : "테스트로 표시했어요. 통계에서 빠져요.",
+          )
+        }
+        className={SMALL_BUTTON}
+      >
+        {claim.is_test ? "실제로" : "테스트"}
+      </button>
+      <button
+        type="button"
+        disabled={working === claim.id}
         onClick={() => run(claim.id, () => adminPost(`/api/admin/claims/${claim.id}/recheck`), "다시 검색했어요.")}
         className={SMALL_BUTTON}
       >
@@ -62,6 +77,8 @@ export function AdminClaims() {
       </button>
     </div>
   );
+
+  const visible = state.status === "ready" ? state.data.filter((claim) => showTest || !claim.is_test) : [];
 
   return (
     <div className="space-y-3">
@@ -77,6 +94,19 @@ export function AdminClaims() {
           찾기
         </button>
       </form>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="flex items-center gap-2 text-[13px] text-slate-600">
+          <input type="checkbox" checked={showTest} onChange={(event) => setShowTest(event.target.checked)} />
+          테스트 소문도 보기
+        </label>
+        <a
+          href="/api/admin/export"
+          download
+          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          엑셀(CSV)로 내려받기
+        </a>
+      </div>
       {message && (
         <p role="status" className="rounded-xl bg-blue-50 px-4 py-2 text-[13px] text-blue-800">
           {message}
@@ -85,7 +115,7 @@ export function AdminClaims() {
 
       {state.status !== "ready" ? (
         <Loading state={state} />
-      ) : state.data.length === 0 ? (
+      ) : visible.length === 0 ? (
         <p className="rounded-xl bg-white px-4 py-3 text-[14px] text-slate-600">찾은 소문이 없어요.</p>
       ) : (
         <>
@@ -104,12 +134,15 @@ export function AdminClaims() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {state.data.map((claim) => (
+                {visible.map((claim) => (
                   <tr key={claim.id} className={claim.hidden ? "bg-slate-50 text-slate-400" : ""}>
                     <td className="max-w-xs px-4 py-3">
                       <Link href={`/claims/${claim.id}`} className="line-clamp-2 font-semibold hover:underline">
                         {claim.hidden && (
                           <span className="mr-1.5 rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-white">숨김</span>
+                        )}
+                        {claim.is_test && (
+                          <span className="mr-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-800">테스트</span>
                         )}
                         {claim.text}
                       </Link>
@@ -132,12 +165,15 @@ export function AdminClaims() {
 
           {/* 폰: 카드 */}
           <ul className="space-y-3 md:hidden">
-            {state.data.map((claim) => (
+            {visible.map((claim) => (
               <li key={claim.id} className="rounded-2xl border border-slate-200 bg-white px-4 py-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <StageBadge stage={claim.stage} />
                   {claim.hidden && (
                     <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[12px] font-semibold text-white">숨김</span>
+                  )}
+                  {claim.is_test && (
+                    <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[12px] font-semibold text-amber-800">테스트</span>
                   )}
                 </div>
                 <Link href={`/claims/${claim.id}`} className="mt-2 block text-[15px] leading-snug font-semibold">

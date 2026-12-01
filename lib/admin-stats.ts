@@ -31,3 +31,15 @@ export function dailyCounts(dates: string[], days: number, now: Date): { date: s
     return { date, count: counts[date] ?? 0 };
   });
 }
+
+// 엑셀에서 바로 열리는 CSV. 쉼표·따옴표·줄바꿈이 든 칸은 따옴표로 감싼다.
+// 맨 앞에 BOM을 붙여야 엑셀이 한글을 깨지지 않게 읽는다.
+export function toCsv(header: string[], rows: (string | number | boolean | null)[][]): string {
+  const cell = (value: string | number | boolean | null) => {
+    const text = value === null ? "" : String(value);
+    // 엑셀이 수식으로 읽지 않게 =, +, -, @로 시작하는 글은 앞에 '를 붙인다.
+    const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+  return `﻿${[header, ...rows].map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`;
+}

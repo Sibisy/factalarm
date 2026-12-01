@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countBy, dailyCounts, toKstDate, topEntries } from "./admin-stats";
+import { countBy, dailyCounts, toCsv, toKstDate, topEntries } from "./admin-stats";
 
 describe("countBy / topEntries", () => {
   it("개수를 세고 많은 순으로 자른다", () => {
@@ -29,5 +29,15 @@ describe("dailyCounts", () => {
       { date: "2026-11-30", count: 2 },
       { date: "2026-12-01", count: 1 },
     ]);
+  });
+});
+
+describe("toCsv", () => {
+  it("엑셀용 BOM, 따옴표 처리, 수식 막기", () => {
+    const csv = toCsv(["소문", "수"], [["쉼표, 있음", 1], ['따옴표 "a"', 2], ["=1+1", null]]);
+    expect(csv.startsWith("﻿소문,수\r\n")).toBe(true);
+    expect(csv).toContain('"쉼표, 있음",1');
+    expect(csv).toContain('"따옴표 ""a""",2');
+    expect(csv).toContain("'=1+1,");
   });
 });

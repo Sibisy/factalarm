@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ClaimCard } from "@/components/claim-card";
 import { MyClaims } from "@/components/my-claims";
+import { NoticeBanner } from "@/components/notice-banner";
 import { PushPrompt } from "@/components/push-prompt";
 import { SAMPLE_CLAIMS } from "@/lib/sample-claims";
 
@@ -9,6 +10,7 @@ const STEPS = ["게시물 링크를 등록하면", "며칠마다 뉴스를 다�
 export default function HomePage() {
   return (
     <div className="space-y-8">
+      <NoticeBanner />
       <section>
         <h1 className="text-[26px] leading-[1.35] font-bold">
           인스타에서 본 그 소문,
