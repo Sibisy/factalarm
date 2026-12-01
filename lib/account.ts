@@ -1,0 +1,78 @@
+import { z } from "zod";
+import { clearProfileCache, ensureProfile } from "./auth";
+import { isPushSupported } from "./push-client";
+import { createClient } from "./supabase/client";
+
+export const ACCOUNT_CHANGED = "factalarm:account-changed";
+
+export type AccountResult =
+  | "ok"
+  | "username_taken"
+  | "wrong_credentials"
+  | "already_has_account"
+  | "failed";
+
+// 지금 이 폰이 로그인한 아이디. 로그인하지 않았으면 null.
+export async function getUsername(): Promise<string | null> {
+  await ensureProfile();
+  const { data, error } = await createClient().from("profile_accounts").select("username").maybeSingle();
+  if (error) throw error;
+  return data ? z.string().parse(data.username) : null;
+}
+
+async function post(path: string, body: unknown): Promise<AccountResult> {
+  // 아직 익명 계정이 없으면 먼저 만든다. 서버는 이 폰을 익명 계정으로 알아본다.
+  await ensureProfile();
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (response.ok) {
+    clearProfileCache();
+    window.dispatchEvent(new Event(ACCOUNT_CHANGED));
+    return "ok";
+  }
+
+  const { error } = z
+    .object({ error: z.string() })
+    .catch({ error: "failed" })
+    .parse(await response.json().catch(() => null));
+  if (error === "username_taken" || error === "wrong_credentials" || error === "already_has_account") {
+    return error;
+  }
+  return "failed";
+}
+
+export function signUp(username: string, password: string): Promise<AccountResult> {
+  return post("/api/account/signup", { username, password });
+}
+
+export function logIn(username: string, password: string): Promise<AccountResult> {
+  return post("/api/account/login", { username, password });
+}
+
+async function getPushEndpoint(): Promise<string | null> {
+  if (!isPushSupported()) return null;
+  const registration = await navigator.serviceWorker.getRegistration();
+  const subscription = await registration?.pushManager.getSubscription();
+  return subscription?.endpoint ?? null;
+}
+
+export async function logOut(): Promise<AccountResult> {
+  return post("/api/account/logout", { pushEndpoint: await getPushEndpoint().catch(() => null) });
+}
+
+export type UsernameStatus = "available" | "taken" | "unknown";
+
+export async function checkUsername(name: string): Promise<UsernameStatus> {
+  const response = await fetch("/api/account/username", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (!response.ok) return "unknown";
+  const parsed = z.object({ available: z.boolean() }).safeParse(await response.json());
+  if (!parsed.success) return "unknown";
+  return parsed.data.available ? "available" : "taken";
+}
