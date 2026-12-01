@@ -8,23 +8,48 @@ import { createUserClient } from "./supabase/server";
 
 // 관리자 화면용 서버 코드. 모든 함수는 requireAdmin을 통과한 요청에서만 부른다.
 
-export async function getAdminUser(): Promise<{ id: string; username: string | null } | null> {
+// 관리자 확인 방법 두 가지:
+// 1) 관리자 로그인 화면으로 들어옴: 세션이 비밀번호 확인용 계정 자체다 (mode: credential)
+// 2) 앱에서 관리자 아이디로 로그인함: 이 폰이 관리자 계정 프로필에 연결돼 있다 (mode: device)
+export type AdminMode = "credential" | "device";
+
+export async function getAdminUser(): Promise<{ id: string; username: string | null; mode: AdminMode } | null> {
   const { data: auth } = await (await createUserClient()).auth.getUser();
   if (!auth.user) return null;
-
-  // 두 가지를 동시에 물어봐서 기다리는 시간을 줄인다.
   const admin = createAdminClient();
-  const [{ data, error }, { data: account }] = await Promise.all([
-    admin.from("admin_users").select("auth_user_id").eq("auth_user_id", auth.user.id).maybeSingle(),
-    admin.from("profile_accounts").select("username").eq("credential_user_id", auth.user.id).maybeSingle(),
-  ]);
-  if (error) throw error;
-  if (!data) return null;
 
-  return { id: auth.user.id, username: account?.username ?? null };
+  // 이 세션(또는 이 폰)이 연결된 계정을 찾는다.
+  const [{ data: direct }, { data: device }] = await Promise.all([
+    admin.from("profile_accounts").select("username, credential_user_id").eq("credential_user_id", auth.user.id).maybeSingle(),
+    admin.from("profile_devices").select("profile_id").eq("auth_user_id", auth.user.id).maybeSingle(),
+  ]);
+  let account = direct;
+  if (!account && device) {
+    const { data } = await admin
+      .from("profile_accounts")
+      .select("username, credential_user_id")
+      .eq("profile_id", device.profile_id)
+      .maybeSingle();
+    account = data;
+  }
+  if (!account) return null;
+
+  const { data: isAdmin, error } = await admin
+    .from("admin_users")
+    .select("auth_user_id")
+    .eq("auth_user_id", account.credential_user_id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!isAdmin) return null;
+
+  return {
+    id: account.credential_user_id,
+    username: account.username,
+    mode: account.credential_user_id === auth.user.id ? "credential" : "device",
+  };
 }
 
-export type AdminUser = { id: string; username: string | null };
+export type AdminUser = { id: string; username: string | null; mode: AdminMode };
 
 // 관리자가 아니면 오류 응답을, 맞으면 관리자 정보를 돌려준다.
 export async function requireAdmin(): Promise<AdminUser | NextResponse> {
