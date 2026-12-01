@@ -1,0 +1,69 @@
+"use client";
+
+import type { AdminAction } from "@/lib/admin-server";
+import { Loading, useAdminData } from "./use-admin-data";
+
+const LABELS: Record<string, string> = {
+  claim_hide: "소문 숨김",
+  claim_show: "소문 다시 보이기",
+  claim_mark_test: "테스트로 표시",
+  claim_unmark_test: "테스트 표시 해제",
+  claim_recheck: "다시 검색",
+  dispute_status: "이의 제기 상태 변경",
+  notice: "공지 변경",
+  stats_since: "통계 기준일 변경",
+  export_claims: "소문 목록 내려받기",
+};
+
+const STATUS_LABELS: Record<string, string> = { open: "새로 들어옴", reviewed: "확인함", closed: "처리 끝" };
+
+function describe({ action, target, detail }: AdminAction): string | null {
+  if (action === "dispute_status" && typeof detail?.status === "string") return STATUS_LABELS[detail.status] ?? null;
+  if (action === "notice") return typeof detail?.value === "string" && detail.value ? detail.value : "공지 내림";
+  if (action === "stats_since" && typeof detail?.value === "string") return detail.value.slice(0, 10);
+  if (action === "export_claims" && typeof detail?.rows === "number") return `${detail.rows}줄`;
+  return target ? `대상 ${target.slice(0, 8)}` : null;
+}
+
+function formatTime(value: string): string {
+  return new Date(value).toLocaleString("ko-KR", {
+    timeZone: "Asia/Seoul",
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function AdminActions() {
+  const { state } = useAdminData<AdminAction[]>("/api/admin/actions");
+  if (state.status !== "ready") return <Loading state={state} />;
+  if (state.data.length === 0) {
+    return <p className="rounded-xl bg-white px-4 py-3 text-[14px] text-slate-600">아직 기록이 없어요.</p>;
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+      <table className="w-full min-w-[34rem] text-left text-[13px]">
+        <thead className="bg-slate-50 text-[12px] text-slate-500">
+          <tr>
+            <th className="px-4 py-2.5 font-semibold">언제</th>
+            <th className="px-3 py-2.5 font-semibold">누가</th>
+            <th className="px-3 py-2.5 font-semibold">무엇을</th>
+            <th className="px-4 py-2.5 font-semibold">내용</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {state.data.map((row) => (
+            <tr key={row.id}>
+              <td className="px-4 py-3 whitespace-nowrap text-slate-500">{formatTime(row.created_at)}</td>
+              <td className="px-3 py-3 font-semibold">{row.adminName ?? "알 수 없음"}</td>
+              <td className="px-3 py-3 whitespace-nowrap">{LABELS[row.action] ?? row.action}</td>
+              <td className="max-w-xs truncate px-4 py-3 text-slate-600">{describe(row) ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

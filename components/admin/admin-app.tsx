@@ -8,9 +8,11 @@ import { toCredentialEmail } from "@/lib/account-rules";
 import { clearProfileCache } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { PasswordField, SubmitButton, TextField } from "../account-fields";
+import { AdminActions } from "./admin-actions";
 import { AdminClaims } from "./admin-claims";
 import { AdminDisputes } from "./admin-disputes";
 import { AdminMembers } from "./admin-members";
+import { AdminNotice } from "./admin-notice";
 import { AdminStatsView } from "./admin-stats";
 
 const TABS = [
@@ -18,6 +20,8 @@ const TABS = [
   { key: "disputes", label: "이의 제기", description: "학생들이 '이 판단이 이상해요'를 누른 내용이에요." },
   { key: "claims", label: "소문 관리", description: "부적절한 소문을 숨기거나, 지금 바로 다시 검색해요." },
   { key: "members", label: "회원", description: "가입한 회원 명단이에요. 아이디·닉네임·학교 코드만 보관해요." },
+  { key: "notice", label: "공지", description: "홈 화면 맨 위에 보여줄 공지를 쓰고 내려요." },
+  { key: "actions", label: "활동 기록", description: "관리자가 무엇을 했는지 모두 남겨요. 화면에서는 지울 수 없어요." },
 ] as const;
 
 type Tab = (typeof TABS)[number]["key"];
@@ -113,6 +117,8 @@ export function AdminApp() {
             {tab === "disputes" && <AdminDisputes />}
             {tab === "claims" && <AdminClaims />}
             {tab === "members" && <AdminMembers />}
+            {tab === "notice" && <AdminNotice />}
+            {tab === "actions" && <AdminActions />}
           </div>
         </main>
       </div>
@@ -188,8 +194,9 @@ function AdminLogin({ onLoggedIn }: { onLoggedIn: (me: Me) => void }) {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-slate-900 px-4 py-10">
-      <div className="w-full max-w-sm rounded-3xl bg-white px-6 py-8 shadow-xl">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-slate-950 px-4 py-16">
+      <LoginBackdrop />
+      <div className="relative z-10 w-full max-w-sm rounded-3xl bg-white px-6 py-8 shadow-2xl ring-1 shadow-blue-950/60 ring-white/10">
         <div className="flex items-center gap-2">
           <Image src="/icons/icon-192.png" alt="" width={32} height={32} className="rounded-lg" />
           <span className="text-[17px] font-bold">팩트알림</span>
@@ -236,5 +243,44 @@ function AdminLogin({ onLoggedIn }: { onLoggedIn: (me: Me) => void }) {
         </Link>
       </div>
     </div>
+  );
+}
+
+// 관리자 로그인 배경: 빛 번짐, 흐릿한 격자, 큰 글자, 위아래 안내 줄
+function LoginBackdrop() {
+  return (
+    <>
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#1e3a8a_0%,_transparent_60%)] opacity-70" />
+      <div
+        aria-hidden
+        className="absolute inset-0 opacity-[0.08]"
+        style={{
+          backgroundImage:
+            "linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px)",
+          backgroundSize: "44px 44px",
+          maskImage: "radial-gradient(ellipse at center, black 25%, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(ellipse at center, black 25%, transparent 75%)",
+        }}
+      />
+      <div aria-hidden className="absolute -top-40 -left-32 h-[30rem] w-[30rem] rounded-full bg-blue-600/35 blur-3xl" />
+      <div aria-hidden className="absolute -right-28 -bottom-44 h-[32rem] w-[32rem] rounded-full bg-indigo-500/30 blur-3xl" />
+      <div aria-hidden className="absolute top-1/4 right-[15%] h-60 w-60 rounded-full bg-cyan-400/15 blur-3xl" />
+      <p
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[18%] text-[17vw] leading-none font-black tracking-tighter whitespace-nowrap text-white/[0.035] select-none"
+      >
+        FACT ALARM
+      </p>
+      <div className="absolute top-0 right-0 left-0 flex items-center justify-between px-6 py-5 text-[12px] font-semibold tracking-wide text-slate-400">
+        <span>FACT ALARM · ADMIN CONSOLE</span>
+        <span className="hidden items-center gap-1.5 sm:flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          보안 연결
+        </span>
+      </div>
+      <p className="absolute right-0 bottom-5 left-0 text-center text-[12px] text-slate-500">
+        관리자 작업은 모두 활동 기록에 남아요
+      </p>
+    </>
   );
 }

@@ -1,10 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { AdminStats } from "@/lib/admin-server";
 import { CATEGORIES } from "@/lib/categories";
+import { toKstDate } from "@/lib/admin-stats";
+import { formatDate } from "@/lib/format";
 import { getStageText, STAGES } from "@/lib/stage-labels";
-import { Loading, useAdminData } from "./use-admin-data";
+import { adminPost, Loading, useAdminData } from "./use-admin-data";
 
 export function Panel({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
   return (
@@ -16,9 +18,9 @@ export function Panel({ title, children, className = "" }: { title?: string; chi
 }
 
 export function AdminStatsView() {
-  const { state } = useAdminData<AdminStats>("/api/admin/stats");
+  const { state, reload } = useAdminData<AdminStats>("/api/admin/stats");
   if (state.status !== "ready") return <Loading state={state} />;
-  const { totals, stages, categories, daily, schools } = state.data;
+  const { statsSince, excluded, totals, stages, categories, daily, schools } = state.data;
 
   const tiles = [
     { label: "등록된 소문", value: totals.claims, sub: totals.hiddenClaims ? `숨김 ${totals.hiddenClaims}` : null },
@@ -33,6 +35,7 @@ export function AdminStatsView() {
 
   return (
     <div className="space-y-4">
+      <StatsBasis since={statsSince} excluded={excluded} onChanged={reload} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {tiles.map(({ label, value, sub, alert }) => (
           <div
@@ -93,5 +96,59 @@ function BarList({ rows, empty }: { rows: [string, number][]; empty?: string }) 
         </li>
       ))}
     </ul>
+  );
+}
+
+function StatsBasis({
+  since,
+  excluded,
+  onChanged,
+}: {
+  since: string;
+  excluded: AdminStats["excluded"];
+  onChanged: () => void;
+}) {
+  const [date, setDate] = useState(toKstDate(since));
+  const [working, setWorking] = useState(false);
+  const parts = [
+    excluded.testClaims ? `테스트 소문 ${excluded.testClaims}개` : null,
+    excluded.beforeSince ? `기준일 전 소문 ${excluded.beforeSince}개` : null,
+    excluded.adminProfiles ? `관리자 계정 ${excluded.adminProfiles}개` : null,
+  ].filter(Boolean);
+
+  async function save() {
+    setWorking(true);
+    await adminPost("/api/admin/settings", { statsSince: `${date}T00:00:00+09:00` });
+    setWorking(false);
+    onChanged();
+  }
+
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-blue-100 bg-blue-50 px-5 py-3 md:flex-row md:items-center md:justify-between">
+      <p className="text-[13px] leading-relaxed break-keep text-blue-900">
+        <b>{formatDate(since)}</b>부터 센 실제 숫자예요.
+        {parts.length > 0 && <> {parts.join(", ")}는 뺐어요.</>}
+      </p>
+      <div className="flex shrink-0 items-center gap-2">
+        <label className="sr-only" htmlFor="stats-since">
+          통계 기준일
+        </label>
+        <input
+          id="stats-since"
+          type="date"
+          value={date}
+          onChange={(event) => setDate(event.target.value)}
+          className="h-9 rounded-lg border border-blue-200 bg-white px-2 text-[13px]"
+        />
+        <button
+          type="button"
+          onClick={save}
+          disabled={working || !date || date === toKstDate(since)}
+          className="h-9 rounded-lg bg-blue-600 px-3 text-[13px] font-semibold text-white disabled:opacity-40"
+        >
+          기준일 바꾸기
+        </button>
+      </div>
+    </div>
   );
 }
