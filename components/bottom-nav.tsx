@@ -13,7 +13,7 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="sticky bottom-0 grid grid-cols-3 border-t border-slate-100 bg-white">
+    <nav className="sticky bottom-0 z-30 grid grid-cols-3 border-t border-slate-100 bg-white">
       {items.map(({ href, label }) => (
         <Link
           key={href}

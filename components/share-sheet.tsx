@@ -14,7 +14,7 @@ type State =
 
 export function ShareSheet({ sharedUrl }: { sharedUrl: string | null }) {
   return (
-    <div className="fixed inset-0 z-10 flex items-end justify-center bg-black/40">
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40">
       <section className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white px-4 pt-5 pb-8">
         <div className="mb-5 flex items-center justify-between">
           <h1 className="text-xl font-bold">게시물 등록</h1>
