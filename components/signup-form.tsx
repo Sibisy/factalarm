@@ -153,9 +153,9 @@ export function SignupForm() {
         </Link>
       </p>
 
-      <ul className="mt-10 space-y-1.5 rounded-xl bg-slate-100 px-4 py-3 text-[13px] leading-relaxed text-slate-600">
+      <ul className="mt-10 space-y-1.5 rounded-xl bg-slate-100 px-4 py-3 text-[13px] leading-relaxed break-keep text-slate-600">
         <li>이메일, 전화번호, 실명은 받지 않아요.</li>
-        <li>비밀번호는 암호화해서 보관해서 우리도 볼 수 없어요.</li>
+        <li>비밀번호는 암호화해서 보관하기 때문에 우리도 볼 수 없어요.</li>
         <li>아이디는 다른 사람에게 보이지 않아요. 게시판에는 닉네임만 보여요.</li>
         <li>지금까지 이 폰에서 등록한 기록은 새 계정에 그대로 남아요.</li>
       </ul>
