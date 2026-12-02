@@ -41,50 +41,92 @@ function Kite({ c, edge }: { c: string[]; edge?: string }) {
   );
 }
 
-// 양옆 날 (좌우 대칭)
-function Blades({ c, d1, d2, edge }: { c: string[]; d1: string; d2: string; edge?: string }) {
+// 수정 묶음: 뒤쪽 수정들이 아래 한 점에서 부채꼴로 위로 솟는다
+const PIVOT = "32 54";
+// [회전 각도, 크기] (양쪽 대칭으로 그린다)
+const CLUSTER: Record<Tier, [number, number][]> = {
+  bronze: [],
+  silver: [[36, 0.74]],
+  gold: [[30, 0.8], [58, 0.56]],
+  platinum: [[30, 0.8], [58, 0.56]],
+  diamond: [[26, 0.82], [48, 0.66], [70, 0.48]],
+  special: [[26, 0.82], [48, 0.66], [70, 0.48]],
+};
+
+function Shard({ c, edge, rot, scale }: { c: string[]; edge: string; rot: number; scale: number }) {
   return (
-    <g stroke={edge} strokeWidth={edge ? 1.6 : 0} strokeLinejoin="round">
-      <path d={d1} fill={c[0]} />
-      <path d={d2} fill={c[2]} />
-      <g transform="translate(64 0) scale(-1 1)">
-        <path d={d1} fill={c[1]} />
-        <path d={d2} fill={c[3]} />
-      </g>
+    <g transform={`translate(${PIVOT}) rotate(${rot}) scale(${scale}) translate(-32 -54)`}>
+      <Kite c={c} edge={edge} />
     </g>
+  );
+}
+
+function CrystalCluster({ c, back, edge, pairs, highlight, sparkle }: {
+  c: string[];
+  back: string[];
+  edge: string;
+  pairs: [number, number][];
+  highlight: number;
+  sparkle: boolean;
+}) {
+  // 바깥쪽 수정부터 그려서 안쪽이 앞에 오게 한다
+  const order = [...pairs].reverse();
+  return (
+    <>
+      {order.map(([rot, sc]) => (
+        <g key={rot}>
+          <Shard c={back} edge={edge} rot={-rot} scale={sc} />
+          <Shard c={back} edge={edge} rot={rot} scale={sc} />
+        </g>
+      ))}
+      <g transform={`translate(${PIVOT}) scale(0.86) translate(-32 -54)`}>
+        <Kite c={c} edge={edge} />
+        <path d="M30.5 10 L19.5 28" stroke="#ffffff" strokeOpacity={highlight} strokeWidth="1.6" strokeLinecap="round" />
+        {sparkle && <path d="M24 13 L25 16 L28 17 L25 18 L24 21 L23 18 L20 17 L23 16 Z" fill="#ffffff" opacity="0.95" />}
+      </g>
+    </>
   );
 }
 
 function FacetEmblem({ tier }: { tier: Tier }) {
   const c = FACET[tier];
   const special = tier === "special";
-  const blade = special ? GOLD_FACET : c;
-  const edge = special ? "#f5c542" : c[3];
   const rank = TIERS.indexOf(tier);
+  const edge = special ? "#f5c542" : c[3];
+  // 뒤쪽 수정은 한 톤 어둡게 (초월은 금색)
+  const back = special ? GOLD_FACET : [c[1], c[2], c[3], c[3]];
   return (
     <>
-      {rank >= 4 && (
+      {rank >= 3 && (
         <circle
           cx="32"
-          cy="32"
-          r="29.5"
+          cy="34"
+          r="27"
           fill="none"
           stroke={special ? "#f5c542" : c[2]}
           strokeWidth="1.6"
-          strokeDasharray={special ? undefined : "3 3"}
+          strokeDasharray={rank >= 4 && !special ? "3 3" : undefined}
         />
       )}
-      {rank >= 3 && <Blades c={blade} edge={edge} d1="M20.6 38 L5 49 L23 42 Z" d2="M23 42 L5 49 L25.1 46 Z" />}
-      {rank >= 1 && <Blades c={blade} edge={edge} d1="M18.5 23 L1 30 L11 30 Z" d2="M18.5 37 L1 30 L11 30 Z" />}
-      {rank >= 2 && <Blades c={blade} edge={edge} d1="M28 12 L17 1 L25 16 Z" d2="M25 16 L17 1 L23.3 19 Z" />}
-      <g transform={rank === 0 ? "translate(32 32) scale(0.86) translate(-32 -32)" : undefined}>
-        <Kite c={c} edge={edge} />
-        {tier === "diamond" && <path d={poly([32, 6], [26, 18], [32, 30])} fill="#7ee0ff" opacity="0.85" />}
-        <path d="M30.5 10 L19.5 28" stroke="#ffffff" strokeOpacity={special ? 0.35 : 0.75} strokeWidth="1.6" strokeLinecap="round" />
-        {rank >= 3 && (
-          <path d="M24 13 L25 16 L28 17 L25 18 L24 21 L23 18 L20 17 L23 16 Z" fill="#ffffff" opacity="0.95" />
+      <g transform={rank === 0 ? "translate(32 32) scale(1.05) translate(-32 -32)" : undefined}>
+        <CrystalCluster
+          c={c}
+          back={back}
+          edge={edge}
+          pairs={CLUSTER[tier]}
+          highlight={special ? 0.35 : 0.75}
+          sparkle={rank >= 3}
+        />
+        {tier === "diamond" && (
+          <g transform={`translate(${PIVOT}) scale(0.86) translate(-32 -54)`}>
+            <path d={poly([32, 6], [26, 18], [32, 30])} fill="#7ee0ff" opacity="0.7" />
+          </g>
         )}
-        {special && <path d={poly([32, 16], [27, 30], [32, 44], [37, 30])} fill="#f5c542" />}
+        {special && (
+          <g transform={`translate(${PIVOT}) scale(0.86) translate(-32 -54)`}>
+            <path d={poly([32, 16], [27, 30], [32, 44], [37, 30])} fill="#f5c542" />
+          </g>
+        )}
       </g>
     </>
   );
@@ -196,10 +238,11 @@ function AdminFacet({ rank }: { rank: 1 | 2 | 3 }) {
   const xs = rank === 3 ? [22, 32, 42] : rank === 2 ? [27, 37] : [32];
   return (
     <>
-      <g transform="translate(32 37) scale(0.82) translate(-32 -32)">
-        <Blades c={GOLD_FACET} edge="#8a6410" d1="M19 24 L2 30 L13 30 Z" d2="M19 36 L2 30 L13 30 Z" />
-        <Kite c={ADMIN_FACET} edge={gold} />
-        <path d={poly([32, 18], [28, 30], [32, 42], [36, 30])} fill={gold} opacity="0.9" />
+      <g transform="translate(32 40) scale(0.86) translate(-32 -40)">
+        <CrystalCluster c={ADMIN_FACET} back={GOLD_FACET} edge={gold} pairs={[[36, 0.74]]} highlight={0.4} sparkle={false} />
+        <g transform="translate(32 54) scale(0.86) translate(-32 -54)">
+          <path d={poly([32, 18], [28, 30], [32, 42], [36, 30])} fill={gold} opacity="0.9" />
+        </g>
       </g>
       {xs.map((x) => (
         <path key={x} d={poly([x, 1.5], [x + 3.6, 6], [x, 10.5], [x - 3.6, 6])} fill={gold} stroke="#8a6410" strokeWidth="0.8" />
