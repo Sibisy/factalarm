@@ -10,7 +10,7 @@ const SAMPLES: TitleView[] = [
   { id: "member", name: "회원", tier: "bronze", condition: "회원가입하고 처음 로그인하기" },
   { id: "owl", name: "올빼미", tier: "silver", condition: "밤 12시~새벽 5시에 소문 상세 화면 열기" },
   { id: "school-first", name: "전교1등", tier: "gold", condition: "내가 올린 소문이 우리 학교 TOP 5에서 1위 하기" },
-  { id: "legend-story", name: "레전드썰", tier: "platinum", condition: "내가 올린 소문 하나가 궁금해요 20개 받기" },
+  { id: "legend-story", name: "화제작", tier: "platinum", condition: "내가 올린 소문 하나가 궁금해요 20개 받기" },
   { id: "wildfire", name: "들불", tier: "diamond", condition: "내가 올린 소문 하나가 궁금해요 100개 받기" },
   { id: "last-chapter", name: "마지막 장", tier: "special", condition: "모든 칭호 모으기" },
   { id: "super-admin", name: "최고 관리자", tier: "admin" },
