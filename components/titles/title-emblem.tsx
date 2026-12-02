@@ -52,12 +52,30 @@ const FACE: Record<Tier | "admin", [string, string]> = {
 };
 
 // 은색 틀 (위가 밝고 아래가 조금 어둡다). 초월은 검은 틀.
-const SILVER = { hi: "#fbfcfd", lo: "#a9b1bc", inner: "#7d8692" };
+const SILVER = { hi: "#d9dee4", lo: "#848d99", inner: "#5f6873" };
 const OBSIDIAN = { hi: "#55555e", lo: "#141418", inner: "#f5c542" };
 
 function scaled(d: string, s: number, cy = 32) {
   return { d, transform: `translate(32 ${cy}) scale(${s}) translate(-32 -${cy})` };
 }
+
+// 틀 양옆 작은 다이아 점의 x 위치 (가운데에서 떨어진 거리)
+const SIDE: Partial<Record<Tier | "admin", number>> = {
+  bronze: 19,
+  silver: 26,
+  gold: 23,
+  platinum: 27.5,
+  diamond: 28,
+  admin: 27.5,
+};
+// 위아래 짧은 바의 y 위치 (없으면 그 자리에 안 그림)
+const BARS: Partial<Record<Tier | "admin", { top?: number; bottom?: number }>> = {
+  bronze: { top: 14.5 },
+  gold: { top: 10 },
+  platinum: { top: 9, bottom: 55 },
+  diamond: { top: 10, bottom: 54 },
+  admin: { top: 9, bottom: 55 },
+};
 
 function Badge({ kind }: { kind: Tier | "admin" }) {
   const id = useId().replace(/:/g, "");
@@ -65,7 +83,11 @@ function Badge({ kind }: { kind: Tier | "admin" }) {
   const frame = FRAME[kind];
   const [center, rim] = FACE[kind];
   const cy = kind === "bronze" ? 31 : 32;
-  const inner = kind === "special" ? 0.5 : 0.7;
+  const inner = kind === "special" ? 0.5 : 0.66;
+  const side = SIDE[kind];
+  const bars = BARS[kind];
+  const metal = kind === "special" ? "#f5c542" : "#f4f6f9";
+  const dot = (x: number) => poly([x, cy - 3.2], [x + 2.4, cy], [x, cy + 3.2], [x - 2.4, cy]);
   return (
     <>
       <defs>
@@ -77,13 +99,33 @@ function Badge({ kind }: { kind: Tier | "admin" }) {
           <stop offset="0" stopColor={center} />
           <stop offset="1" stopColor={rim} />
         </radialGradient>
+        <clipPath id={`${id}-c`}>
+          <path {...scaled(frame, inner, cy)} />
+        </clipPath>
       </defs>
-      {/* 은색 틀 (바깥 진한 테두리 없음, 흰 배경에서 보이게 아주 옅은 선만) */}
-      <path d={frame} fill={`url(#${id}-m)`} stroke="#000000" strokeOpacity="0.1" strokeWidth="1" strokeLinejoin="round" />
-      {/* 안쪽 등급 색 면 */}
-      <path {...scaled(frame, inner, cy)} fill={`url(#${id}-f)`} stroke={m.inner} strokeWidth="1.6" strokeLinejoin="round" />
-      {/* 면 위쪽 반사 */}
-      <path {...scaled(frame, inner * 0.82, cy - 3)} fill="#ffffff" opacity="0.18" />
+      {/* 은색 틀 (겉 테두리 없음) */}
+      <path d={frame} fill={`url(#${id}-m)`} />
+      {/* 안쪽 은색 테두리 한 줄 더 */}
+      <path {...scaled(frame, 0.8, cy)} fill="none" stroke={metal} strokeWidth="1.8" strokeLinejoin="round" opacity="0.9" />
+      {/* 위아래 짧은 바 */}
+      {bars?.top !== undefined && <path d={`M25 ${bars.top} H39`} stroke={metal} strokeWidth="2.4" strokeLinecap="round" />}
+      {bars?.bottom !== undefined && <path d={`M25 ${bars.bottom} H39`} stroke={metal} strokeWidth="2.4" strokeLinecap="round" />}
+      {/* 안쪽 등급 색 면 + 얼룩진 보석 질감 */}
+      <path {...scaled(frame, inner, cy)} fill={`url(#${id}-f)`} stroke={m.inner} strokeWidth="1.4" strokeLinejoin="round" />
+      <g clipPath={`url(#${id}-c)`}>
+        <path d={poly([32, cy], [10, cy - 26], [40, cy - 30])} fill="#ffffff" opacity="0.16" />
+        <path d={poly([32, cy], [60, cy - 10], [58, cy + 18])} fill="#000000" opacity="0.12" />
+        <path d={poly([32, cy], [20, cy + 30], [4, cy + 8])} fill="#000000" opacity="0.1" />
+        <path d={poly([32, cy], [48, cy + 30], [30, cy + 32])} fill="#ffffff" opacity="0.1" />
+        <path d={poly([32, cy], [4, cy - 6], [6, cy - 22])} fill="#ffffff" opacity="0.08" />
+      </g>
+      {/* 양옆 작은 다이아 점 */}
+      {side !== undefined && (
+        <>
+          <path d={dot(32 - side)} fill={metal} />
+          <path d={dot(32 + side)} fill={metal} />
+        </>
+      )}
       {/* 가운데 별빛 */}
       <path
         d={`M32 ${cy - 7} L33.6 ${cy - 1.6} L39 ${cy} L33.6 ${cy + 1.6} L32 ${cy + 7} L30.4 ${cy + 1.6} L25 ${cy} L30.4 ${cy - 1.6} Z`}
