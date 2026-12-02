@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { CATEGORIES, type Category } from "@/lib/categories";
-import { newClaimSchema, registerClaim } from "@/lib/claims";
+import { newClaimSchema, registerClaim, type NewClaim } from "@/lib/claims";
+import { maskClaimText } from "@/lib/privacy-client";
+import { MASK_LABEL, type MaskFinding } from "@/lib/privacy-mask";
 import { findUrl } from "@/lib/url";
 
 export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
@@ -13,6 +15,9 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
   const [category, setCategory] = useState<Category>("other");
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [checking, setChecking] = useState(false);
+  // 개인정보를 가렸으면 올리기 전에 보여주고 확인받는다
+  const [pending, setPending] = useState<{ claim: NewClaim; findings: MaskFinding[] } | null>(null);
 
   function chooseCategory(value: Category, template: string) {
     setCategory(value);
@@ -32,9 +37,22 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
     }
 
     setSubmitting(true);
+    setChecking(true);
     setMessage(null);
+    const masked = await maskClaimText(parsed.data.text);
+    setChecking(false);
+    if (masked.findings.length > 0) {
+      setPending({ claim: { ...parsed.data, text: masked.text }, findings: masked.findings });
+      setSubmitting(false);
+      return;
+    }
+    await submit(parsed.data);
+  }
+
+  async function submit(claim: NewClaim) {
+    setSubmitting(true);
     try {
-      const claimId = await registerClaim(parsed.data);
+      const claimId = await registerClaim(claim);
       router.push(`/claims/${claimId}`);
     } catch (error) {
       console.error("게시물 등록 실패", error);
@@ -82,7 +100,10 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
         <span className="font-semibold">뭐가 궁금해요?</span>
         <input
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            setPending(null);
+          }}
           maxLength={300}
           placeholder="한 문장으로 짧게"
           className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"
@@ -95,13 +116,74 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="w-full rounded-xl bg-blue-600 py-4 text-lg font-bold text-white disabled:opacity-50"
-      >
-        {submitting ? "등록하는 중" : "알림 받기"}
-      </button>
+      {pending ? (
+        <MaskConfirm
+          text={pending.claim.text}
+          findings={pending.findings}
+          submitting={submitting}
+          onConfirm={() => submit(pending.claim)}
+          onEdit={() => setPending(null)}
+        />
+      ) : (
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full rounded-xl bg-blue-600 py-4 text-lg font-bold text-white disabled:opacity-50"
+        >
+          {checking ? "개인정보 확인하는 중" : submitting ? "등록하는 중" : "알림 받기"}
+        </button>
+      )}
     </form>
+  );
+}
+
+// 가린 개인정보를 보여주고 확인받는다
+function MaskConfirm({
+  text,
+  findings,
+  submitting,
+  onConfirm,
+  onEdit,
+}: {
+  text: string;
+  findings: MaskFinding[];
+  submitting: boolean;
+  onConfirm: () => void;
+  onEdit: () => void;
+}) {
+  const kinds = [...new Set(findings.map((f) => MASK_LABEL[f.kind]))];
+  return (
+    <section className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+      <div>
+        <p className="font-bold text-amber-900">개인정보를 가렸어요</p>
+        <p className="mt-0.5 text-[14px] text-amber-800">{kinds.join(", ")} 부분을 바꿔서 올려요. 친구들에게는 아래처럼 보여요.</p>
+      </div>
+      <p className="rounded-xl bg-white px-3 py-2.5 text-[15px] leading-6 text-slate-800">{text}</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {findings.map((f, i) => (
+          <li key={i} className="rounded-md bg-white px-2 py-0.5 text-[12px] text-slate-500">
+            <span className="line-through">{f.original}</span> → {MASK_LABEL[f.kind]}
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={onEdit}
+          disabled={submitting}
+          className="h-12 flex-1 rounded-xl bg-white font-semibold text-slate-700 disabled:opacity-50"
+        >
+          다시 쓰기
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          disabled={submitting}
+          className="h-12 flex-[2] rounded-xl bg-blue-600 font-bold text-white disabled:opacity-50"
+        >
+          {submitting ? "등록하는 중" : "가린 글로 올리기"}
+        </button>
+      </div>
+    </section>
   );
 }
