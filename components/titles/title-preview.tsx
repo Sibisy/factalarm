@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TIER_LABEL, showsToast } from "@/lib/titles/tiers";
 import { TitleBadge, TitleBadges, TitleEmblem, type EmblemLook, type TitleView } from "./title-badge";
 import { TitleToast } from "./title-toast";
+import { RepresentativeCard } from "./profile-titles";
 
 // 등급마다 하나씩 보여줄 칭호 (docs/TITLES.md)
 const SAMPLES: TitleView[] = [
@@ -97,6 +98,12 @@ export function TitlePreview() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section className="space-y-2 rounded-2xl bg-white p-4">
+        <h2 className="text-[16px] font-bold text-slate-900">프로필 대표 칭호</h2>
+        <RepresentativeCard title={{ ...SAMPLES[2], condition: SAMPLES[2].condition ?? "" }} />
+        <RepresentativeCard title={null} />
       </section>
 
       <section className="space-y-2 rounded-2xl bg-white p-4">

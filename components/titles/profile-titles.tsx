@@ -9,7 +9,8 @@ import {
   TITLES_CHANGED,
   type PublicTitle,
 } from "@/lib/titles/client";
-import { TitleBadge } from "./title-badge";
+import { TIER_LABEL } from "@/lib/titles/tiers";
+import { TitleEmblem } from "./title-badge";
 
 // 프로필 화면의 칭호 칸: 대표 칭호, 칭호 도감 바로가기, 프로필 공개 설정
 export function ProfileTitles() {
@@ -49,24 +50,7 @@ export function ProfileTitles() {
 
   return (
     <section className="space-y-2">
-      <Link
-        href="/titles"
-        className="flex items-center justify-between gap-3 rounded-2xl bg-slate-900 px-4 py-3.5 text-white active:bg-slate-800"
-      >
-        <span className="min-w-0">
-          <span className="block text-[13px] text-slate-400">대표 칭호</span>
-          <span className="mt-1 block min-h-5">
-            {title === undefined ? (
-              <span className="inline-block h-4 w-20 animate-pulse rounded bg-white/10" />
-            ) : title ? (
-              <TitleBadge title={title} size="md" />
-            ) : (
-              <span className="text-[14px] text-slate-300">아직 없어요</span>
-            )}
-          </span>
-        </span>
-        <span className="shrink-0 text-[14px] font-semibold">칭호 도감 ›</span>
-      </Link>
+      <RepresentativeCard title={title} />
 
       <div className="flex items-start justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3.5">
         <div className="min-w-0">
@@ -94,5 +78,41 @@ export function ProfileTitles() {
         </button>
       </div>
     </section>
+  );
+}
+
+// 대표 칭호 칸 (프로필, 디자인 미리보기에서 같이 쓴다). title이 undefined면 불러오는 중
+export function RepresentativeCard({ title }: { title: PublicTitle | null | undefined }) {
+  return (
+    <Link
+      href="/titles"
+      className="flex items-center gap-4 rounded-2xl bg-slate-900 px-4 py-4 text-white active:bg-slate-800"
+    >
+      {title === undefined ? (
+        <span className="h-14 w-14 shrink-0 animate-pulse rounded-2xl bg-white/10" />
+      ) : title ? (
+        <TitleEmblem tier={title.tier} name={title.name} size={56} />
+      ) : (
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-dashed border-white/20 text-[22px] text-white/30">
+          ?
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block text-[12px] text-slate-400">
+          대표 칭호{title ? ` · ${TIER_LABEL[title.tier]}` : ""}
+        </span>
+        {title === undefined ? (
+          <span className="mt-1.5 block h-6 w-28 animate-pulse rounded bg-white/10" />
+        ) : title ? (
+          <>
+            <span className="mt-0.5 block truncate text-[22px] leading-7 font-bold">{title.name}</span>
+            <span className="block truncate text-[12px] text-slate-400">{title.condition}</span>
+          </>
+        ) : (
+          <span className="mt-0.5 block text-[17px] font-bold text-slate-300">아직 없어요</span>
+        )}
+      </span>
+      <span className="shrink-0 text-[13px] font-semibold text-slate-300">도감 ›</span>
+    </Link>
   );
 }
