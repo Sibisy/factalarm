@@ -372,15 +372,42 @@ export async function checkTitles(profileId: string): Promise<PublicTitle[]> {
   const next = evaluateTitles(stats, owned.keys());
   // 관리자가 빼앗은 칭호는 조건을 채워도 다시 주지 않는다
   const fresh = [...next].filter((id) => !owned.has(id) && !revoked.has(id));
-  if (!fresh.length) return [];
-  const { error } = await createAdminClient()
+  if (fresh.length) {
+    const seenAt = new Date().toISOString();
+    const { error } = await createAdminClient()
+      .from("user_titles")
+      .upsert(
+        fresh.map((title_id) => ({ profile_id: profileId, title_id, seen_at: seenAt })),
+        { onConflict: "profile_id,title_id", ignoreDuplicates: true },
+      );
+    if (error) throw error;
+  }
+  // 관리자가 준 칭호처럼 아직 알림을 안 띄운 칭호도 같이 보낸다
+  const unseen = await takeUnseenTitles(profileId);
+  return [...fresh.map((id) => toPublic(TITLE_BY_ID.get(id)!)), ...unseen.filter((t) => !fresh.includes(t.id))];
+}
+
+// 아직 알림을 안 띄운 칭호를 꺼내고 "봄"으로 바꾼다 (가벼운 확인용)
+export async function takeUnseenTitles(profileId: string): Promise<PublicTitle[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
     .from("user_titles")
-    .upsert(
-      fresh.map((title_id) => ({ profile_id: profileId, title_id })),
-      { onConflict: "profile_id,title_id", ignoreDuplicates: true },
-    );
+    .select("title_id")
+    .eq("profile_id", profileId)
+    .is("seen_at", null);
   if (error) throw error;
-  return fresh.map((id) => toPublic(TITLE_BY_ID.get(id)!));
+  const ids = ((data ?? []) as { title_id: string }[]).map((r) => r.title_id);
+  if (!ids.length) return [];
+  const { error: markError } = await admin
+    .from("user_titles")
+    .update({ seen_at: new Date().toISOString() })
+    .eq("profile_id", profileId)
+    .in("title_id", ids);
+  if (markError) throw markError;
+  return ids.flatMap((id) => {
+    const title = TITLE_BY_ID.get(id);
+    return title ? [toPublic(title)] : [];
+  });
 }
 
 // ───────── 칭호 도감 ─────────
@@ -483,7 +510,7 @@ export async function moveTitleRecords(fromProfileId: string, toProfileId: strin
   if (fromProfileId === toProfileId) return;
   const admin = createAdminClient();
   const [titles, events] = await Promise.all([
-    admin.from("user_titles").select("title_id, earned_at, granted_by").eq("profile_id", fromProfileId),
+    admin.from("user_titles").select("title_id, earned_at, granted_by, seen_at").eq("profile_id", fromProfileId),
     admin.from("activity_events").select("kind, ref, created_at").eq("profile_id", fromProfileId),
   ]);
   if (titles.error) throw titles.error;

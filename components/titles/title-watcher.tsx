@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { ACCOUNT_CHANGED } from "@/lib/account";
-import { logActivity, NEW_TITLES, requestTitleCheck, type PublicTitle } from "@/lib/titles/client";
+import { checkUnseenTitles, logActivity, NEW_TITLES, requestTitleCheck, type PublicTitle } from "@/lib/titles/client";
 import { TitleToast } from "./title-toast";
 
 // 앱 전체에 한 번 붙는다.
 // - 앱을 열거나 다시 볼 때 칭호 조건을 확인한다 (오늘 접속 기록도 이때 남는다)
-// - 새 칭호가 오면 하나씩 알림을 띄운다
+// - 새 칭호가 오면 하나씩 알림을 띄운다 (관리자가 준 칭호도: 켤 때와 보고 있는 동안 20초마다 확인)
 // - 자정 0시 0분에 앱을 보고 있으면 기록한다 (신데렐라)
 export function TitleWatcher() {
   const [queue, setQueue] = useState<PublicTitle[]>([]);
@@ -45,7 +45,13 @@ export function TitleWatcher() {
       }
     }, 10_000);
 
+    // 관리자가 준 칭호: 화면을 보고 있는 동안 20초마다 확인한다
+    const poll = setInterval(() => {
+      if (document.visibilityState === "visible") checkUnseenTitles();
+    }, 20_000);
+
     return () => {
+      clearInterval(poll);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener(NEW_TITLES, onNew);
       window.removeEventListener(ACCOUNT_CHANGED, onAccount);
