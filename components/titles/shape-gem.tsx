@@ -134,7 +134,7 @@ export function ShapeGemBody({
       tier === "special"
         ? MASTER_STYLE === "rainbow"
           ? mix(rainbowAt((i + 0.5) / n), "#0a0a14", t * 0.45)
-          : mix(dawnAt(vertical), "#050507", t * 0.25)
+          : mix(mix(dawnAt(vertical), "#050507", t * 0.25), "#aebde4", Math.max(0, 0.5 - t) * 1.1)
         : shade(c, t);
     return { d: path([p, outer[j], table[j], table[i]]), fill };
   });
