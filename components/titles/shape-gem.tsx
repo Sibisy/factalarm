@@ -20,6 +20,9 @@ const SHAPE: Record<GemShape, { n: number; start: number; sx: number; inner: num
   round: { n: 12, start: -90 + 15, sx: 1, inner: 0.55 },
 };
 
+// 마스터(블랙 오팔): 면마다 어두운 색이 돌아가며 비친다
+const OPAL = ["#4a5572", "#3a2c5a", "#2a1f45", "#123638", "#0a181b", "#1b2a4a", "#33275a", "#163f3f"];
+
 function hexToRgb(hex: string): [number, number, number] {
   const v = parseInt(hex.slice(1), 16);
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
@@ -54,7 +57,9 @@ export function ShapeGem({ tier, shape, size = 48 }: { tier: TitleTier; shape: G
     // 빛은 왼쪽 위에서 온다: 면이 왼쪽 위를 볼수록 밝고, 오른쪽 아래를 볼수록 진하다
     const midAngle = ((start + ((i + 0.5) * 360) / n + 90 + 45) * Math.PI) / 180;
     const t = (1 - Math.cos(midAngle)) / 2;
-    return { d: path([p, outer[j], table[j], table[i]]), fill: shade(c, t) };
+    // 마스터는 빛 방향 명암 위에 오팔 색을 은은하게 섞는다
+    const fill = tier === "special" ? mix(OPAL[i % OPAL.length], "#050507", t * 0.6) : shade(c, t);
+    return { d: path([p, outer[j], table[j], table[i]]), fill };
   });
 
   return (
