@@ -3,7 +3,7 @@ import type { TitleTier } from "@/lib/titles/tiers";
 
 // 등급 메달 (SVG). 두 가지 시안:
 // - facet(보석 틀): 은색 금속 틀 안에 등급 색 보석이 박혀 있다. 등급이 오를수록 틀 모양이 복잡해진다.
-//   브론즈 방패 → 실버 마름모 → 골드 오각 방패 → 플래티넘 팔각 → 다이아 별 팔각 → 초월 사방 별(검정+금)
+//   브론즈 방패 → 실버 마름모 → 골드 오각 방패 → 플래티넘 팔각 → 다이아 별 팔각 → 마스터 사방 별(검정+금)
 //   모서리는 둥글게, 틀 위에 비스듬한 빛 띠 하나.
 // - sticker(스티커): 두꺼운 외곽선 + 평평한 색 + 가운데 팩트 체크.
 // 관리자는 동그란 틀 + 남색 보석, 위 금 점 개수로 단계 (최고 3, 일반 2, 서브 1).
@@ -51,7 +51,7 @@ const FACE: Record<Tier | "admin", [string, string]> = {
   admin: ["#a6bcf0", "#1f3570"],
 };
 
-// 은색 틀 (위가 밝고 아래가 조금 어둡다). 초월은 검은 틀.
+// 은색 틀 (위가 밝고 아래가 조금 어둡다). 마스터은 검은 틀.
 const SILVER = { hi: "#d9dee4", lo: "#848d99", inner: "#5f6873" };
 const OBSIDIAN = { hi: "#55555e", lo: "#141418", inner: "#f5c542" };
 
@@ -223,7 +223,7 @@ function StickerEmblem({ tier }: { tier: Tier }) {
       </g>
     );
   }
-  // 초월: 왕관
+  // 마스터: 왕관
   const crown = "M14 44 L11 20 L23 30 L32 14 L41 30 L53 20 L50 44 Z";
   return (
     <g stroke={INK} strokeWidth={W} strokeLinejoin="round">
