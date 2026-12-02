@@ -89,9 +89,13 @@ h2 {
   100% { transform: translate(-50%, 0); }
 }
 @keyframes title-toast-out {
+  from { transform: translate(-50%, 0); opacity: 1; }
   to { transform: translate(-50%, -130%); opacity: 0; }
 }
-.title-toast { animation: title-toast-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.title-toast {
+  transform: translate(-50%, 0);
+  animation: title-toast-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
 .title-toast[data-leaving="true"] { animation: title-toast-out 320ms ease-in both; }
 
 /* 실버 이상: 빛이 한 번 지나감 */
