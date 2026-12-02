@@ -1,10 +1,12 @@
+import { useId } from "react";
 import type { TitleTier } from "@/lib/titles/tiers";
 
 // 등급 메달 (SVG). 두 가지 시안:
-// - facet(보석): 모든 등급이 같은 육각 보석. 등급은 색으로 구분하고 장식은 거의 없다.
-//   플래티넘부터 테두리가 두 줄, 다이아는 반짝임 하나, 초월은 검정+금.
+// - facet(보석 틀): 은색 금속 틀 안에 등급 색 보석이 박혀 있다. 등급이 오를수록 틀 모양이 복잡해진다.
+//   브론즈 방패 → 실버 마름모 → 골드 오각 방패 → 플래티넘 팔각 → 다이아 별 팔각 → 초월 사방 별(검정+금)
+//   모서리는 둥글게, 틀 위에 비스듬한 빛 띠 하나.
 // - sticker(스티커): 두꺼운 외곽선 + 평평한 색 + 가운데 팩트 체크.
-// 관리자는 남색 보석 + 금 테두리, 위 금 점 개수로 단계 (최고 3, 일반 2, 서브 1).
+// 관리자는 동그란 틀 + 남색 보석, 위 금 점 개수로 단계 (최고 3, 일반 2, 서브 1).
 
 export type EmblemLook = "facet" | "sticker";
 
@@ -18,62 +20,90 @@ type Tier = Exclude<TitleTier, "admin">;
 
 const poly = (...ps: number[][]) => `M${ps.map((p) => p.join(" ")).join(" L")} Z`;
 
-// 보석 모양
-const OUT = poly([32, 5], [53, 15], [53, 37], [32, 59], [11, 37], [11, 15]);
-const FACETS = {
-  top: poly([11, 15], [32, 5], [53, 15], [42, 21], [22, 21]),
-  table: poly([22, 21], [42, 21], [42, 37], [32, 45], [22, 37]),
-  left: poly([11, 15], [22, 21], [22, 37], [11, 37]),
-  right: poly([53, 15], [42, 21], [42, 37], [53, 37]),
-  bottomLeft: poly([11, 37], [22, 37], [32, 45], [32, 59]),
-  bottomRight: poly([53, 37], [42, 37], [32, 45], [32, 59]),
+function star(points: number, outer: number, inner: number, rotate = 0) {
+  const ps: number[][] = [];
+  for (let i = 0; i < points * 2; i++) {
+    const r = i % 2 === 0 ? outer : inner;
+    const a = ((rotate + (i * 180) / points - 90) * Math.PI) / 180;
+    ps.push([+(32 + r * Math.cos(a)).toFixed(2), +(32 + r * Math.sin(a)).toFixed(2)]);
+  }
+  return poly(...ps);
+}
+
+const FRAME: Record<Tier | "admin", string> = {
+  bronze: "M13 10 H51 V33 C51 45 42 54 32 58 C22 54 13 45 13 33 Z",
+  silver: poly([32, 4], [60, 32], [32, 60], [4, 32]),
+  gold: poly([32, 4], [57, 15], [53, 44], [32, 59], [11, 44], [7, 15]),
+  platinum: poly([21, 4], [43, 4], [60, 21], [60, 43], [43, 60], [21, 60], [4, 43], [4, 21]),
+  diamond: star(8, 30, 24.5, 22.5),
+  special: star(4, 31, 15),
+  admin: "M32 4 A28 28 0 1 1 31.99 4 Z",
 };
 
-type GemColors = {
-  top: string;
-  table: string;
-  left: string;
-  right: string;
-  bottomLeft: string;
-  bottomRight: string;
-  outline: string;
+// 보석 면 색: [왼쪽 위(밝음), 오른쪽 위, 왼쪽 아래, 오른쪽 아래(어두움)]
+const GEM: Record<Tier | "admin", [string, string, string, string]> = {
+  bronze: ["#f6c08f", "#d98a4e", "#b0632b", "#7f4319"],
+  silver: ["#ffffff", "#e3e8ee", "#b9c2cd", "#8a95a3"],
+  gold: ["#fff1a3", "#ffd23f", "#e3a500", "#a87300"],
+  platinum: ["#d6fff9", "#5fe0d2", "#1fa9ad", "#127079"],
+  diamond: ["#efe9ff", "#b79dff", "#7c5cff", "#4b2fc0"],
+  special: ["#fff1a3", "#f5c542", "#d19a12", "#8a6410"],
+  admin: ["#9db4ec", "#5a78c0", "#2f4a8c", "#1a2c5c"],
 };
 
-const GEM: Record<Tier | "admin", GemColors> = {
-  bronze: { top: "#f6c9a0", table: "#e3a06b", left: "#cf8650", right: "#a9632f", bottomLeft: "#b86f39", bottomRight: "#8a4c22", outline: "#6e3a14" },
-  silver: { top: "#ffffff", table: "#eef1f5", left: "#d3dae2", right: "#a9b3bf", bottomLeft: "#bcc5cf", bottomRight: "#8d98a6", outline: "#6b7684" },
-  gold: { top: "#fff3b0", table: "#ffd84d", left: "#f2b705", right: "#c98a00", bottomLeft: "#dda000", bottomRight: "#a87300", outline: "#8a5d00" },
-  platinum: { top: "#e3fffb", table: "#8ef0e5", left: "#46cfc6", right: "#1d9aa0", bottomLeft: "#2bb3b3", bottomRight: "#137a82", outline: "#0f5f66" },
-  diamond: { top: "#f1ecff", table: "#c9b8ff", left: "#9b80ff", right: "#6a48e8", bottomLeft: "#8466f5", bottomRight: "#4f30c4", outline: "#3a2399" },
-  special: { top: "#4a4a4a", table: "#f5c542", left: "#2c2c2c", right: "#151515", bottomLeft: "#222222", bottomRight: "#0a0a0a", outline: "#f5c542" },
-  admin: { top: "#5a78c0", table: "#3f5ea6", left: "#2f4a8c", right: "#1d3166", bottomLeft: "#26407a", bottomRight: "#122147", outline: "#f5c542" },
+const METAL = { base: "#c6ccd4", light: "#eceff3", edge: "#8a929d", hole: "#2b3038" };
+const OBSIDIAN = { base: "#2a2a30", light: "#45454e", edge: "#f5c542", hole: "#121216" };
+
+// 보석 크기: 틀마다 안쪽 여유가 달라서 따로 둔다
+const GEM_SIZE: Record<Tier | "admin", number> = {
+  bronze: 11,
+  silver: 11,
+  gold: 11.5,
+  platinum: 13,
+  diamond: 12,
+  special: 9.5,
+  admin: 12,
 };
 
-function Gem({ c, double, sparkle }: { c: GemColors; double?: boolean; sparkle?: boolean }) {
+function scaled(d: string, s: number, cy = 32) {
+  return { d, transform: `translate(32 ${cy}) scale(${s}) translate(-32 -${cy})` };
+}
+
+function Badge({ kind }: { kind: Tier | "admin" }) {
+  const clip = useId().replace(/:/g, "");
+  const m = kind === "special" ? OBSIDIAN : METAL;
+  const frame = FRAME[kind];
+  const g = GEM[kind];
+  const cy = kind === "bronze" ? 31 : 32;
+  const r = GEM_SIZE[kind];
+  const top = [32, cy - r], right = [32 + r, cy], bottom = [32, cy + r], left = [32 - r, cy], mid = [32, cy];
   return (
-    <g strokeLinejoin="round">
-      {double && (
-        <>
-          <path d={OUT} fill="none" stroke={c.outline} strokeWidth="10" />
-          <path d={OUT} fill="none" stroke="#ffffff" strokeWidth="5.5" />
-        </>
-      )}
-      {(Object.keys(FACETS) as (keyof typeof FACETS)[]).map((k) => (
-        <path key={k} d={FACETS[k]} fill={c[k]} />
-      ))}
-      <path d={OUT} fill="none" stroke={c.outline} strokeWidth="3.6" />
-      {sparkle && <path d="M19 8 L20.4 11.6 L24 13 L20.4 14.4 L19 18 L17.6 14.4 L14 13 L17.6 11.6 Z" fill="#ffffff" />}
-    </g>
+    <>
+      <defs>
+        <clipPath id={clip}>
+          <path d={frame} />
+        </clipPath>
+      </defs>
+      {/* 금속 틀: 테두리 → 밝은 면 → 빛 띠 */}
+      <path d={frame} fill={m.base} stroke={m.edge} strokeWidth="2.6" strokeLinejoin="round" />
+      <path {...scaled(frame, 0.86, cy)} fill={m.light} />
+      <g clipPath={`url(#${clip})`}>
+        <path d="M-4 30 L30 -4 L44 -4 L-4 44 Z" fill="#ffffff" opacity={kind === "special" ? 0.08 : 0.45} />
+      </g>
+      {/* 보석이 박힌 홈 */}
+      <path {...scaled(frame, 0.6, cy)} fill={m.hole} stroke={m.edge} strokeWidth="1.2" strokeLinejoin="round" />
+      {/* 보석 */}
+      <path d={poly(top, mid, left)} fill={g[0]} />
+      <path d={poly(top, right, mid)} fill={g[1]} />
+      <path d={poly(left, mid, bottom)} fill={g[2]} />
+      <path d={poly(mid, right, bottom)} fill={g[3]} />
+      <path d={`M32 ${cy - 4} L33 ${cy - 1} L36 ${cy} L33 ${cy + 1} L32 ${cy + 4} L31 ${cy + 1} L28 ${cy} L31 ${cy - 1} Z`} fill="#ffffff" opacity="0.9" />
+    </>
   );
 }
 
 function FacetEmblem({ tier }: { tier: Tier }) {
-  const double = tier === "platinum" || tier === "diamond" || tier === "special";
-  return (
-    <g transform={double ? "translate(32 32) scale(0.9) translate(-32 -32)" : undefined}>
-      <Gem c={GEM[tier]} double={double} sparkle={tier === "diamond"} />
-    </g>
-  );
+  return <Badge kind={tier} />;
 }
 
 // ───────── 스티커 ─────────
@@ -175,13 +205,13 @@ function StickerEmblem({ tier }: { tier: Tier }) {
 }
 
 // ───────── 관리자 (두 시안 공통, 외곽선만 다름) ─────────
-// 보석 관리자: 남색 보석 + 금 테두리, 위 금 점 개수로 단계
+// 관리자: 동그란 틀 + 남색 보석, 위 금 점 개수로 단계
 function AdminFacet({ rank }: { rank: 1 | 2 | 3 }) {
   const xs = rank === 3 ? [23, 32, 41] : rank === 2 ? [27.5, 36.5] : [32];
   return (
     <>
-      <g transform="translate(32 36) scale(0.84) translate(-32 -32)">
-        <Gem c={GEM.admin} />
+      <g transform="translate(32 36) scale(0.86) translate(-32 -32)">
+        <Badge kind="admin" />
       </g>
       {xs.map((x) => (
         <circle key={x} cx={x} cy="4.5" r="3" fill="#f5c542" stroke="#8a6410" strokeWidth="1" />
