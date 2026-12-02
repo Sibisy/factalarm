@@ -20,8 +20,22 @@ const SHAPE: Record<GemShape, { n: number; start: number; sx: number; inner: num
   round: { n: 12, start: -90 + 15, sx: 1, inner: 0.55 },
 };
 
-// 마스터(블랙 오팔): 면마다 어두운 색이 돌아가며 비친다
-const OPAL = ["#4a5572", "#3a2c5a", "#2a1f45", "#123638", "#0a181b", "#1b2a4a", "#33275a", "#163f3f"];
+// 마스터(새벽하늘): 위에서 아래로 남색 → 보라 → 자줏빛 → 복숭앗빛 노을
+const DAWN: [number, string][] = [
+  [0, "#1b2350"],
+  [0.4, "#3a2d6b"],
+  [0.7, "#7a3f72"],
+  [1, "#d08a74"],
+];
+
+function dawnAt(v: number): string {
+  for (let k = 1; k < DAWN.length; k++) {
+    const [p1, c1] = DAWN[k - 1];
+    const [p2, c2] = DAWN[k];
+    if (v <= p2) return mix(c1, c2, (v - p1) / (p2 - p1));
+  }
+  return DAWN[DAWN.length - 1][1];
+}
 
 function hexToRgb(hex: string): [number, number, number] {
   const v = parseInt(hex.slice(1), 16);
@@ -57,8 +71,9 @@ export function ShapeGem({ tier, shape, size = 48 }: { tier: TitleTier; shape: G
     // 빛은 왼쪽 위에서 온다: 면이 왼쪽 위를 볼수록 밝고, 오른쪽 아래를 볼수록 진하다
     const midAngle = ((start + ((i + 0.5) * 360) / n + 90 + 45) * Math.PI) / 180;
     const t = (1 - Math.cos(midAngle)) / 2;
-    // 마스터는 빛 방향 명암 위에 오팔 색을 은은하게 섞는다
-    const fill = tier === "special" ? mix(OPAL[i % OPAL.length], "#050507", t * 0.6) : shade(c, t);
+    // 마스터는 높이에 따라 새벽하늘 색 (위 남색, 아래 노을)에 빛 방향 명암을 살짝 섞는다
+    const vertical = (1 - Math.cos(midAngle - Math.PI / 4)) / 2;
+    const fill = tier === "special" ? mix(dawnAt(vertical), "#050507", t * 0.25) : shade(c, t);
     return { d: path([p, outer[j], table[j], table[i]]), fill };
   });
 
@@ -70,6 +85,14 @@ export function ShapeGem({ tier, shape, size = 48 }: { tier: TitleTier; shape: G
         ))}
         <path d={path(table)} fill={c.table} />
         <path d={path(table)} fill="none" stroke={c.tableLine ?? "#ffffff"} strokeOpacity={c.tableLine ? 1 : 0.35} strokeWidth={c.tableLine ? 1 : 0.8} />
+        {c.tableLine && (
+          // 새벽별
+          <g fill="#ffffff">
+            <circle cx="28.5" cy="29" r="0.7" opacity="0.8" />
+            <circle cx="35.5" cy="27.5" r="0.5" opacity="0.6" />
+            <circle cx="33.5" cy="34.5" r="0.45" opacity="0.5" />
+          </g>
+        )}
         {c.tableLine && (
           <path d="M22 13 L23 15.6 L25.6 16.5 L23 17.4 L22 20 L21 17.4 L18.4 16.5 L21 15.6 Z" fill="#e8cf8a" opacity="0.85" />
         )}
