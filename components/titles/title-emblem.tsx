@@ -41,14 +41,15 @@ type GemColors = {
   outline: string;
 };
 
+// 보석 색: 진하고 선명하게, 밝은 면과 어두운 면 차이를 크게
 const GEM: Record<Tier | "admin", GemColors> = {
-  bronze: { top: "#f6c9a0", table: "#e3a06b", left: "#cf8650", right: "#a9632f", bottomLeft: "#b86f39", bottomRight: "#8a4c22", outline: "#6e3a14" },
-  silver: { top: "#ffffff", table: "#eef1f5", left: "#d3dae2", right: "#a9b3bf", bottomLeft: "#bcc5cf", bottomRight: "#8d98a6", outline: "#6b7684" },
-  gold: { top: "#fff3b0", table: "#ffd84d", left: "#f2b705", right: "#c98a00", bottomLeft: "#dda000", bottomRight: "#a87300", outline: "#8a5d00" },
-  platinum: { top: "#e3fffb", table: "#8ef0e5", left: "#46cfc6", right: "#1d9aa0", bottomLeft: "#2bb3b3", bottomRight: "#137a82", outline: "#0f5f66" },
-  diamond: { top: "#f1ecff", table: "#c9b8ff", left: "#9b80ff", right: "#6a48e8", bottomLeft: "#8466f5", bottomRight: "#4f30c4", outline: "#3a2399" },
-  special: { top: "#4a4a4a", table: "#f5c542", left: "#2c2c2c", right: "#151515", bottomLeft: "#222222", bottomRight: "#0a0a0a", outline: "#f5c542" },
-  admin: { top: "#5a78c0", table: "#3f5ea6", left: "#2f4a8c", right: "#1d3166", bottomLeft: "#26407a", bottomRight: "#122147", outline: "#f5c542" },
+  bronze: { top: "#ffd7b0", table: "#e99a5c", left: "#c9733a", right: "#8e4a1f", bottomLeft: "#a65a28", bottomRight: "#6b3414", outline: "#4a220c" },
+  silver: { top: "#ffffff", table: "#dce3ea", left: "#b7c2ce", right: "#7d8a99", bottomLeft: "#96a2b0", bottomRight: "#5e6a78", outline: "#3f4955" },
+  gold: { top: "#fff1b8", table: "#ffcf40", left: "#f0a91a", right: "#b97800", bottomLeft: "#d48f00", bottomRight: "#8a5500", outline: "#5e3a00" },
+  platinum: { top: "#d9fff6", table: "#4fe0c3", left: "#1fb89c", right: "#0a7a69", bottomLeft: "#12957f", bottomRight: "#055448", outline: "#033a32" },
+  diamond: { top: "#f1e8ff", table: "#b794ff", left: "#8b5cf6", right: "#5b21b6", bottomLeft: "#6d28d9", bottomRight: "#3b0f8a", outline: "#26085c" },
+  special: { top: "#5b5b63", table: "#ffd34d", left: "#2e2e35", right: "#111115", bottomLeft: "#1e1e24", bottomRight: "#050507", outline: "#e0b23a" },
+  admin: { top: "#cfe0ff", table: "#4c7dff", left: "#2f5fe0", right: "#173c9e", bottomLeft: "#224cbe", bottomRight: "#0e276b", outline: "#f2c14e" },
 };
 
 function Gem({ c, double, sparkle }: { c: GemColors; double?: boolean; sparkle?: boolean }) {
