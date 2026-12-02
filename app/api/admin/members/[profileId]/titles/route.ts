@@ -16,11 +16,11 @@ export async function GET(_: Request, { params }: Props) {
 }
 
 const bodySchema = z.object({
-  action: z.enum(["grant", "revoke"]),
+  action: z.enum(["grant", "revoke", "reset"]),
   titleIds: z.array(z.string().max(40)).min(1).max(100),
 });
 
-// 이 사람에게 선택한 칭호들 주기 / 빼앗기
+// 이 사람에게 선택한 칭호들 주기 / 빼앗기 / 초기화
 export async function POST(request: Request, { params }: Props) {
   const user = await requireSuperAdmin();
   if (user instanceof NextResponse) return user;
@@ -34,10 +34,10 @@ export async function POST(request: Request, { params }: Props) {
   for (const titleId of titleIds) {
     const title = TITLE_BY_ID.get(titleId);
     if (!title || title.tier === "admin") continue;
-    const result = action === "grant" ? await grantTitle(user, titleId, [profileId]) : await revokeTitle(user, titleId, [profileId]);
+    const result = action === "grant" ? await grantTitle(user, titleId, [profileId]) : await revokeTitle(user, titleId, [profileId], action);
     total.done += result.done;
     total.skipped.push(...result.skipped.map((s) => ({ ...s, reason: `${title.name}: ${s.reason}` })));
   }
-  await logAdminAction(user, action === "grant" ? "title_grant" : "title_revoke", profileId, { titleIds, count: total.done });
+  await logAdminAction(user, action === "grant" ? "title_grant" : action === "reset" ? "title_reset" : "title_revoke", profileId, { titleIds, count: total.done });
   return NextResponse.json(total);
 }

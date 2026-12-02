@@ -16,11 +16,11 @@ export async function GET(_: Request, { params }: Props) {
 }
 
 const bodySchema = z.object({
-  action: z.enum(["grant", "revoke"]),
+  action: z.enum(["grant", "revoke", "reset"]),
   profileIds: z.array(z.string().uuid()).min(1).max(1000),
 });
 
-// 선택한 사람들에게 이 칭호 주기 / 빼앗기
+// 선택한 사람들에게 이 칭호 주기 / 빼앗기 / 초기화
 export async function POST(request: Request, { params }: Props) {
   const user = await requireSuperAdmin();
   if (user instanceof NextResponse) return user;
@@ -30,8 +30,8 @@ export async function POST(request: Request, { params }: Props) {
   if (!parsed.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
 
   const { action, profileIds } = parsed.data;
-  const result = action === "grant" ? await grantTitle(user, id, profileIds) : await revokeTitle(user, id, profileIds);
-  await logAdminAction(user, action === "grant" ? "title_grant" : "title_revoke", id, {
+  const result = action === "grant" ? await grantTitle(user, id, profileIds) : await revokeTitle(user, id, profileIds, action);
+  await logAdminAction(user, action === "grant" ? "title_grant" : action === "reset" ? "title_reset" : "title_revoke", id, {
     count: result.done,
     profileIds: profileIds.slice(0, 50),
   });

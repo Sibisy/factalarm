@@ -182,7 +182,13 @@ export async function grantTitle(user: AdminUser, titleId: string, profileIds: s
 }
 
 // 칭호 빼앗기 (여러 사람에게서 한 칭호). 자동 칭호는 다시 자동으로 받지 않게 기록한다.
-export async function revokeTitle(user: AdminUser, titleId: string, profileIds: string[]): Promise<GrantResult> {
+// reset이면 빼기만 하고 빼앗은 기록도 지워서, 조건을 채우면 다시 받을 수 있다 (시험용 초기화).
+export async function revokeTitle(
+  user: AdminUser,
+  titleId: string,
+  profileIds: string[],
+  mode: "revoke" | "reset" = "revoke",
+): Promise<GrantResult> {
   const title = TITLE_BY_ID.get(titleId);
   if (!title) throw new Error("bad_title");
   const admin = createAdminClient();
@@ -197,7 +203,17 @@ export async function revokeTitle(user: AdminUser, titleId: string, profileIds: 
     .select("profile_id");
   if (error) throw error;
 
-  if (!title.manual) {
+  let cleared: string[] = [];
+  if (mode === "reset") {
+    const { data, error: clearError } = await admin
+      .from("title_revocations")
+      .delete()
+      .eq("title_id", titleId)
+      .in("profile_id", targets)
+      .select("profile_id");
+    if (clearError) throw clearError;
+    cleared = ((data ?? []) as { profile_id: string }[]).map((r) => r.profile_id);
+  } else if (!title.manual) {
     const { error: revokeError } = await admin.from("title_revocations").upsert(
       targets.map((profile_id) => ({ profile_id, title_id: titleId, revoked_by: user.id })),
       { onConflict: "profile_id,title_id" },
@@ -213,5 +229,7 @@ export async function revokeTitle(user: AdminUser, titleId: string, profileIds: 
     .in("id", targets);
   if (unequipError) throw unequipError;
 
-  return { done: (removed ?? []).length, skipped: [] };
+  // 칭호를 뺐거나 빼앗은 기록을 지운 사람 수
+  const changed = new Set([...((removed ?? []) as { profile_id: string }[]).map((r) => r.profile_id), ...cleared]);
+  return { done: changed.size, skipped: [] };
 }

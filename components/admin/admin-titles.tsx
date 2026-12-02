@@ -12,6 +12,7 @@ const TIER_ORDER: TitleTier[] = ["bronze", "silver", "gold", "platinum", "diamon
 type Mode = "byTitle" | "byMember";
 
 // 칭호 관리 (최고 관리자만): 칭호별로 사람을 골라 주거나 빼앗고, 사람별로 칭호를 골라 주거나 빼앗는다.
+// 초기화는 빼기만 하고 빼앗은 기록도 지워서, 조건을 채우면 다시 받게 한다 (시험용).
 export function AdminTitles({ isSuper }: { isSuper: boolean }) {
   const [mode, setMode] = useState<Mode>("byTitle");
 
@@ -61,9 +62,11 @@ async function postJson(path: string, body: unknown): Promise<GrantResult | null
   return (await response.json()) as GrantResult;
 }
 
-function resultMessage(action: "grant" | "revoke", result: GrantResult | null): string {
+type TitleAction = "grant" | "revoke" | "reset";
+
+function resultMessage(action: TitleAction, result: GrantResult | null): string {
   if (!result) return "처리하지 못했어요. 새로고침하고 다시 해 주세요.";
-  const verb = action === "grant" ? "줬어요" : "빼앗았어요";
+  const verb = action === "grant" ? "줬어요" : action === "reset" ? "초기화했어요" : "빼앗았어요";
   const skipped = result.skipped.length ? ` · ${result.skipped.length}건 건너뜀: ${[...new Set(result.skipped.map((s) => s.reason))].join(", ")}` : "";
   return `${result.done}건 ${verb}${skipped}`;
 }
@@ -88,6 +91,7 @@ function ActionBar({
   working,
   onGrant,
   onRevoke,
+  onReset,
   grantLabel,
   revokeLabel,
 }: {
@@ -95,10 +99,11 @@ function ActionBar({
   working: boolean;
   onGrant: () => void;
   onRevoke: () => void;
+  onReset: () => void;
   grantLabel: string;
   revokeLabel: string;
 }) {
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<"revoke" | "reset" | null>(null);
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="mr-1 text-[13px] font-semibold text-slate-600">{count}개 선택</span>
@@ -116,26 +121,38 @@ function ActionBar({
             type="button"
             disabled={!count || working}
             onClick={() => {
-              setConfirming(false);
-              onRevoke();
+              setConfirming(null);
+              if (confirming === "reset") onReset();
+              else onRevoke();
             }}
-            className="h-9 rounded-lg bg-red-600 px-3.5 text-[13px] font-semibold text-white disabled:opacity-40"
+            className={`h-9 rounded-lg px-3.5 text-[13px] font-semibold text-white disabled:opacity-40 ${confirming === "reset" ? "bg-slate-700" : "bg-red-600"}`}
           >
-            정말 빼앗기
+            {confirming === "reset" ? "정말 초기화" : "정말 빼앗기"}
           </button>
-          <button type="button" onClick={() => setConfirming(false)} className="h-9 px-2 text-[13px] text-slate-500">
+          <button type="button" onClick={() => setConfirming(null)} className="h-9 px-2 text-[13px] text-slate-500">
             취소
           </button>
         </span>
       ) : (
-        <button
-          type="button"
-          disabled={!count || working}
-          onClick={() => setConfirming(true)}
-          className="h-9 rounded-lg border border-red-200 bg-white px-3.5 text-[13px] font-semibold text-red-600 disabled:opacity-40"
-        >
-          {revokeLabel}
-        </button>
+        <>
+          <button
+            type="button"
+            disabled={!count || working}
+            onClick={() => setConfirming("revoke")}
+            className="h-9 rounded-lg border border-red-200 bg-white px-3.5 text-[13px] font-semibold text-red-600 disabled:opacity-40"
+          >
+            {revokeLabel}
+          </button>
+          <button
+            type="button"
+            disabled={!count || working}
+            onClick={() => setConfirming("reset")}
+            title="칭호를 빼고 빼앗은 기록도 지워요. 조건을 채우면 다시 받아요"
+            className="h-9 rounded-lg border border-slate-200 bg-white px-3.5 text-[13px] font-semibold text-slate-600 disabled:opacity-40"
+          >
+            초기화
+          </button>
+        </>
       )}
     </div>
   );
@@ -259,7 +276,7 @@ function TitleHolders({ title, onChanged }: { title: AdminTitle; onChanged: () =
     });
   }
 
-  async function run(action: "grant" | "revoke") {
+  async function run(action: TitleAction) {
     setWorking(true);
     setMessage(null);
     const result = await postJson(`/api/admin/titles/${title.id}`, { action, profileIds: [...picked] });
@@ -319,6 +336,7 @@ function TitleHolders({ title, onChanged }: { title: AdminTitle; onChanged: () =
         working={working}
         onGrant={() => run("grant")}
         onRevoke={() => run("revoke")}
+        onReset={() => run("reset")}
         grantLabel="이 칭호 주기"
         revokeLabel="이 칭호 빼앗기"
       />
@@ -464,7 +482,7 @@ function MemberTitles({ member }: { member: AdminMember }) {
       return next;
     });
   }
-  async function run(action: "grant" | "revoke") {
+  async function run(action: TitleAction) {
     setWorking(true);
     setMessage(null);
     const result = await postJson(`/api/admin/members/${member.profileId}/titles`, { action, titleIds: [...picked] });
@@ -509,6 +527,7 @@ function MemberTitles({ member }: { member: AdminMember }) {
         working={working}
         onGrant={() => run("grant")}
         onRevoke={() => run("revoke")}
+        onReset={() => run("reset")}
         grantLabel="선택한 칭호 주기"
         revokeLabel="선택한 칭호 빼앗기"
       />
