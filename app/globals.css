@@ -154,7 +154,71 @@ h2 {
 }
 .title-dim { animation: title-dim var(--dim-duration, 5s) ease both; }
 
+/* 별빛: 커졌다가 돌면서 사라짐 */
+@keyframes title-glint {
+  0% { opacity: 0; transform: scale(0) rotate(0deg); }
+  35% { opacity: 1; transform: scale(1) rotate(45deg); }
+  100% { opacity: 0; transform: scale(0.2) rotate(120deg); }
+}
+.title-glint { opacity: 0; animation: title-glint 1100ms ease-out both; }
+
+/* 플래티넘: 메달에서 퍼지는 작은 빛 고리 */
+@keyframes title-ring {
+  0% { opacity: 0.9; transform: scale(0.7); }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+.title-ring { opacity: 0; animation: title-ring 1100ms ease-out both; }
+
+/* 다이아·마스터 가운데 연출 */
+@keyframes title-reveal-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes title-reveal-out { from { opacity: 1; } to { opacity: 0; transform: scale(1.03); } }
+.title-reveal { animation: title-reveal-in 500ms ease-out both; }
+.title-reveal[data-leaving="true"] { animation: title-reveal-out 1000ms ease-in both; }
+
+@keyframes title-rays-spin { to { transform: rotate(360deg); } }
+@keyframes title-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.title-rays {
+  opacity: 0;
+  animation: title-fade-in 1600ms 400ms ease-out forwards, title-rays-spin 24s linear infinite;
+}
+@keyframes title-halo {
+  0%, 100% { opacity: 0.55; transform: scale(0.95); }
+  50% { opacity: 0.9; transform: scale(1.08); }
+}
+.title-halo { animation: title-halo 3.2s ease-in-out infinite; }
+
+@keyframes title-ring-big {
+  0% { opacity: 0; transform: scale(0.5); }
+  15% { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+.title-ring-big { opacity: 0; animation: title-ring-big 1800ms ease-out both; }
+
+@keyframes title-emblem-rise {
+  0% { opacity: 0; transform: translateY(18px) scale(0.6); filter: blur(8px) brightness(2); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.08); filter: blur(0) brightness(1.4); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0) brightness(1); }
+}
+@keyframes title-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.title-emblem-rise { animation: title-emblem-rise 1100ms 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both, title-float 3.6s 1.4s ease-in-out infinite; }
+
+@keyframes title-name-reveal {
+  from { opacity: 0; letter-spacing: 0.45em; filter: blur(6px); }
+  to { opacity: 1; letter-spacing: 0.02em; filter: blur(0); }
+}
+.title-name-reveal { opacity: 0; animation: title-name-reveal 1300ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes title-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.title-fade-up { opacity: 0; animation: title-fade-up 800ms ease-out both; }
+
 @media (prefers-reduced-motion: reduce) {
-  .title-shine, .title-sparkle, .title-edge { animation: none; }
+  .title-shine, .title-sparkle, .title-edge, .title-glint, .title-ring, .title-ring-big, .title-rays { animation: none; }
+  .title-emblem-rise, .title-name-reveal, .title-fade-up { animation-duration: 1ms; }
   .title-toast, .title-toast[data-leaving="true"] { animation-duration: 1ms; }
 }
