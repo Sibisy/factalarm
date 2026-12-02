@@ -43,6 +43,14 @@ function set(value: HeaderLabel) {
   listeners.forEach((listener) => listener());
 }
 
+// 대표 칭호만 바꾼다 (관리자가 빼앗거나 새로 달았을 때). 로그인 안 했으면 그대로 둔다.
+export function setHeaderTitle(title: { name: string; tier: TitleTier } | null) {
+  if (!current) return;
+  const same = current.title?.name === title?.name && current.title?.tier === title?.tier;
+  if (same || (!current.title && !title)) return;
+  set({ ...current, title: title ? { name: title.name, tier: title.tier } : null });
+}
+
 export function subscribeHeaderLabel(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

@@ -8,6 +8,12 @@ import type { TitleTier } from "./tiers";
 
 export const NEW_TITLES = "factalarm:new-titles";
 export const TITLES_CHANGED = "factalarm:titles-changed";
+// 서버에서 지금 대표 칭호를 받아올 때마다 알린다 (detail: PublicTitle | null)
+export const EQUIPPED_TITLE = "factalarm:equipped-title";
+
+function announceEquipped(title: PublicTitle | null) {
+  window.dispatchEvent(new CustomEvent<PublicTitle | null>(EQUIPPED_TITLE, { detail: title }));
+}
 
 const tierSchema = z.enum(["bronze", "silver", "gold", "platinum", "diamond", "special", "admin"]);
 const publicTitleSchema = z.object({ id: z.string(), name: z.string(), tier: tierSchema, condition: z.string() });
@@ -93,7 +99,10 @@ export async function checkUnseenTitles(): Promise<void> {
   if (pollingUnseen || running) return;
   pollingUnseen = true;
   try {
-    const data = z.object({ titles: z.array(publicTitleSchema) }).parse(await post("/api/titles/unseen"));
+    const data = z
+      .object({ titles: z.array(publicTitleSchema), equipped: publicTitleSchema.nullable() })
+      .parse(await post("/api/titles/unseen"));
+    announceEquipped(data.equipped);
     if (data.titles.length) {
       window.dispatchEvent(new CustomEvent<PublicTitle[]>(NEW_TITLES, { detail: data.titles }));
       window.dispatchEvent(new Event(TITLES_CHANGED));
@@ -128,11 +137,14 @@ export async function getCodex(): Promise<Codex> {
 }
 
 export async function getEquippedTitle(): Promise<PublicTitle | null> {
-  return z.object({ title: publicTitleSchema.nullable() }).parse(await get("/api/titles/equip")).title;
+  const title = z.object({ title: publicTitleSchema.nullable() }).parse(await get("/api/titles/equip")).title;
+  announceEquipped(title);
+  return title;
 }
 
 export async function equipTitle(titleId: string | null): Promise<PublicTitle | null> {
   const data = z.object({ title: publicTitleSchema.nullable() }).parse(await post("/api/titles/equip", { titleId }));
+  announceEquipped(data.title);
   window.dispatchEvent(new Event(TITLES_CHANGED));
   requestTitleCheck();
   return data.title;

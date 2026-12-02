@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { ACCOUNT_CHANGED } from "@/lib/account";
-import { TITLES_CHANGED } from "@/lib/titles/client";
+import { EQUIPPED_TITLE, TITLES_CHANGED, type PublicTitle } from "@/lib/titles/client";
 import { TIER_ACCENT, TitleEmblem } from "./titles/title-badge";
 import {
   getHeaderLabel,
   getServerHeaderLabel,
   refreshHeaderLabel,
+  setHeaderTitle,
   subscribeHeaderLabel,
 } from "@/lib/account-store";
 
@@ -24,11 +25,19 @@ export function HeaderAccount() {
     const refresh = () => {
       refreshHeaderLabel();
     };
+    const onEquipped = (event: Event) => setHeaderTitle((event as CustomEvent<PublicTitle | null>).detail);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshHeaderLabel();
+    };
     window.addEventListener(ACCOUNT_CHANGED, refresh);
     window.addEventListener(TITLES_CHANGED, refresh);
+    window.addEventListener(EQUIPPED_TITLE, onEquipped);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.removeEventListener(ACCOUNT_CHANGED, refresh);
       window.removeEventListener(TITLES_CHANGED, refresh);
+      window.removeEventListener(EQUIPPED_TITLE, onEquipped);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 
@@ -48,7 +57,7 @@ export function HeaderAccount() {
         {/* 이름표: 대표 칭호가 있으면 이름 위에 작은 줄로 보여준다 (가로 폭이 늘지 않게) */}
         <Link
           href="/profile"
-          className={`flex min-w-0 max-w-[9.5rem] items-center gap-1.5 rounded-lg bg-blue-50 pr-1.5 pl-2 text-blue-700 active:bg-blue-100 ${
+          className={`flex min-w-0 max-w-[9.5rem] items-center gap-1.5 rounded-lg bg-blue-50 pr-1.5 pl-2 text-blue-700 outline-none focus-visible:ring-2 focus-visible:ring-blue-400 active:bg-blue-100 ${
             state.title ? "py-0.5" : "py-1 pl-2.5"
           }`}
         >
