@@ -32,6 +32,8 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
   const [school, setSchool] = useState<School | null | undefined>(undefined);
   const [choosing, setChoosing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // 방금 학교를 만들었으면 숨긴 문장이 달라진다 (다이아 칭호 힌트)
+  const [founded, setFounded] = useState(false);
 
   useEffect(() => {
     getMySchool()
@@ -83,7 +85,11 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
           </button>
         </div>
         {message && <p className="mt-2 text-center text-[13px] text-slate-600">{message}</p>}
-        <SecretLine id="first-spark" text="작은 불이 붙었다" />
+        {founded ? (
+          <SecretLine id="legend-begins" text="한 학교의 전설이 시작됐다" />
+        ) : (
+          <SecretLine id="first-spark" text="작은 불이 붙었다" />
+        )}
       </section>
     );
   }
@@ -102,7 +108,13 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
         코드가 없으면
         <span className="h-px flex-1 bg-slate-200" />
       </div>
-      <CreateSchool onJoined={changed} onInvite={invite} />
+      <CreateSchool
+        onJoined={changed}
+        onInvite={(created) => {
+          setFounded(true);
+          invite(created);
+        }}
+      />
       {choosing && (
         <button type="button" onClick={() => setChoosing(false)} className="w-full text-[13px] font-medium text-slate-500">
           취소
