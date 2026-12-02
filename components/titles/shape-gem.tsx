@@ -20,12 +20,11 @@ const SHAPE: Record<GemShape, { n: number; start: number; sx: number; inner: num
   round: { n: 12, start: -90 + 15, sx: 1, inner: 0.55 },
 };
 
-// 마스터(새벽하늘): 위에서 아래로 남색 → 보라 → 자줏빛 → 복숭앗빛 노을
+// 마스터(새벽하늘): 거의 남색이고, 아래로 갈수록 아주 살짝 보랏빛 노을 기운
 const DAWN: [number, string][] = [
-  [0, "#1b2350"],
-  [0.4, "#3a2d6b"],
-  [0.7, "#7a3f72"],
-  [1, "#d08a74"],
+  [0, "#232c5e"],
+  [0.6, "#262a5d"],
+  [1, "#3f2c60"],
 ];
 
 function dawnAt(v: number): string {

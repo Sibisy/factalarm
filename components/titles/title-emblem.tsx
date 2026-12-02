@@ -50,7 +50,7 @@ export const GEM: Record<Tier | "admin", GemColors> = {
   gold: { top: "#fff1b8", table: "#ffcf40", left: "#f0a91a", right: "#b97800", bottomLeft: "#d48f00", bottomRight: "#8a5500", outline: "#5e3a00" },
   platinum: { top: "#d9fff6", table: "#4fe0c3", left: "#1fb89c", right: "#0a7a69", bottomLeft: "#12957f", bottomRight: "#055448", outline: "#033a32" },
   diamond: { top: "#f1e8ff", table: "#b794ff", left: "#8b5cf6", right: "#5b21b6", bottomLeft: "#6d28d9", bottomRight: "#3b0f8a", outline: "#26085c" },
-  special: { top: "#2a3466", table: "#151a3a", left: "#3a2d6b", right: "#1b2350", bottomLeft: "#7a3f72", bottomRight: "#c07a72", outline: "#b8923a", tableLine: "#7d6530" },
+  special: { top: "#2a3466", table: "#151a3a", left: "#262b5e", right: "#1b2350", bottomLeft: "#33295f", bottomRight: "#3f2c60", outline: "#b8923a", tableLine: "#7d6530" },
   admin: { top: "#cfe0ff", table: "#4c7dff", left: "#2f5fe0", right: "#173c9e", bottomLeft: "#224cbe", bottomRight: "#0e276b", outline: "#f2c14e" },
 };
 
