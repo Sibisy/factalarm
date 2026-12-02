@@ -1,9 +1,10 @@
 import type { TitleTier } from "@/lib/titles/tiers";
 
 // 등급 메달 (SVG). 두 가지 시안:
-// - facet(크리스탈): 각진 수정. 등급이 오를수록 날이 하나씩 붙는다. 광택 없이 면 색만.
+// - facet(보석): 모든 등급이 같은 육각 보석. 등급은 색으로 구분하고 장식은 거의 없다.
+//   플래티넘부터 테두리가 두 줄, 다이아는 반짝임 하나, 초월은 검정+금.
 // - sticker(스티커): 두꺼운 외곽선 + 평평한 색 + 가운데 팩트 체크.
-// 관리자는 둘 다 계급장 갈매기 수로 단계를 보여준다 (최고 3, 일반 2, 서브 1).
+// 관리자는 남색 보석 + 금 테두리, 위 금 점 개수로 단계 (최고 3, 일반 2, 서브 1).
 
 export type EmblemLook = "facet" | "sticker";
 
@@ -14,121 +15,64 @@ export function adminRank(name?: string): 1 | 2 | 3 {
 }
 
 type Tier = Exclude<TitleTier, "admin">;
-const TIERS: Tier[] = ["bronze", "silver", "gold", "platinum", "diamond", "special"];
-
-// 면 색: [가장 밝은, 밝은, 어두운, 가장 어두운]
-const FACET: Record<Tier, [string, string, string, string]> = {
-  bronze: ["#f2b88a", "#d98d55", "#b46a36", "#8a4c22"],
-  silver: ["#ffffff", "#dfe5ec", "#b3bdc9", "#8995a3"],
-  gold: ["#fff0a6", "#ffd23f", "#e8a800", "#b98200"],
-  platinum: ["#d8fffa", "#6fe3d6", "#25b0b3", "#167f8c"],
-  diamond: ["#e9e2ff", "#b49cff", "#7c5cff", "#5236d6"],
-  special: ["#3a3a3a", "#262626", "#161616", "#0a0a0a"],
-};
-const GOLD_FACET = ["#fff0a6", "#f5c542", "#d6a21c", "#a87a06"];
 
 const poly = (...ps: number[][]) => `M${ps.map((p) => p.join(" ")).join(" L")} Z`;
-const T = [32, 6], R = [48, 30], B = [32, 58], L = [16, 30], C = [32, 30];
 
-function Kite({ c, edge }: { c: string[]; edge?: string }) {
-  return (
-    <g stroke={edge} strokeWidth={edge ? 1.6 : 0} strokeLinejoin="round">
-      <path d={poly(T, L, C)} fill={c[0]} />
-      <path d={poly(T, R, C)} fill={c[1]} />
-      <path d={poly(L, B, C)} fill={c[2]} />
-      <path d={poly(R, B, C)} fill={c[3]} />
-    </g>
-  );
-}
-
-// 수정 묶음: 뒤쪽 수정들이 아래 한 점에서 부채꼴로 위로 솟는다
-const PIVOT = "32 54";
-// [회전 각도, 크기] (양쪽 대칭으로 그린다)
-const CLUSTER: Record<Tier, [number, number][]> = {
-  bronze: [],
-  silver: [[36, 0.74]],
-  gold: [[30, 0.8], [58, 0.56]],
-  platinum: [[30, 0.8], [58, 0.56]],
-  diamond: [[26, 0.82], [48, 0.66], [70, 0.48]],
-  special: [[26, 0.82], [48, 0.66], [70, 0.48]],
+// 보석 모양
+const OUT = poly([32, 5], [53, 15], [53, 37], [32, 59], [11, 37], [11, 15]);
+const FACETS = {
+  top: poly([11, 15], [32, 5], [53, 15], [42, 21], [22, 21]),
+  table: poly([22, 21], [42, 21], [42, 37], [32, 45], [22, 37]),
+  left: poly([11, 15], [22, 21], [22, 37], [11, 37]),
+  right: poly([53, 15], [42, 21], [42, 37], [53, 37]),
+  bottomLeft: poly([11, 37], [22, 37], [32, 45], [32, 59]),
+  bottomRight: poly([53, 37], [42, 37], [32, 45], [32, 59]),
 };
 
-function Shard({ c, edge, rot, scale }: { c: string[]; edge: string; rot: number; scale: number }) {
-  return (
-    <g transform={`translate(${PIVOT}) rotate(${rot}) scale(${scale}) translate(-32 -54)`}>
-      <Kite c={c} edge={edge} />
-    </g>
-  );
-}
+type GemColors = {
+  top: string;
+  table: string;
+  left: string;
+  right: string;
+  bottomLeft: string;
+  bottomRight: string;
+  outline: string;
+};
 
-function CrystalCluster({ c, back, edge, pairs, highlight, sparkle }: {
-  c: string[];
-  back: string[];
-  edge: string;
-  pairs: [number, number][];
-  highlight: number;
-  sparkle: boolean;
-}) {
-  // 바깥쪽 수정부터 그려서 안쪽이 앞에 오게 한다
-  const order = [...pairs].reverse();
+const GEM: Record<Tier | "admin", GemColors> = {
+  bronze: { top: "#f6c9a0", table: "#e3a06b", left: "#cf8650", right: "#a9632f", bottomLeft: "#b86f39", bottomRight: "#8a4c22", outline: "#6e3a14" },
+  silver: { top: "#ffffff", table: "#eef1f5", left: "#d3dae2", right: "#a9b3bf", bottomLeft: "#bcc5cf", bottomRight: "#8d98a6", outline: "#6b7684" },
+  gold: { top: "#fff3b0", table: "#ffd84d", left: "#f2b705", right: "#c98a00", bottomLeft: "#dda000", bottomRight: "#a87300", outline: "#8a5d00" },
+  platinum: { top: "#e3fffb", table: "#8ef0e5", left: "#46cfc6", right: "#1d9aa0", bottomLeft: "#2bb3b3", bottomRight: "#137a82", outline: "#0f5f66" },
+  diamond: { top: "#f1ecff", table: "#c9b8ff", left: "#9b80ff", right: "#6a48e8", bottomLeft: "#8466f5", bottomRight: "#4f30c4", outline: "#3a2399" },
+  special: { top: "#4a4a4a", table: "#f5c542", left: "#2c2c2c", right: "#151515", bottomLeft: "#222222", bottomRight: "#0a0a0a", outline: "#f5c542" },
+  admin: { top: "#5a78c0", table: "#3f5ea6", left: "#2f4a8c", right: "#1d3166", bottomLeft: "#26407a", bottomRight: "#122147", outline: "#f5c542" },
+};
+
+function Gem({ c, double, sparkle }: { c: GemColors; double?: boolean; sparkle?: boolean }) {
   return (
-    <>
-      {order.map(([rot, sc]) => (
-        <g key={rot}>
-          <Shard c={back} edge={edge} rot={-rot} scale={sc} />
-          <Shard c={back} edge={edge} rot={rot} scale={sc} />
-        </g>
+    <g strokeLinejoin="round">
+      {double && (
+        <>
+          <path d={OUT} fill="none" stroke={c.outline} strokeWidth="10" />
+          <path d={OUT} fill="none" stroke="#ffffff" strokeWidth="5.5" />
+        </>
+      )}
+      {(Object.keys(FACETS) as (keyof typeof FACETS)[]).map((k) => (
+        <path key={k} d={FACETS[k]} fill={c[k]} />
       ))}
-      <g transform={`translate(${PIVOT}) scale(0.86) translate(-32 -54)`}>
-        <Kite c={c} edge={edge} />
-        <path d="M30.5 10 L19.5 28" stroke="#ffffff" strokeOpacity={highlight} strokeWidth="1.6" strokeLinecap="round" />
-        {sparkle && <path d="M24 13 L25 16 L28 17 L25 18 L24 21 L23 18 L20 17 L23 16 Z" fill="#ffffff" opacity="0.95" />}
-      </g>
-    </>
+      <path d={OUT} fill="none" stroke={c.outline} strokeWidth="3.6" />
+      {sparkle && <path d="M19 8 L20.4 11.6 L24 13 L20.4 14.4 L19 18 L17.6 14.4 L14 13 L17.6 11.6 Z" fill="#ffffff" />}
+    </g>
   );
 }
 
 function FacetEmblem({ tier }: { tier: Tier }) {
-  const c = FACET[tier];
-  const special = tier === "special";
-  const rank = TIERS.indexOf(tier);
-  const edge = special ? "#f5c542" : c[3];
-  // 뒤쪽 수정은 한 톤 어둡게 (초월은 금색)
-  const back = special ? GOLD_FACET : [c[1], c[2], c[3], c[3]];
+  const double = tier === "platinum" || tier === "diamond" || tier === "special";
   return (
-    <>
-      {rank >= 3 && (
-        <circle
-          cx="32"
-          cy="34"
-          r="27"
-          fill="none"
-          stroke={special ? "#f5c542" : c[2]}
-          strokeWidth="1.6"
-          strokeDasharray={rank >= 4 && !special ? "3 3" : undefined}
-        />
-      )}
-      <g transform={rank === 0 ? "translate(32 32) scale(1.05) translate(-32 -32)" : undefined}>
-        <CrystalCluster
-          c={c}
-          back={back}
-          edge={edge}
-          pairs={CLUSTER[tier]}
-          highlight={special ? 0.35 : 0.75}
-          sparkle={rank >= 3}
-        />
-        {tier === "diamond" && (
-          <g transform={`translate(${PIVOT}) scale(0.86) translate(-32 -54)`}>
-            <path d={poly([32, 6], [26, 18], [32, 30])} fill="#7ee0ff" opacity="0.7" />
-          </g>
-        )}
-        {special && (
-          <g transform={`translate(${PIVOT}) scale(0.86) translate(-32 -54)`}>
-            <path d={poly([32, 16], [27, 30], [32, 44], [37, 30])} fill="#f5c542" />
-          </g>
-        )}
-      </g>
-    </>
+    <g transform={double ? "translate(32 32) scale(0.9) translate(-32 -32)" : undefined}>
+      <Gem c={GEM[tier]} double={double} sparkle={tier === "diamond"} />
+    </g>
   );
 }
 
@@ -231,21 +175,16 @@ function StickerEmblem({ tier }: { tier: Tier }) {
 }
 
 // ───────── 관리자 (두 시안 공통, 외곽선만 다름) ─────────
-// 크리스탈 관리자: 남색 수정 + 금 테두리, 위에 작은 금 보석 개수로 단계
-const ADMIN_FACET = ["#4a68b0", "#2f4a8c", "#1d3166", "#122147"];
+// 보석 관리자: 남색 보석 + 금 테두리, 위 금 점 개수로 단계
 function AdminFacet({ rank }: { rank: 1 | 2 | 3 }) {
-  const gold = "#f5c542";
-  const xs = rank === 3 ? [22, 32, 42] : rank === 2 ? [27, 37] : [32];
+  const xs = rank === 3 ? [23, 32, 41] : rank === 2 ? [27.5, 36.5] : [32];
   return (
     <>
-      <g transform="translate(32 40) scale(0.86) translate(-32 -40)">
-        <CrystalCluster c={ADMIN_FACET} back={GOLD_FACET} edge={gold} pairs={[[36, 0.74]]} highlight={0.4} sparkle={false} />
-        <g transform="translate(32 54) scale(0.86) translate(-32 -54)">
-          <path d={poly([32, 18], [28, 30], [32, 42], [36, 30])} fill={gold} opacity="0.9" />
-        </g>
+      <g transform="translate(32 36) scale(0.84) translate(-32 -32)">
+        <Gem c={GEM.admin} />
       </g>
       {xs.map((x) => (
-        <path key={x} d={poly([x, 1.5], [x + 3.6, 6], [x, 10.5], [x - 3.6, 6])} fill={gold} stroke="#8a6410" strokeWidth="0.8" />
+        <circle key={x} cx={x} cy="4.5" r="3" fill="#f5c542" stroke="#8a6410" strokeWidth="1" />
       ))}
     </>
   );

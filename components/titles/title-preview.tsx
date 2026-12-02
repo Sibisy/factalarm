@@ -22,7 +22,7 @@ const ADMINS: TitleView[] = [
 ];
 
 const LOOKS: { value: EmblemLook; label: string }[] = [
-  { value: "facet", label: "A. 크리스탈" },
+  { value: "facet", label: "A. 보석" },
   { value: "sticker", label: "B. 스티커" },
 ];
 
@@ -87,7 +87,7 @@ export function TitlePreview() {
           </div>
         ))}
         <div className="rounded-2xl bg-white p-4">
-          <p className="text-[12px] font-semibold text-slate-400">관리자 (위 보석 수 = 단계)</p>
+          <p className="text-[12px] font-semibold text-slate-400">관리자 (위 점 수 = 단계)</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             {ADMINS.map((a) => (
               <div key={a.id} className="flex items-center gap-1.5">
