@@ -20,9 +20,9 @@ export function LogoLink() {
   }
 
   return (
-    <Link href="/" onClick={onTap} className="flex items-center gap-2 active:opacity-70">
+    <Link href="/" onClick={onTap} className="flex shrink-0 items-center gap-2 active:opacity-70">
       <Image src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-lg" priority />
-      <span className="text-lg font-bold">팩트알림</span>
+      <span className="text-lg font-bold whitespace-nowrap">팩트알림</span>
     </Link>
   );
 }

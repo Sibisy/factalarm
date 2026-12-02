@@ -42,7 +42,7 @@ export function TitleBadge({
   const sm = size === "sm";
   return (
     <span
-      className={`tchip-${look} tchip-${look}-${title.tier} ${hidden ? "" : SHINE[title.tier]} inline-flex max-w-full items-center gap-1 rounded-md font-bold whitespace-nowrap ${
+      className={`tchip-${look} tchip-${look}-${title.tier} ${hidden ? "" : SHINE[title.tier]} inline-flex max-w-full min-w-0 items-center gap-1 rounded-md font-bold whitespace-nowrap ${
         sm ? "py-px pr-1.5 pl-1 text-[11px] leading-4" : "py-0.5 pr-2 pl-1 text-[12.5px] leading-5"
       }`}
     >

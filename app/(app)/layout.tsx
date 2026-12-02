@@ -7,11 +7,11 @@ import { TitleWatcher } from "@/components/titles/title-watcher";
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-white">
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-white/95 px-5 backdrop-blur">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 bg-white/95 px-5 backdrop-blur">
         <LogoLink />
-        <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 items-center justify-end gap-1.5">
           {process.env.DEMO_MODE === "true" && (
-            <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">
+            <span className="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold whitespace-nowrap text-slate-600">
               시연 모드
             </span>
           )}

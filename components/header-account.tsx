@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { ACCOUNT_CHANGED } from "@/lib/account";
 import { TITLES_CHANGED } from "@/lib/titles/client";
-import { TitleBadge } from "./titles/title-badge";
+import { TIER_ACCENT, TitleEmblem } from "./titles/title-badge";
 import {
   getHeaderLabel,
   getServerHeaderLabel,
@@ -40,21 +40,27 @@ export function HeaderAccount() {
         {state.admin && (
           <Link
             href="/admin"
-            className="rounded-lg bg-slate-900 px-2 py-1 text-xs font-semibold text-white active:bg-slate-700"
+            className="shrink-0 rounded-lg bg-slate-900 px-2 py-1 text-xs font-semibold whitespace-nowrap text-white active:bg-slate-700"
           >
             관리자
           </Link>
         )}
-        {state.title && (
-          <Link href="/titles" className="min-w-0 max-w-[6.5rem] shrink active:opacity-70">
-            <TitleBadge title={state.title} />
-          </Link>
-        )}
+        {/* 이름표: 대표 칭호가 있으면 이름 위에 작은 줄로 보여준다 (가로 폭이 늘지 않게) */}
         <Link
           href="/profile"
-          className="flex max-w-[8.5rem] items-center gap-1 rounded-lg bg-blue-50 py-1 pr-1.5 pl-2.5 text-[13px] font-semibold text-blue-700 active:bg-blue-100"
+          className={`flex min-w-0 max-w-[9.5rem] items-center gap-1.5 rounded-lg bg-blue-50 pr-1.5 pl-2 text-blue-700 active:bg-blue-100 ${
+            state.title ? "py-0.5" : "py-1 pl-2.5"
+          }`}
         >
-          <span className="truncate">{state.name}님</span>
+          {state.title && <TitleEmblem tier={state.title.tier} name={state.title.name} size={20} />}
+          <span className="flex min-w-0 flex-col">
+            {state.title && (
+              <span className="truncate text-[10.5px] leading-[13px] font-bold" style={{ color: TIER_ACCENT[state.title.tier] }}>
+                {state.title.name}
+              </span>
+            )}
+            <span className="truncate text-[13px] leading-[17px] font-semibold">{state.name}님</span>
+          </span>
           <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-blue-400" aria-hidden>
             <path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
