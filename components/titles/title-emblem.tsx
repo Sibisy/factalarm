@@ -2,7 +2,7 @@ import { useId } from "react";
 import type { TitleTier } from "@/lib/titles/tiers";
 
 // 등급 메달 (SVG). 등급이 오를수록 모양이 바뀐다.
-// 브론즈 동그란 메달 → 실버 월계수 메달 → 골드 방패 → 플래티넘 날개 방패 → 다이아 보석 → 특별 왕관 → 관리자 문장
+// 브론즈 동그란 메달 → 실버 월계수 메달 → 골드 방패 → 플래티넘 날개 방패 → 다이아 보석 → 초월 왕관 → 관리자 문장
 
 type Metal = { hi: string; mid: string; lo: string; edge: string; inner: [string, string]; icon: string };
 

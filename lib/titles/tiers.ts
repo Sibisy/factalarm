@@ -10,7 +10,7 @@ export const TIER_LABEL: Record<TitleTier, string> = {
   gold: "골드",
   platinum: "플래티넘",
   diamond: "다이아",
-  special: "특별",
+  special: "초월",
   admin: "관리자",
 };
 
