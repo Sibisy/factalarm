@@ -1,4 +1,7 @@
 import type { TitleTier } from "@/lib/titles/tiers";
+import { TitleEmblem } from "./title-emblem";
+
+export { TitleEmblem };
 
 export type TitleView = { id: string; name: string; tier: TitleTier; condition?: string };
 
@@ -13,57 +16,6 @@ export const TIER_ACCENT: Record<TitleTier, string> = {
   admin: "#1b2a4a",
 };
 
-const ICON_COLOR: Record<TitleTier, string> = {
-  bronze: "#fff7ef",
-  silver: "#5b6672",
-  gold: "#7a4f00",
-  platinum: "#ffffff",
-  diamond: "#ffffff",
-  special: "#f5c542",
-  admin: "#ffffff",
-};
-
-function EmblemIcon({ tier }: { tier: TitleTier }) {
-  const color = ICON_COLOR[tier];
-  if (tier === "admin") {
-    return <path d="M12 4l6 2.2v5c0 3.9-2.6 6.9-6 8-3.4-1.1-6-4.1-6-8v-5z" fill={color} />;
-  }
-  if (tier === "diamond") {
-    return (
-      <path
-        d="M8 6h8l3 4-7 9-7-9zM5 10h14M10 6l-1.5 4L12 19l3.5-9L14 6"
-        fill="none"
-        stroke={color}
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-    );
-  }
-  return (
-    <path
-      d="M12 5.2l1.9 4.1 4.5.5-3.4 3 1 4.4L12 15l-4 2.2 1-4.4-3.4-3 4.5-.5z"
-      fill={color}
-      stroke={tier === "special" ? "none" : "rgba(0,0,0,0.08)"}
-      strokeWidth="0.6"
-    />
-  );
-}
-
-// 육각형 메달
-export function TitleEmblem({ tier, size = 40 }: { tier: TitleTier; size?: number }) {
-  return (
-    <span
-      className={`tier-emblem tier-emblem-${tier} inline-flex shrink-0 items-center justify-center`}
-      style={{ width: size, height: size }}
-      aria-hidden
-    >
-      <svg viewBox="0 0 24 24" style={{ width: size * 0.6, height: size * 0.6 }}>
-        <EmblemIcon tier={tier} />
-      </svg>
-    </span>
-  );
-}
-
 // 이름이 들어간 작은 칩. hidden이면 이름 대신 ???
 export function TitleBadge({
   title,
@@ -77,12 +29,12 @@ export function TitleBadge({
   const sm = size === "sm";
   return (
     <span
-      className={`tier-chip tier-chip-${title.tier} inline-flex max-w-full items-center gap-1 rounded-md font-semibold whitespace-nowrap ${
-        sm ? "py-px pr-1.5 pl-1 text-[11px] leading-4" : "py-0.5 pr-2 pl-1 text-[12.5px] leading-5"
+      className={`tier-chip tier-chip-${title.tier} inline-flex max-w-full items-center gap-1 rounded-md font-bold whitespace-nowrap ${
+        sm ? "py-px pr-1.5 pl-0.5 text-[11px] leading-4" : "py-0.5 pr-2 pl-1 text-[12.5px] leading-5"
       }`}
     >
-      <TitleEmblem tier={title.tier} size={sm ? 12 : 15} />
-      <span className="truncate">{hidden ? "???" : title.name}</span>
+      <TitleEmblem tier={title.tier} size={sm ? 15 : 18} />
+      <span className="tier-chip-name truncate">{hidden ? "???" : title.name}</span>
     </span>
   );
 }

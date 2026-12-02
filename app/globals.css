@@ -54,49 +54,80 @@ h2 {
 
 /* ───────── 칭호 등급 디자인 (docs/TITLES.md) ───────── */
 
-/* 등급 문양 (육각형 메달) */
-.tier-emblem {
-  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
-  background-size: 200% 200%;
+/* 칭호 뱃지: 등급마다 금속판 느낌 */
+.tier-chip {
+  border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.14);
 }
-.tier-emblem-bronze { background-image: linear-gradient(135deg, #f0bb8a 0%, #c27a42 55%, #8f5127 100%); }
-.tier-emblem-silver { background-image: linear-gradient(135deg, #f7f9fb 0%, #c3cbd4 50%, #8994a1 100%); }
-.tier-emblem-gold { background-image: linear-gradient(135deg, #fff1b8 0%, #f6c53d 50%, #c98a00 100%); }
-.tier-emblem-platinum {
-  background-image: linear-gradient(120deg, #e3fffb 0%, #6fd8cf 30%, #2f9fb0 55%, #b6f1ff 75%, #2f9fb0 100%);
-  animation: tier-flow 4s linear infinite;
+.tier-chip-bronze {
+  background: linear-gradient(180deg, #e8ad7a 0%, #b86d36 55%, #8f4e1e 100%);
+  color: #fff8f0;
+  border-color: #6e3a14;
+  text-shadow: 0 1px 0 rgba(60, 25, 0, 0.45);
 }
-.tier-emblem-diamond {
-  background-image: linear-gradient(115deg, #7dd3fc, #c4b5fd, #f9a8d4, #fde68a, #86efac, #7dd3fc);
-  animation: tier-flow 3s linear infinite;
+.tier-chip-silver {
+  background: linear-gradient(180deg, #ffffff 0%, #d3dae2 55%, #aab4c0 100%);
+  color: #26303c;
+  border-color: #8a95a3;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
-.tier-emblem-special { background-image: linear-gradient(135deg, #2b2f38 0%, #0b0d12 100%); }
-.tier-emblem-admin { background-image: linear-gradient(135deg, #3a4d7a 0%, #16213d 100%); }
-
-/* 칭호 뱃지 (이름이 들어가는 작은 칩) */
-.tier-chip { border: 1px solid transparent; }
-.tier-chip-bronze { background: #fbf1e8; color: #8a4b1f; border-color: #eccbab; }
-.tier-chip-silver { background: #f3f5f8; color: #4e5968; border-color: #d3d9e0; }
-.tier-chip-gold { background: #fff7d6; color: #8f5d00; border-color: #f2d36e; }
+.tier-chip-gold {
+  background: linear-gradient(180deg, #fff1ad 0%, #f4c443 55%, #d49a0a 100%);
+  color: #4d2f00;
+  border-color: #a8740a;
+  text-shadow: 0 1px 0 rgba(255, 245, 200, 0.7);
+}
 .tier-chip-platinum {
-  color: #0f6f78;
-  background:
-    linear-gradient(#ecfcfa, #ecfcfa) padding-box,
-    linear-gradient(120deg, #9ee8e0, #2f9fb0, #b6f1ff, #2f9fb0, #9ee8e0) border-box;
-  background-size: 100% 100%, 200% 200%;
-  animation: tier-flow-border 4s linear infinite;
+  background: linear-gradient(115deg, #17707f 0%, #2f9fa6 30%, #7fd9d2 45%, #2f9fa6 60%, #17707f 100%);
+  background-size: 250% 100%;
+  color: #ffffff;
+  border-color: #135e6b;
+  text-shadow: 0 1px 1px rgba(0, 40, 50, 0.7), 0 0 3px rgba(0, 40, 50, 0.4);
+  animation: tier-sheen 3.5s linear infinite;
 }
 .tier-chip-diamond {
-  color: #4338ca;
+  color: #ffffff;
   background:
-    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(135deg, #3b2f8f, #1b1646) padding-box,
     linear-gradient(115deg, #7dd3fc, #c4b5fd, #f9a8d4, #fde68a, #86efac, #7dd3fc) border-box;
   background-size: 100% 100%, 200% 200%;
   border-width: 1.5px;
+  text-shadow: 0 0 6px rgba(196, 181, 253, 0.8);
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   animation: tier-flow-border 3s linear infinite;
 }
-.tier-chip-special { background: #12151b; color: #f5c542; border-color: #b8902a; }
-.tier-chip-admin { background: #1b2a4a; color: #ffffff; border-color: #1b2a4a; }
+.tier-chip-special {
+  color: #f5c542;
+  background:
+    linear-gradient(180deg, #2a2418, #0b0c10) padding-box,
+    linear-gradient(135deg, #fff3b0, #d4a531, #7a5200, #f5c542) border-box;
+  border-width: 1.5px;
+  box-shadow: 0 0 9px rgba(245, 197, 66, 0.45), inset 0 1px 0 rgba(255, 230, 150, 0.2);
+}
+.tier-chip-special .tier-chip-name {
+  background: linear-gradient(180deg, #fff6c8, #f5c542 55%, #c9920e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.tier-chip-admin {
+  color: #ffffff;
+  background:
+    linear-gradient(180deg, #34508f, #14213f) padding-box,
+    linear-gradient(135deg, #ffe9a3, #d4a531, #8a6410) border-box;
+  border-width: 1.5px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+/* 높은 등급 메달은 은은하게 빛난다 */
+.tier-emblem-svg-diamond { filter: drop-shadow(0 0 4px rgba(167, 139, 250, 0.6)); }
+.tier-emblem-svg-special { filter: drop-shadow(0 0 4px rgba(245, 197, 66, 0.5)); }
+.tier-emblem-svg-platinum { filter: drop-shadow(0 0 3px rgba(47, 159, 176, 0.45)); }
+
+@keyframes tier-sheen {
+  0% { background-position: 100% 0; }
+  100% { background-position: -150% 0; }
+}
 
 @keyframes tier-flow {
   0% { background-position: 0% 50%; }
@@ -150,7 +181,7 @@ h2 {
 .title-dim { animation: title-dim var(--dim-duration, 5s) ease both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tier-emblem-platinum, .tier-emblem-diamond, .tier-chip-platinum, .tier-chip-diamond,
+  .tier-chip-platinum, .tier-chip-diamond,
   .title-shine, .title-sparkle, .title-edge { animation: none; }
   .title-toast, .title-toast[data-leaving="true"] { animation-duration: 1ms; }
 }
