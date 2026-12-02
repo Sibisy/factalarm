@@ -173,3 +173,19 @@ export async function judgeArticle(
     judgmentSchema,
   );
 }
+
+const PRIVATE_NAMES_PROMPT = `너는 학생이 쓴 소문 문장에서 일반인 이름을 찾는 도우미야.
+- 학생, 선생님, 동네 사람처럼 유명하지 않은 사람의 이름이나 이름 부분(예: "김철수", "철수", "민지쌤"의 "민지")만 찾아.
+- 정치인, 연예인, 운동선수, 기업인처럼 뉴스에 나오는 유명인 이름과 회사·기관·학교 이름은 찾지 마.
+- 문장에 그대로 나온 글자만 적어. 조사(가, 는, 이)는 빼고 적어.
+- 없으면 빈 배열.
+JSON만 답해: {"names": ["..."]}`;
+
+const privateNamesSchema = z.object({ names: z.array(z.string().max(20)).max(10) });
+
+// 소문 문장 속 일반인 이름 (개인정보 자동 가리기용)
+export async function findPrivateNames(text: string): Promise<string[]> {
+  const { names } = await requestJson(PRIVATE_NAMES_PROMPT, `<text>${text}</text>`, privateNamesSchema);
+  // AI가 문장에 없는 말을 지어내면 버린다
+  return names.filter((name) => name.length >= 2 && text.includes(name));
+}
