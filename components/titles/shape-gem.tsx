@@ -107,6 +107,7 @@ export function ShapeGemBody({
   shape: GemShape;
 }) {
   const c = GEM[tier];
+  const rainbowMaster = tier === "special" && MASTER_STYLE === "rainbow";
   const { n, start, sx, inner } = SHAPE[shape];
   const R = 27;
   const point = (i: number, r: number): [number, number] => {
@@ -143,7 +144,8 @@ export function ShapeGemBody({
       {facets.map((f, i) => (
         <path key={i} d={f.d} fill={f.fill} />
       ))}
-      <path d={path(table)} fill={c.table} />
+      {/* 무지개 마스터는 가운데 면을 진주빛 흰색으로 */}
+      <path d={path(table)} fill={rainbowMaster ? "#fbf9ff" : c.table} />
       <path
         d={path(table)}
         fill="none"
@@ -151,7 +153,7 @@ export function ShapeGemBody({
         strokeOpacity={c.tableLine ? 1 : 0.35}
         strokeWidth={c.tableLine ? 1 : 0.8}
       />
-      {c.tableLine && (
+      {c.tableLine && !rainbowMaster && (
         // 새벽별
         <g fill="#ffffff">
           <circle cx="28.5" cy="29" r="0.7" opacity="0.8" />
