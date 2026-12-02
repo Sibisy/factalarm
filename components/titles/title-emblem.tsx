@@ -40,31 +40,20 @@ const FRAME: Record<Tier | "admin", string> = {
   admin: "M32 4 A28 28 0 1 1 31.99 4 Z",
 };
 
-// 보석 면 색: [왼쪽 위(밝음), 오른쪽 위, 왼쪽 아래, 오른쪽 아래(어두움)]
-const GEM: Record<Tier | "admin", [string, string, string, string]> = {
-  bronze: ["#f6c08f", "#d98a4e", "#b0632b", "#7f4319"],
-  silver: ["#ffffff", "#e3e8ee", "#b9c2cd", "#8a95a3"],
-  gold: ["#fff1a3", "#ffd23f", "#e3a500", "#a87300"],
-  platinum: ["#d6fff9", "#5fe0d2", "#1fa9ad", "#127079"],
-  diamond: ["#efe9ff", "#b79dff", "#7c5cff", "#4b2fc0"],
-  special: ["#fff1a3", "#f5c542", "#d19a12", "#8a6410"],
-  admin: ["#9db4ec", "#5a78c0", "#2f4a8c", "#1a2c5c"],
+// 안쪽 면 색: [가운데(밝음), 가장자리(어두움)]
+const FACE: Record<Tier | "admin", [string, string]> = {
+  bronze: ["#f6b884", "#9a5426"],
+  silver: ["#ffffff", "#98a4b2"],
+  gold: ["#ffe17a", "#c58300"],
+  platinum: ["#93f3e7", "#12878e"],
+  diamond: ["#d9caff", "#5636d0"],
+  special: ["#ffe9a0", "#a87300"],
+  admin: ["#a6bcf0", "#1f3570"],
 };
 
-// 건메탈 틀 (위가 밝고 아래가 어둡다)
-const METAL = { hi: "#9aa3ae", lo: "#3c434d", rim: "#e9edf2", edge: "#262b32", hole: "#15181d" };
-const OBSIDIAN = { hi: "#4a4a52", lo: "#141418", rim: "#ffe28a", edge: "#8a6410", hole: "#0b0b0e" };
-
-// 보석 크기: 틀마다 안쪽 여유가 달라서 따로 둔다
-const GEM_SIZE: Record<Tier | "admin", number> = {
-  bronze: 11,
-  silver: 11.5,
-  gold: 11.5,
-  platinum: 13,
-  diamond: 12,
-  special: 10,
-  admin: 12.5,
-};
+// 은색 틀 (위가 밝고 아래가 조금 어둡다). 초월은 검은 틀.
+const SILVER = { hi: "#fbfcfd", lo: "#a9b1bc", inner: "#7d8692" };
+const OBSIDIAN = { hi: "#55555e", lo: "#141418", inner: "#f5c542" };
 
 function scaled(d: string, s: number, cy = 32) {
   return { d, transform: `translate(32 ${cy}) scale(${s}) translate(-32 -${cy})` };
@@ -72,48 +61,34 @@ function scaled(d: string, s: number, cy = 32) {
 
 function Badge({ kind }: { kind: Tier | "admin" }) {
   const id = useId().replace(/:/g, "");
-  const m = kind === "special" ? OBSIDIAN : METAL;
+  const m = kind === "special" ? OBSIDIAN : SILVER;
   const frame = FRAME[kind];
-  const g = GEM[kind];
+  const [center, rim] = FACE[kind];
   const cy = kind === "bronze" ? 31 : 32;
-  const r = GEM_SIZE[kind];
-  const q = r * 0.42;
-  // 보석: 바깥 꼭짓점 4개 + 안쪽 작은 마름모(테이블)로 면 8개
-  const T = [32, cy - r], R = [32 + r, cy], B = [32, cy + r], L = [32 - r, cy];
-  const t = [32, cy - q], rr = [32 + q, cy], b = [32, cy + q], l = [32 - q, cy];
+  const inner = kind === "special" ? 0.5 : 0.7;
   return (
     <>
       <defs>
-        <linearGradient id={`${id}-m`} x1="0" y1="0" x2="0.4" y2="1">
+        <linearGradient id={`${id}-m`} x1="0" y1="0" x2="0.3" y2="1">
           <stop offset="0" stopColor={m.hi} />
           <stop offset="1" stopColor={m.lo} />
         </linearGradient>
-        <linearGradient id={`${id}-r`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={m.rim} />
-          <stop offset="0.55" stopColor={m.rim} stopOpacity="0.25" />
-          <stop offset="1" stopColor={m.rim} stopOpacity="0.6" />
-        </linearGradient>
-        <radialGradient id={`${id}-glow`}>
-          <stop offset="0" stopColor={g[1]} stopOpacity="0.75" />
-          <stop offset="1" stopColor={g[1]} stopOpacity="0" />
+        <radialGradient id={`${id}-f`} cx="0.5" cy="0.42" r="0.62">
+          <stop offset="0" stopColor={center} />
+          <stop offset="1" stopColor={rim} />
         </radialGradient>
       </defs>
-      {/* 틀: 어두운 바깥선 → 금속 몸통 → 빛 받는 안쪽 테두리 */}
-      <path d={frame} fill={`url(#${id}-m)`} stroke={m.edge} strokeWidth="2.2" strokeLinejoin="round" />
-      <path {...scaled(frame, 0.84, cy)} fill="none" stroke={`url(#${id}-r)`} strokeWidth="2.2" strokeLinejoin="round" />
-      {/* 보석 홈 */}
-      <path {...scaled(frame, 0.66, cy)} fill={m.hole} stroke={m.edge} strokeWidth="1.4" strokeLinejoin="round" />
-      <path {...scaled(frame, 0.66, cy)} fill="none" stroke="#ffffff" strokeOpacity="0.12" strokeWidth="0.8" transform={`translate(32 ${cy + 0.8}) scale(0.66) translate(-32 -${cy})`} />
-      <circle cx="32" cy={cy} r={r * 1.25} fill={`url(#${id}-glow)`} />
-      {/* 보석 면 8개 */}
-      <path d={poly(T, t, l, L)} fill={g[0]} />
-      <path d={poly(T, R, rr, t)} fill={g[1]} />
-      <path d={poly(L, l, b, B)} fill={g[2]} />
-      <path d={poly(R, B, b, rr)} fill={g[3]} />
-      <path d={poly(t, rr, b, l)} fill={g[1]} />
-      <path d={poly(t, rr, [32, cy])} fill="#ffffff" opacity="0.35" />
-      <path d={poly(T, R, B, L)} fill="none" stroke="#000000" strokeOpacity="0.25" strokeWidth="0.8" strokeLinejoin="round" />
-      <path d={`M32 ${cy - 3.5} L32.9 ${cy - 0.9} L35.5 ${cy} L32.9 ${cy + 0.9} L32 ${cy + 3.5} L31.1 ${cy + 0.9} L28.5 ${cy} L31.1 ${cy - 0.9} Z`} fill="#ffffff" />
+      {/* 은색 틀 (바깥 진한 테두리 없음, 흰 배경에서 보이게 아주 옅은 선만) */}
+      <path d={frame} fill={`url(#${id}-m)`} stroke="#000000" strokeOpacity="0.1" strokeWidth="1" strokeLinejoin="round" />
+      {/* 안쪽 등급 색 면 */}
+      <path {...scaled(frame, inner, cy)} fill={`url(#${id}-f)`} stroke={m.inner} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* 면 위쪽 반사 */}
+      <path {...scaled(frame, inner * 0.82, cy - 3)} fill="#ffffff" opacity="0.18" />
+      {/* 가운데 별빛 */}
+      <path
+        d={`M32 ${cy - 7} L33.6 ${cy - 1.6} L39 ${cy} L33.6 ${cy + 1.6} L32 ${cy + 7} L30.4 ${cy + 1.6} L25 ${cy} L30.4 ${cy - 1.6} Z`}
+        fill="#ffffff"
+      />
     </>
   );
 }
