@@ -1,5 +1,6 @@
 "use client";
 
+import { PrivateText } from "./privacy/private-text";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ensureProfile } from "@/lib/auth";
@@ -82,7 +83,9 @@ function WeeklyTop({ rows }: { rows: TopRow[] }) {
                   {index + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-semibold">{row.claim_text}</span>
+                  <span className="block truncate text-[15px] font-semibold">
+                    <PrivateText>{row.claim_text}</PrivateText>
+                  </span>
                   <span className="mt-1 block">
                     <StageBadge stage={row.stage} />
                   </span>
@@ -116,7 +119,9 @@ function BoardSection({
               href={`/claims/${row.claim_id}`}
               className="block rounded-2xl border border-slate-200 px-4 py-4"
             >
-              <p className="font-semibold">{row.claim_text}</p>
+              <p className="font-semibold">
+                <PrivateText>{row.claim_text}</PrivateText>
+              </p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <StageBadge stage={row.stage} />
                 <span className="text-sm text-slate-500">

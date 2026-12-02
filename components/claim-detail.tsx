@@ -34,6 +34,7 @@ import { classifyEvidence, hasOpposingReports, type Judgment } from "@/lib/stage
 import type { Stage } from "@/lib/stage-labels";
 import { DisputeForm, EvidenceForm, FollowButton, UnfollowButton } from "./claim-actions";
 import { SecretLine } from "./titles/secret-line";
+import { PrivateText } from "./privacy/private-text";
 import { logActivity } from "@/lib/titles/client";
 import { CorrectionCard, type CorrectionSource } from "./correction-card";
 import { DemoPanel } from "./demo-panel";
@@ -215,7 +216,9 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
       <section className="space-y-2">
         <StageBadge stage={view.stage} />
         {view.hasOpposing && <p className="text-[13px] text-slate-500">다른 보도도 있어요</p>}
-        <h1 className="text-[22px] leading-snug font-bold">{view.text}</h1>
+        <h1 className="text-[22px] leading-snug font-bold">
+          <PrivateText>{view.text}</PrivateText>
+        </h1>
         {!view.isSample && <p className="text-[14px] text-slate-500">{view.followers}명이 궁금해함</p>}
         {view.originalUrl && (
           <a

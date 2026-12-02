@@ -1,3 +1,4 @@
+import { PrivateText } from "./privacy/private-text";
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import type { Stage } from "@/lib/stage-labels";
@@ -17,7 +18,9 @@ export function ClaimCard({
   return (
     <Link href={`/claims/${id}`} className="flex items-center gap-3 py-4 active:opacity-70">
       <div className="min-w-0 flex-1">
-        <p className="text-[16px] leading-snug font-semibold">{text}</p>
+        <p className="text-[16px] leading-snug font-semibold">
+          <PrivateText>{text}</PrivateText>
+        </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <StageBadge stage={stage} />
           <span className="text-[13px] text-slate-500">{formatDate(updatedAt)}</span>

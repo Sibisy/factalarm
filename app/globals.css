@@ -40,6 +40,11 @@ html {
   background-color: #f2f4f6;
 }
 
+/* 앱 잠금: 잠금 화면이 뜨기 전에 앱 내용을 숨긴다 */
+html.fa-locked .fa-app {
+  visibility: hidden;
+}
+
 body {
   color: #191f28;
   font-family: var(--font-sans);
