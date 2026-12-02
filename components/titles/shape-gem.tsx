@@ -39,6 +39,21 @@ function dawnAt(v: number): string {
   return DAWN[DAWN.length - 1][1];
 }
 
+// 마스터 색 고르기: rainbow(무지개) 또는 dawn(새벽하늘). 둘 다 남겨 둬서 바로 되돌릴 수 있다.
+const MASTER_STYLE = "rainbow" as "rainbow" | "dawn";
+
+// 마스터(무지개): 둘레 면이 빨강→주황→노랑→초록→파랑→보라로 한 바퀴 돈다 (조금 부드러운 색)
+function rainbowAt(fraction: number): string {
+  const h = (fraction * 360) % 360;
+  const sat = 0.62;
+  const light = 0.6;
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = sat * Math.min(light, 1 - light);
+  const f = (n: number) => light - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const hex = (x: number) => Math.round(x * 255).toString(16).padStart(2, "0");
+  return `#${hex(f(0))}${hex(f(8))}${hex(f(4))}`;
+}
+
 function hexToRgb(hex: string): [number, number, number] {
   const v = parseInt(hex.slice(1), 16);
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
@@ -116,7 +131,9 @@ export function ShapeGemBody({
     const vertical = (1 - Math.cos(midAngle - Math.PI / 4)) / 2;
     const fill =
       tier === "special"
-        ? mix(dawnAt(vertical), "#050507", t * 0.25)
+        ? MASTER_STYLE === "rainbow"
+          ? mix(rainbowAt((i + 0.5) / n), "#0a0a14", t * 0.45)
+          : mix(dawnAt(vertical), "#050507", t * 0.25)
         : shade(c, t);
     return { d: path([p, outer[j], table[j], table[i]]), fill };
   });
