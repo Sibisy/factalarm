@@ -6,6 +6,7 @@ import { z } from "zod";
 import { ensureProfile } from "@/lib/auth";
 import { setProfilePublic, TITLES_CHANGED } from "@/lib/titles/client";
 import { TitleBadge } from "./title-badge";
+import { LeagueLink } from "./league-link";
 import { SecretLine } from "./secret-line";
 
 const rowSchema = z.object({
@@ -186,6 +187,8 @@ export function RankingView() {
           )}
         </>
       )}
+
+      <LeagueLink />
 
       <SecretLine id="champion" text="그리고 정상에 섰다" />
     </div>
