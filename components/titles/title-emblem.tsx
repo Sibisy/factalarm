@@ -32,7 +32,7 @@ const T = [32, 6], R = [48, 30], B = [32, 58], L = [16, 30], C = [32, 30];
 
 function Kite({ c, edge }: { c: string[]; edge?: string }) {
   return (
-    <g stroke={edge} strokeWidth={edge ? 1.2 : 0} strokeLinejoin="round">
+    <g stroke={edge} strokeWidth={edge ? 1.6 : 0} strokeLinejoin="round">
       <path d={poly(T, L, C)} fill={c[0]} />
       <path d={poly(T, R, C)} fill={c[1]} />
       <path d={poly(L, B, C)} fill={c[2]} />
@@ -44,7 +44,7 @@ function Kite({ c, edge }: { c: string[]; edge?: string }) {
 // 양옆 날 (좌우 대칭)
 function Blades({ c, d1, d2, edge }: { c: string[]; d1: string; d2: string; edge?: string }) {
   return (
-    <g stroke={edge} strokeWidth={edge ? 1.2 : 0} strokeLinejoin="round">
+    <g stroke={edge} strokeWidth={edge ? 1.6 : 0} strokeLinejoin="round">
       <path d={d1} fill={c[0]} />
       <path d={d2} fill={c[2]} />
       <g transform="translate(64 0) scale(-1 1)">
@@ -59,7 +59,7 @@ function FacetEmblem({ tier }: { tier: Tier }) {
   const c = FACET[tier];
   const special = tier === "special";
   const blade = special ? GOLD_FACET : c;
-  const edge = special ? "#f5c542" : undefined;
+  const edge = special ? "#f5c542" : c[3];
   const rank = TIERS.indexOf(tier);
   return (
     <>
@@ -74,12 +74,16 @@ function FacetEmblem({ tier }: { tier: Tier }) {
           strokeDasharray={special ? undefined : "3 3"}
         />
       )}
-      {rank >= 3 && <Blades c={blade} edge={edge} d1="M21 39 L6 46 L15 41 Z" d2="M21 39 L15 41 L10 52 Z" />}
-      {rank >= 1 && <Blades c={blade} edge={edge} d1="M19 24 L2 30 L13 30 Z" d2="M19 36 L2 30 L13 30 Z" />}
-      {rank >= 2 && <Blades c={blade} edge={edge} d1="M27.5 13 L19 1 L25 15 Z" d2="M27.5 13 L25 15 L29.5 11 Z" />}
+      {rank >= 3 && <Blades c={blade} edge={edge} d1="M20.6 38 L5 49 L23 42 Z" d2="M23 42 L5 49 L25.1 46 Z" />}
+      {rank >= 1 && <Blades c={blade} edge={edge} d1="M18.5 23 L1 30 L11 30 Z" d2="M18.5 37 L1 30 L11 30 Z" />}
+      {rank >= 2 && <Blades c={blade} edge={edge} d1="M28 12 L17 1 L25 16 Z" d2="M25 16 L17 1 L23.3 19 Z" />}
       <g transform={rank === 0 ? "translate(32 32) scale(0.86) translate(-32 -32)" : undefined}>
         <Kite c={c} edge={edge} />
         {tier === "diamond" && <path d={poly([32, 6], [26, 18], [32, 30])} fill="#7ee0ff" opacity="0.85" />}
+        <path d="M30.5 10 L19.5 28" stroke="#ffffff" strokeOpacity={special ? 0.35 : 0.75} strokeWidth="1.6" strokeLinecap="round" />
+        {rank >= 3 && (
+          <path d="M24 13 L25 16 L28 17 L25 18 L24 21 L23 18 L20 17 L23 16 Z" fill="#ffffff" opacity="0.95" />
+        )}
         {special && <path d={poly([32, 16], [27, 30], [32, 44], [37, 30])} fill="#f5c542" />}
       </g>
     </>
@@ -239,19 +243,6 @@ export function TitleEmblem({
   look?: EmblemLook;
   name?: string;
 }) {
-  // 아주 작을 때(뱃지 안)는 날을 빼고 수정만 크게 그린다
-  if (look === "facet" && size < 20) {
-    const c = tier === "admin" ? ADMIN_FACET : FACET[tier];
-    const edge = tier === "admin" || tier === "special" ? "#f5c542" : "rgba(0,0,0,0.28)";
-    return (
-      <svg viewBox="0 0 64 64" width={size} height={size} className="shrink-0" aria-hidden>
-        <g transform="translate(32 32) scale(1.12) translate(-32 -32)">
-          <Kite c={c} />
-          <path d={poly(T, R, B, L)} fill="none" stroke={edge} strokeWidth="3.5" strokeLinejoin="round" />
-        </g>
-      </svg>
-    );
-  }
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} className="shrink-0" aria-hidden>
       {tier === "admin" ? (
