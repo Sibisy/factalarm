@@ -1,5 +1,6 @@
 "use client";
 
+import { PrivateText } from "./privacy/private-text";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -83,7 +84,9 @@ function ExistingClaims({ post, onAddNew }: { post: ExistingPost; onAddNew: () =
       <ul className="space-y-3">
         {post.claims.map((claim) => (
           <li key={claim.id} className="rounded-2xl border border-slate-200 px-4 py-4">
-            <p className="font-semibold">{claim.text}</p>
+            <p className="font-semibold">
+              <PrivateText>{claim.text}</PrivateText>
+            </p>
             <p className="mt-1 text-sm text-slate-600">{claim.followers}명이 궁금해함</p>
             <button
               type="button"

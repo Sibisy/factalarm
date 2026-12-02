@@ -127,3 +127,18 @@ export async function logOut(pushEndpoint: string | null): Promise<void> {
   });
   if (error) throw error;
 }
+
+// 앱 잠금 PIN을 잊었을 때: 이 폰에 로그인한 계정의 비밀번호가 맞는지만 확인한다 (기록은 안 바꾼다)
+export async function verifyOwnPassword(password: string): Promise<void> {
+  const device = await getDevice();
+  if (!device.username) throw new AccountError("not_logged_in");
+  const checker = createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await checker.auth.signInWithPassword({
+    email: toCredentialEmail(device.username),
+    password,
+  });
+  if (error || !data.user) throw new AccountError("wrong_credentials");
+  await checker.auth.signOut();
+}

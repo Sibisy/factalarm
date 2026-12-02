@@ -17,8 +17,16 @@ export const viewport: Viewport = {
 // 학생 앱 화면은 app/(app)/layout.tsx, 관리자 화면은 app/admin/layout.tsx가 틀을 만든다.
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko">
+    // 앱 잠금 스크립트가 그리기 전에 html에 class를 붙여서 서버 HTML과 달라도 괜찮다고 알린다
+    <html lang="ko" suppressHydrationWarning>
       <head>
+        <script
+          // 앱 잠금을 켰는데 이번에 아직 안 풀었으면 앱 내용을 먼저 숨긴다 (components/privacy/privacy-shield.tsx)
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var p=JSON.parse(localStorage.getItem('factalarm:privacy')||'{}');if(p.lock&&!sessionStorage.getItem('factalarm:unlocked-at'))document.documentElement.classList.add('fa-locked')}catch(e){}",
+          }}
+        />
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"

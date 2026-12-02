@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AccountSection } from "@/components/account-section";
 import { ProfileForm } from "@/components/profile-form";
+import { PrivacySettings } from "@/components/privacy/privacy-settings";
 import { PushPrompt } from "@/components/push-prompt";
 import { RecoverySection } from "@/components/recovery-section";
 import { SchoolSection } from "@/components/school-section";
@@ -14,6 +15,7 @@ export default function SettingsPage() {
       <ProfileForm />
       <SchoolSection />
       <RecoverySection />
+      <PrivacySettings />
       <Link
         href="/my-data"
         className="flex h-14 items-center justify-between rounded-2xl bg-slate-100 px-4 text-[15px] font-semibold text-slate-800 active:bg-slate-200"
