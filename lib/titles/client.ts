@@ -87,6 +87,24 @@ async function runCheck() {
   }
 }
 
+// 관리자가 준 칭호처럼 아직 안 본 칭호만 가볍게 확인한다 (앱이 켜져 있는 동안 주기적으로)
+let pollingUnseen = false;
+export async function checkUnseenTitles(): Promise<void> {
+  if (pollingUnseen || running) return;
+  pollingUnseen = true;
+  try {
+    const data = z.object({ titles: z.array(publicTitleSchema) }).parse(await post("/api/titles/unseen"));
+    if (data.titles.length) {
+      window.dispatchEvent(new CustomEvent<PublicTitle[]>(NEW_TITLES, { detail: data.titles }));
+      window.dispatchEvent(new Event(TITLES_CHANGED));
+    }
+  } catch (error) {
+    console.error("새 칭호 확인 실패", error);
+  } finally {
+    pollingUnseen = false;
+  }
+}
+
 export type Activity =
   | "share_claim"
   | "copy_link"
