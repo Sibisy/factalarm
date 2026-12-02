@@ -7,6 +7,7 @@ import { ACCOUNT_CHANGED, getAccountInfo, logOut, type AccountInfo } from "@/lib
 import { formatDate } from "@/lib/format";
 import { ProfileForm } from "./profile-form";
 import { SchoolSection } from "./school-section";
+import { ProfileTitles } from "./titles/profile-titles";
 
 export function ProfileView() {
   const router = useRouter();
@@ -79,6 +80,8 @@ export function ProfileView() {
           </p>
         </div>
       </section>
+
+      <ProfileTitles />
 
       <section className="grid grid-cols-2 gap-2">
         <Link href="/" className="rounded-2xl bg-slate-100 px-4 py-4 active:bg-slate-200">

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { logAdminAction, requireAdmin, setDisputeStatus } from "@/lib/admin-server";
 
-const bodySchema = z.object({ status: z.enum(["open", "reviewed", "closed"]) });
+const bodySchema = z.object({ status: z.enum(["open", "reviewed", "accepted", "closed"]) });
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await requireAdmin();

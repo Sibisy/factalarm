@@ -23,8 +23,9 @@ export function suggestSchoolCode(random: () => number = Math.random): string {
   ).join("");
 }
 
-export function inviteUrl(origin: string, code: string): string {
-  return `${origin}/join/${code}`;
+// from: 초대한 사람 코드 (있으면 링크에 붙인다)
+export function inviteUrl(origin: string, code: string, from: string | null = null): string {
+  return from ? `${origin}/join/${code}?from=${encodeURIComponent(from)}` : `${origin}/join/${code}`;
 }
 
 export function inviteText({ name, code }: School): string {

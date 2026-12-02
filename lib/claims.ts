@@ -1,3 +1,4 @@
+import { logActivity, requestTitleCheck } from "./titles/client";
 import { z } from "zod";
 import { ensureProfile } from "./auth";
 import { breakdownSchema } from "./breakdown";
@@ -185,6 +186,19 @@ export async function followClaim(claimId: string): Promise<void> {
     .insert({ claim_id: claimId, user_id: profile.id });
   // 이미 팔로우한 주장이면 그대로 둔다.
   if (error && error.code !== UNIQUE_VIOLATION) throw error;
+  requestTitleCheck();
+}
+
+// 궁금해요 취소
+export async function unfollowClaim(claimId: string): Promise<void> {
+  const profile = await ensureProfile();
+  const { error } = await createClient()
+    .from("claim_followers")
+    .delete()
+    .eq("claim_id", claimId)
+    .eq("user_id", profile.id);
+  if (error) throw error;
+  logActivity("unfollow", claimId);
 }
 
 async function findOrCreatePost(rawUrl: string): Promise<string> {
@@ -233,5 +247,6 @@ export async function registerClaim({ url, text, category }: NewClaim): Promise<
     .insert({ claim_id: claim.id, user_id: profile.id });
   if (followError) throw followError;
 
+  requestTitleCheck(1500);
   return claim.id;
 }

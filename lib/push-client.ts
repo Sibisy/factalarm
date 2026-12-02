@@ -1,3 +1,4 @@
+import { requestTitleCheck } from "./titles/client";
 import { z } from "zod";
 import { ensureProfile } from "./auth";
 import { decodeBase64Url, isSameServerKey } from "./push-key";
@@ -47,5 +48,6 @@ export async function enablePush(): Promise<boolean> {
     .insert({ user_id: profile.id, endpoint, keys });
   if (error && error.code !== UNIQUE_VIOLATION) throw error;
 
+  requestTitleCheck();
   return true;
 }

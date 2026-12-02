@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { getMySchool, joinSchool, type School } from "@/lib/schools";
 
 // 초대 링크로 들어왔을 때: "○○ 팩트알림에 들어오세요"
-export function JoinSchool({ school }: { school: School | null }) {
+export function JoinSchool({ school, inviter = null }: { school: School | null; inviter?: string | null }) {
   const router = useRouter();
   const [mine, setMine] = useState<School | null | undefined>(undefined);
   const [working, setWorking] = useState(false);
@@ -34,7 +34,7 @@ export function JoinSchool({ school }: { school: School | null }) {
     if (!school) return;
     setWorking(true);
     setFailed(false);
-    const joined = await joinSchool(school.code).catch(() => null);
+    const joined = await joinSchool(school.code, inviter).catch(() => null);
     if (joined) {
       router.replace("/school");
       return;

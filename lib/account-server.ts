@@ -4,6 +4,7 @@ import { toCredentialEmail } from "./account-rules";
 import { createAdminClient } from "./supabase/admin";
 import { supabaseAnonKey, supabaseUrl } from "./supabase/env";
 import { createUserClient } from "./supabase/server";
+import { moveTitleRecords } from "./titles/server";
 
 export class AccountError extends Error {
   constructor(
@@ -105,6 +106,9 @@ export async function logIn(username: string, password: string): Promise<void> {
     .eq("credential_user_id", data.user.id)
     .single();
   if (accountError) throw accountError;
+
+  // 칭호·활동 기록은 합치기 전에 옮긴다 (합치면 이 기기 프로필이 지워진다)
+  await moveTitleRecords(device.profileId, account.profile_id);
 
   const { error: mergeError } = await admin.rpc("merge_into_account", {
     p_from_profile_id: device.profileId,

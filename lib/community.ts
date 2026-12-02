@@ -3,6 +3,7 @@ import { clearProfileCache, ensureProfile } from "./auth";
 import { hashRecoveryCode, generateRecoveryCode } from "./recovery";
 import { STAGES } from "./stage-labels";
 import { createClient } from "./supabase/client";
+import { requestTitleCheck } from "./titles/client";
 
 const boardRowSchema = z.object({
   claim_id: z.string().uuid(),
@@ -36,6 +37,7 @@ export async function saveProfile(nickname: string): Promise<void> {
   if (error) throw error;
 
   clearProfileCache();
+  requestTitleCheck();
 }
 
 export async function listSchoolBoard(): Promise<BoardRow[]> {

@@ -214,7 +214,7 @@ const disputeRowSchema = z.object({
   id: z.string().uuid(),
   reason: z.string(),
   evidence_url: z.string().nullable(),
-  status: z.enum(["open", "reviewed", "closed"]),
+  status: z.enum(["open", "reviewed", "accepted", "closed"]),
   created_at: z.string(),
   claim: z.object({ id: z.string().uuid(), text: z.string(), stage: z.enum(STAGES) }),
 });
