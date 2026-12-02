@@ -2,7 +2,7 @@ import "server-only";
 import { now } from "../clock";
 import { createAdminClient } from "../supabase/admin";
 import { createUserClient } from "../supabase/server";
-import { evaluateTitles, TITLE_BY_ID, TITLES, type TitleDef, type TitleStats } from "./catalog";
+import { evaluateTitles, TITLE_BY_ID, TITLES, type TitleStats } from "./catalog";
 import {
   cappedDailyCount,
   isFriday13,
@@ -16,6 +16,8 @@ import {
   OFFICIAL_STAGES,
   seasonCount,
 } from "./stats";
+import { toPublic, type PublicTitle } from "./public";
+import { myGlobalRank } from "./ranking";
 import type { TitleTier } from "./tiers";
 
 export class TitleError extends Error {
@@ -24,12 +26,7 @@ export class TitleError extends Error {
   }
 }
 
-// 화면에 보내는 칭호 정보
-export type PublicTitle = { id: string; name: string; tier: TitleTier; condition: string };
-
-export function toPublic(title: TitleDef): PublicTitle {
-  return { id: title.id, name: title.name, tier: title.tier, condition: title.condition };
-}
+export { toPublic, type PublicTitle } from "./public";
 
 // 요청을 보낸 기기가 연결된 프로필
 export async function getCurrentProfileId(): Promise<string> {
@@ -256,6 +253,21 @@ async function gatherStats(profileId: string): Promise<TitleStats> {
 
   const sharedClaims = new Set(refs("share_claim")).size;
 
+  // 전체 랭킹 최고 등수 (한 번 찍으면 뺏겨도 칭호는 남게 기록해 둔다)
+  const rankMarks = { top1: has("rank_top1"), top3: has("rank_top3"), top10: has("rank_top10") };
+  if (profile.profile_public && counted.length) {
+    const rank = await myGlobalRank(profileId);
+    if (rank !== null) {
+      for (const [kind, limit] of [["rank_top10", 10], ["rank_top3", 3], ["rank_top1", 1]] as const) {
+        if (rank <= limit) {
+          await insertEvent(profileId, kind);
+          rankMarks[kind.replace("rank_", "") as "top1" | "top3" | "top10"] = true;
+        }
+      }
+    }
+  }
+  const bestRank = rankMarks.top1 ? 1 : rankMarks.top3 ? 3 : rankMarks.top10 ? 10 : null;
+
   const createdTimes = counted.map((c) => c.created_at);
   return {
     hasAccount: accountRes.data !== null,
@@ -301,7 +313,7 @@ async function gatherStats(profileId: string): Promise<TitleStats> {
     schoolTop5,
     schoolTop1Weeks: top1Weeks.size,
     acceptedDisputes: disputesRes.count ?? 0,
-    bestRank: null,
+    bestRank,
   };
 }
 
@@ -345,11 +357,21 @@ async function ownedTitles(profileId: string): Promise<Map<string, string>> {
   return new Map(((data ?? []) as { title_id: string; earned_at: string }[]).map((r) => [r.title_id, r.earned_at]));
 }
 
+async function revokedTitles(profileId: string): Promise<Set<string>> {
+  const { data, error } = await createAdminClient()
+    .from("title_revocations")
+    .select("title_id")
+    .eq("profile_id", profileId);
+  if (error) throw error;
+  return new Set(((data ?? []) as { title_id: string }[]).map((r) => r.title_id));
+}
+
 // 조건을 다시 계산해서 새로 딴 칭호를 저장하고 돌려준다 (알림 띄우기용)
 export async function checkTitles(profileId: string): Promise<PublicTitle[]> {
-  const [owned, stats] = await Promise.all([ownedTitles(profileId), gatherStats(profileId)]);
+  const [owned, stats, revoked] = await Promise.all([ownedTitles(profileId), gatherStats(profileId), revokedTitles(profileId)]);
   const next = evaluateTitles(stats, owned.keys());
-  const fresh = [...next].filter((id) => !owned.has(id));
+  // 관리자가 빼앗은 칭호는 조건을 채워도 다시 주지 않는다
+  const fresh = [...next].filter((id) => !owned.has(id) && !revoked.has(id));
   if (!fresh.length) return [];
   const { error } = await createAdminClient()
     .from("user_titles")
@@ -392,16 +414,18 @@ export async function getCodex(profileId: string): Promise<Codex> {
   const entries: CodexEntry[] = TITLES.map((title) => {
     const isOwned = owned.has(title.id);
     const secret = !isOwned && (title.hidden || title.tier === "diamond" || title.id === "last-chapter");
+    // 마스터 칭호는 이름은 보여주고 설명만 가린다 (마지막 장은 이름까지 가림)
+    const conditionSecret = secret || (!isOwned && title.tier === "special");
     return {
       id: title.id,
       tier: title.tier,
       owned: isOwned,
       earnedAt: owned.get(title.id) ?? null,
       name: secret ? null : title.name,
-      condition: secret ? null : title.condition,
+      condition: conditionSecret ? null : title.condition,
       hidden: secret,
       hint: secret && title.hidden ? (title.hint ?? null) : null,
-      progress: !isOwned && !secret && title.progress ? title.progress(stats, ownedSet) : null,
+      progress: !isOwned && !conditionSecret && title.progress ? title.progress(stats, ownedSet) : null,
     };
   });
 
