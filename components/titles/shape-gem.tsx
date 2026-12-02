@@ -40,7 +40,7 @@ function dawnAt(v: number): string {
 }
 
 // 마스터 색 고르기: rainbow(무지개) 또는 dawn(새벽하늘). 둘 다 남겨 둬서 바로 되돌릴 수 있다.
-const MASTER_STYLE = "rainbow" as "rainbow" | "dawn";
+const MASTER_STYLE = "dawn" as "rainbow" | "dawn";
 
 // 마스터(무지개): 둘레 면이 빨강→주황→노랑→초록→파랑→보라로 한 바퀴 돈다 (조금 부드러운 색)
 function rainbowAt(fraction: number): string {
