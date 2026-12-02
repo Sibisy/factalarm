@@ -64,7 +64,8 @@ export function ShapeGem({ tier, shape, size = 48 }: { tier: TitleTier; shape: G
           <path key={i} d={f.d} fill={f.fill} />
         ))}
         <path d={path(table)} fill={c.table} />
-        <path d={path(table)} fill="none" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="0.8" />
+        <path d={path(table)} fill="none" stroke={c.tableLine ?? "#ffffff"} strokeOpacity={c.tableLine ? 1 : 0.35} strokeWidth={c.tableLine ? 1.4 : 0.8} />
+        {c.tableLine && <path d="M32 26.5 L33.4 30.6 L37.5 32 L33.4 33.4 L32 37.5 L30.6 33.4 L26.5 32 L30.6 30.6 Z" fill={c.tableLine} />}
         <path d={path(outer)} fill="none" stroke={c.outline} strokeWidth="3.4" />
       </g>
     </svg>
