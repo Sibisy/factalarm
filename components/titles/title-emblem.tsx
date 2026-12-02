@@ -51,18 +51,19 @@ const GEM: Record<Tier | "admin", [string, string, string, string]> = {
   admin: ["#9db4ec", "#5a78c0", "#2f4a8c", "#1a2c5c"],
 };
 
-const METAL = { base: "#c6ccd4", light: "#eceff3", edge: "#8a929d", hole: "#2b3038" };
-const OBSIDIAN = { base: "#2a2a30", light: "#45454e", edge: "#f5c542", hole: "#121216" };
+// 건메탈 틀 (위가 밝고 아래가 어둡다)
+const METAL = { hi: "#9aa3ae", lo: "#3c434d", rim: "#e9edf2", edge: "#262b32", hole: "#15181d" };
+const OBSIDIAN = { hi: "#4a4a52", lo: "#141418", rim: "#ffe28a", edge: "#8a6410", hole: "#0b0b0e" };
 
 // 보석 크기: 틀마다 안쪽 여유가 달라서 따로 둔다
 const GEM_SIZE: Record<Tier | "admin", number> = {
   bronze: 11,
-  silver: 11,
+  silver: 11.5,
   gold: 11.5,
   platinum: 13,
   diamond: 12,
-  special: 9.5,
-  admin: 12,
+  special: 10,
+  admin: 12.5,
 };
 
 function scaled(d: string, s: number, cy = 32) {
@@ -70,34 +71,49 @@ function scaled(d: string, s: number, cy = 32) {
 }
 
 function Badge({ kind }: { kind: Tier | "admin" }) {
-  const clip = useId().replace(/:/g, "");
+  const id = useId().replace(/:/g, "");
   const m = kind === "special" ? OBSIDIAN : METAL;
   const frame = FRAME[kind];
   const g = GEM[kind];
   const cy = kind === "bronze" ? 31 : 32;
   const r = GEM_SIZE[kind];
-  const top = [32, cy - r], right = [32 + r, cy], bottom = [32, cy + r], left = [32 - r, cy], mid = [32, cy];
+  const q = r * 0.42;
+  // 보석: 바깥 꼭짓점 4개 + 안쪽 작은 마름모(테이블)로 면 8개
+  const T = [32, cy - r], R = [32 + r, cy], B = [32, cy + r], L = [32 - r, cy];
+  const t = [32, cy - q], rr = [32 + q, cy], b = [32, cy + q], l = [32 - q, cy];
   return (
     <>
       <defs>
-        <clipPath id={clip}>
-          <path d={frame} />
-        </clipPath>
+        <linearGradient id={`${id}-m`} x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stopColor={m.hi} />
+          <stop offset="1" stopColor={m.lo} />
+        </linearGradient>
+        <linearGradient id={`${id}-r`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={m.rim} />
+          <stop offset="0.55" stopColor={m.rim} stopOpacity="0.25" />
+          <stop offset="1" stopColor={m.rim} stopOpacity="0.6" />
+        </linearGradient>
+        <radialGradient id={`${id}-glow`}>
+          <stop offset="0" stopColor={g[1]} stopOpacity="0.75" />
+          <stop offset="1" stopColor={g[1]} stopOpacity="0" />
+        </radialGradient>
       </defs>
-      {/* 금속 틀: 테두리 → 밝은 면 → 빛 띠 */}
-      <path d={frame} fill={m.base} stroke={m.edge} strokeWidth="2.6" strokeLinejoin="round" />
-      <path {...scaled(frame, 0.86, cy)} fill={m.light} />
-      <g clipPath={`url(#${clip})`}>
-        <path d="M-4 30 L30 -4 L44 -4 L-4 44 Z" fill="#ffffff" opacity={kind === "special" ? 0.08 : 0.45} />
-      </g>
-      {/* 보석이 박힌 홈 */}
-      <path {...scaled(frame, 0.6, cy)} fill={m.hole} stroke={m.edge} strokeWidth="1.2" strokeLinejoin="round" />
-      {/* 보석 */}
-      <path d={poly(top, mid, left)} fill={g[0]} />
-      <path d={poly(top, right, mid)} fill={g[1]} />
-      <path d={poly(left, mid, bottom)} fill={g[2]} />
-      <path d={poly(mid, right, bottom)} fill={g[3]} />
-      <path d={`M32 ${cy - 4} L33 ${cy - 1} L36 ${cy} L33 ${cy + 1} L32 ${cy + 4} L31 ${cy + 1} L28 ${cy} L31 ${cy - 1} Z`} fill="#ffffff" opacity="0.9" />
+      {/* 틀: 어두운 바깥선 → 금속 몸통 → 빛 받는 안쪽 테두리 */}
+      <path d={frame} fill={`url(#${id}-m)`} stroke={m.edge} strokeWidth="2.2" strokeLinejoin="round" />
+      <path {...scaled(frame, 0.84, cy)} fill="none" stroke={`url(#${id}-r)`} strokeWidth="2.2" strokeLinejoin="round" />
+      {/* 보석 홈 */}
+      <path {...scaled(frame, 0.66, cy)} fill={m.hole} stroke={m.edge} strokeWidth="1.4" strokeLinejoin="round" />
+      <path {...scaled(frame, 0.66, cy)} fill="none" stroke="#ffffff" strokeOpacity="0.12" strokeWidth="0.8" transform={`translate(32 ${cy + 0.8}) scale(0.66) translate(-32 -${cy})`} />
+      <circle cx="32" cy={cy} r={r * 1.25} fill={`url(#${id}-glow)`} />
+      {/* 보석 면 8개 */}
+      <path d={poly(T, t, l, L)} fill={g[0]} />
+      <path d={poly(T, R, rr, t)} fill={g[1]} />
+      <path d={poly(L, l, b, B)} fill={g[2]} />
+      <path d={poly(R, B, b, rr)} fill={g[3]} />
+      <path d={poly(t, rr, b, l)} fill={g[1]} />
+      <path d={poly(t, rr, [32, cy])} fill="#ffffff" opacity="0.35" />
+      <path d={poly(T, R, B, L)} fill="none" stroke="#000000" strokeOpacity="0.25" strokeWidth="0.8" strokeLinejoin="round" />
+      <path d={`M32 ${cy - 3.5} L32.9 ${cy - 0.9} L35.5 ${cy} L32.9 ${cy + 0.9} L32 ${cy + 3.5} L31.1 ${cy + 0.9} L28.5 ${cy} L31.1 ${cy - 0.9} Z`} fill="#ffffff" />
     </>
   );
 }
