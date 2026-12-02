@@ -73,6 +73,32 @@ h2 {
 .tchip-sticker-special { background: #1b1d24; color: #ffc93c; }
 .tchip-sticker-admin { background: #2a4178; color: #ffffff; }
 
+/* 뱃지 위로 빛이 가끔 지나감 */
+.tchip-shine { position: relative; overflow: hidden; --sweep: 3.8s; }
+.tchip-shine-slow { --sweep: 5s; }
+.tchip-shine-fast { --sweep: 2.8s; }
+.tchip-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.6) 50%, transparent 70%);
+  transform: translateX(-130%);
+  animation: tchip-sweep var(--sweep) ease-in-out infinite;
+}
+.tchip-facet-diamond.tchip-shine::after,
+.tchip-facet-special.tchip-shine::after,
+.tchip-facet-admin.tchip-shine::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 236, 170, 0.35) 50%, transparent 70%);
+}
+@keyframes tchip-sweep {
+  0%, 60% { transform: translateX(-130%); }
+  90%, 100% { transform: translateX(130%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tchip-shine::after { animation: none; display: none; }
+}
+
 @keyframes tier-flow {
   0% { background-position: 0% 50%; }
   100% { background-position: 200% 50%; }

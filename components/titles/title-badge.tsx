@@ -16,6 +16,17 @@ export const TIER_ACCENT: Record<TitleTier, string> = {
   admin: "#2a4178",
 };
 
+// 골드 이상은 빛이 가끔 지나간다 (높을수록 자주)
+const SHINE: Record<TitleTier, string> = {
+  bronze: "",
+  silver: "",
+  gold: "tchip-shine tchip-shine-slow",
+  platinum: "tchip-shine",
+  diamond: "tchip-shine tchip-shine-fast",
+  special: "tchip-shine tchip-shine-fast",
+  admin: "tchip-shine tchip-shine-slow",
+};
+
 // 이름이 들어간 작은 칩. hidden이면 이름 대신 ???
 export function TitleBadge({
   title,
@@ -31,11 +42,11 @@ export function TitleBadge({
   const sm = size === "sm";
   return (
     <span
-      className={`tchip-${look} tchip-${look}-${title.tier} inline-flex max-w-full items-center gap-1 rounded-md font-bold whitespace-nowrap ${
+      className={`tchip-${look} tchip-${look}-${title.tier} ${hidden ? "" : SHINE[title.tier]} inline-flex max-w-full items-center gap-1 rounded-md font-bold whitespace-nowrap ${
         sm ? "py-px pr-1.5 pl-1 text-[11px] leading-4" : "py-0.5 pr-2 pl-1 text-[12.5px] leading-5"
       }`}
     >
-      <TitleEmblem tier={title.tier} name={title.name} look={look} size={sm ? 14 : 17} />
+      <TitleEmblem tier={title.tier} name={title.name} look={look} size={sm ? 15 : 18} />
       <span className="truncate">{hidden ? "???" : title.name}</span>
     </span>
   );

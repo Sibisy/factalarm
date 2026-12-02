@@ -239,6 +239,19 @@ export function TitleEmblem({
   look?: EmblemLook;
   name?: string;
 }) {
+  // 아주 작을 때(뱃지 안)는 날을 빼고 수정만 크게 그린다
+  if (look === "facet" && size < 20) {
+    const c = tier === "admin" ? ADMIN_FACET : FACET[tier];
+    const edge = tier === "admin" || tier === "special" ? "#f5c542" : "rgba(0,0,0,0.28)";
+    return (
+      <svg viewBox="0 0 64 64" width={size} height={size} className="shrink-0" aria-hidden>
+        <g transform="translate(32 32) scale(1.12) translate(-32 -32)">
+          <Kite c={c} />
+          <path d={poly(T, R, B, L)} fill="none" stroke={edge} strokeWidth="3.5" strokeLinejoin="round" />
+        </g>
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} className="shrink-0" aria-hidden>
       {tier === "admin" ? (
