@@ -40,9 +40,10 @@ export function TitleBadge({
   look?: EmblemLook;
 }) {
   const sm = size === "sm";
+  const chip = look === "sticker" ? "sticker" : "facet";
   return (
     <span
-      className={`tchip-${look} tchip-${look}-${title.tier} ${hidden ? "" : SHINE[title.tier]} inline-flex max-w-full min-w-0 items-center gap-1 rounded-md font-bold whitespace-nowrap ${
+      className={`tchip-${chip} tchip-${chip}-${title.tier} ${hidden ? "" : SHINE[title.tier]} inline-flex max-w-full min-w-0 items-center gap-1 rounded-md font-bold whitespace-nowrap ${
         sm ? "py-px pr-1.5 pl-1 text-[11px] leading-4" : "py-0.5 pr-2 pl-1 text-[12.5px] leading-5"
       }`}
     >

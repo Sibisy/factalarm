@@ -1,4 +1,5 @@
 import type { TitleTier } from "@/lib/titles/tiers";
+import { PremiumEmblem } from "./premium-emblem";
 
 // 등급 메달 (SVG). 두 가지 시안:
 // - facet(보석): 모든 등급이 같은 육각 보석. 등급은 색으로 구분하고 장식은 거의 없다.
@@ -6,7 +7,8 @@ import type { TitleTier } from "@/lib/titles/tiers";
 // - sticker(스티커): 두꺼운 외곽선 + 평평한 색 + 가운데 팩트 체크.
 // 관리자는 남색 보석 + 금 테두리, 위 금 점 개수로 단계 (최고 3, 일반 2, 서브 1).
 
-export type EmblemLook = "facet" | "sticker";
+// gloss, rim, dark는 고급 시안 (premium-emblem.tsx)
+export type EmblemLook = "facet" | "sticker" | "gloss" | "rim" | "dark";
 
 export function adminRank(name?: string): 1 | 2 | 3 {
   if (name?.startsWith("일반")) return 2;
@@ -227,7 +229,9 @@ export function TitleEmblem({
 }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} className="shrink-0" aria-hidden>
-      {tier === "admin" ? (
+      {look === "gloss" || look === "rim" || look === "dark" ? (
+        <PremiumEmblem tier={tier} variant={look} adminRank={adminRank(name)} />
+      ) : tier === "admin" ? (
         <AdminEmblem rank={adminRank(name)} look={look} />
       ) : look === "sticker" ? (
         <StickerEmblem tier={tier} />

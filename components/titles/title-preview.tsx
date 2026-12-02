@@ -23,8 +23,10 @@ const ADMINS: TitleView[] = [
 ];
 
 const LOOKS: { value: EmblemLook; label: string }[] = [
-  { value: "facet", label: "A. 보석" },
-  { value: "sticker", label: "B. 스티커" },
+  { value: "facet", label: "A 지금" },
+  { value: "gloss", label: "B 광택" },
+  { value: "rim", label: "C 금속테" },
+  { value: "dark", label: "D 다크" },
 ];
 
 export function TitlePreview() {
@@ -38,7 +40,7 @@ export function TitlePreview() {
         <p className="mt-1 text-[14px] text-slate-500">시안을 바꿔 가며 비교하고, &lsquo;알림 보기&rsquo;로 칭호를 얻을 때 모습을 확인해요.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1">
+      <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-200/70 p-1">
         {LOOKS.map((l) => (
           <button
             key={l.value}
