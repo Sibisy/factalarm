@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { TIER_LABEL, TOAST_DURATION, toastEffects } from "@/lib/titles/tiers";
-import { TIER_ACCENT, TitleEmblem, type TitleView } from "./title-badge";
+import { TIER_ACCENT, TitleEmblem, type EmblemLook, type TitleView } from "./title-badge";
 
 // 반짝이 가루 위치 (메달 주변)
 const SPARKLES = [
@@ -19,10 +19,12 @@ export function TitleToast({
   title,
   href,
   onDone,
+  look = "facet",
 }: {
   title: TitleView;
   href: string;
   onDone: () => void;
+  look?: EmblemLook;
 }) {
   const [leaving, setLeaving] = useState(false);
   const fx = toastEffects(title.tier);
@@ -67,7 +69,7 @@ export function TitleToast({
         } ${dark ? "bg-[#12151b] ring-1 ring-[#b8902a]" : "bg-white ring-1 ring-black/5"}`}
       >
         <span className="relative shrink-0">
-          <TitleEmblem tier={title.tier} size={big ? 48 : 40} />
+          <TitleEmblem tier={title.tier} name={title.name} look={look} size={big ? 48 : 40} />
           {fx.sparkles &&
             SPARKLES.map((s, i) => (
               <span
