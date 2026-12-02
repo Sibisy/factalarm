@@ -10,6 +10,7 @@ import { adminPost, Loading, useAdminData } from "./use-admin-data";
 const STATUS = {
   open: { label: "새로 들어옴", color: "bg-red-50 text-red-700" },
   reviewed: { label: "확인함", color: "bg-amber-50 text-amber-700" },
+  accepted: { label: "받아들임", color: "bg-emerald-50 text-emerald-700" },
   closed: { label: "처리 끝", color: "bg-slate-100 text-slate-500" },
 } as const;
 
@@ -81,6 +82,16 @@ export function AdminDisputes() {
               </a>
             )}
             <div className="mt-3 flex gap-2">
+              {dispute.status !== "accepted" && (
+                <button
+                  type="button"
+                  disabled={working === dispute.id}
+                  onClick={() => update(dispute.id, "accepted")}
+                  className="h-9 flex-1 rounded-lg bg-emerald-50 text-[13px] font-semibold text-emerald-700 disabled:opacity-50"
+                >
+                  받아들임
+                </button>
+              )}
               {dispute.status !== "reviewed" && (
                 <button
                   type="button"

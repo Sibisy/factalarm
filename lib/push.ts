@@ -1,5 +1,6 @@
 import "server-only";
 import webpush from "web-push";
+import { logServerActivity } from "./titles/server";
 import { z } from "zod";
 import { createAdminClient } from "./supabase/admin";
 
@@ -22,7 +23,8 @@ function configurePush(): boolean {
 }
 
 // 알림 실패가 추적을 멈추면 안 되므로 오류는 기록만 한다.
-export async function sendPushToFollowers(claimId: string, body: string): Promise<void> {
+// activity를 주면 알림을 받은 사람에게 활동 기록을 남긴다 (칭호 방송부: 판정 결과 알림)
+export async function sendPushToFollowers(claimId: string, body: string, activity?: string): Promise<void> {
   if (!configurePush()) {
     console.error("푸시 설정이 없어 알림을 보내지 않았습니다");
     return;
@@ -37,16 +39,18 @@ export async function sendPushToFollowers(claimId: string, body: string): Promis
 
   const { data, error } = await supabase
     .from("push_subscriptions")
-    .select("id, endpoint, keys")
+    .select("id, user_id, endpoint, keys")
     .in("user_id", followers.map(({ user_id }) => user_id));
   if (error) throw error;
 
   const payload = JSON.stringify({ title: "팩트알림", body, url: `/claims/${claimId}` });
 
+  const received = new Set<string>();
   await Promise.all(
-    z.array(subscriptionSchema).parse(data).map(async ({ id, endpoint, keys }) => {
+    z.array(subscriptionSchema.extend({ user_id: z.string() })).parse(data).map(async ({ id, user_id, endpoint, keys }) => {
       try {
         await webpush.sendNotification({ endpoint, keys }, payload);
+        received.add(user_id);
       } catch (sendError) {
         if (sendError instanceof webpush.WebPushError && GONE_STATUS_CODES.includes(sendError.statusCode)) {
           await supabase.from("push_subscriptions").delete().eq("id", id);
@@ -56,4 +60,10 @@ export async function sendPushToFollowers(claimId: string, body: string): Promis
       }
     }),
   );
+
+  if (activity && received.size) {
+    await logServerActivity([...received], activity, `${claimId}:${Date.now()}`).catch((error) => {
+      console.error("알림 기록 실패", error);
+    });
+  }
 }

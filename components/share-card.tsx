@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { logActivity } from "@/lib/titles/client";
 
 type Status = "idle" | "working" | "copied" | "failed";
 
@@ -19,12 +20,15 @@ export function ShareCard({ claimId, version }: { claimId: string; version: numb
 
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], title: "팩트알림", url: pageUrl });
+        logActivity("share_claim", claimId);
         setStatus("idle");
       } else if (navigator.share) {
         await navigator.share({ title: "팩트알림", url: pageUrl });
+        logActivity("share_claim", claimId);
         setStatus("idle");
       } else {
         await navigator.clipboard.writeText(pageUrl);
+        logActivity("copy_link");
         setStatus("copied");
       }
     } catch (error) {

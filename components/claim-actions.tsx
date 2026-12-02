@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { followClaim } from "@/lib/claims";
+import { followClaim, unfollowClaim } from "@/lib/claims";
 import {
   disputeSchema,
   submitDispute,
@@ -37,6 +37,34 @@ export function FollowButton({ claimId, onFollowed }: { claimId: string; onFollo
       className="w-full rounded-xl bg-blue-600 py-3 font-bold text-white disabled:opacity-50"
     >
       나도 궁금해요
+    </button>
+  );
+}
+
+// 궁금해요 취소 (작게 보여준다)
+export function UnfollowButton({ claimId, onUnfollowed }: { claimId: string; onUnfollowed: () => void }) {
+  const [working, setWorking] = useState(false);
+
+  async function handleClick() {
+    setWorking(true);
+    try {
+      await unfollowClaim(claimId);
+      onUnfollowed();
+    } catch (error) {
+      console.error("궁금해요 취소 실패", error);
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={working}
+      onClick={handleClick}
+      className="mx-auto block py-2 text-[13px] text-slate-400 underline underline-offset-2 disabled:opacity-50"
+    >
+      궁금해요 취소
     </button>
   );
 }

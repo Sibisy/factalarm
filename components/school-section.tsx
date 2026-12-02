@@ -14,6 +14,7 @@ import {
   type School,
   type ShareResult,
 } from "@/lib/schools";
+import { SecretLine } from "./titles/secret-line";
 
 const SHARE_MESSAGES: Record<ShareResult, string | null> = {
   shared: null,
@@ -82,6 +83,7 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
           </button>
         </div>
         {message && <p className="mt-2 text-center text-[13px] text-slate-600">{message}</p>}
+        <SecretLine id="first-spark" text="작은 불이 붙었다" />
       </section>
     );
   }

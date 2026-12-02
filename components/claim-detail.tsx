@@ -32,7 +32,9 @@ import {
 } from "@/lib/sample-claims";
 import { classifyEvidence, hasOpposingReports, type Judgment } from "@/lib/stage";
 import type { Stage } from "@/lib/stage-labels";
-import { DisputeForm, EvidenceForm, FollowButton } from "./claim-actions";
+import { DisputeForm, EvidenceForm, FollowButton, UnfollowButton } from "./claim-actions";
+import { SecretLine } from "./titles/secret-line";
+import { logActivity } from "@/lib/titles/client";
 import { CorrectionCard, type CorrectionSource } from "./correction-card";
 import { DemoPanel } from "./demo-panel";
 import { InstantCheck } from "./instant-check";
@@ -182,6 +184,11 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
       });
   }, [id, version]);
 
+  // 소문을 연 시각을 서버가 확인한다 (새벽이면 숨은 칭호 올빼미)
+  useEffect(() => {
+    logActivity("claim_view", id);
+  }, [id]);
+
   if (state.status === "loading") return <Notice>소문을 나누고 이미 나온 기사를 찾는 중이에요</Notice>;
   if (state.status === "missing") return <Notice>게시물을 찾을 수 없어요.</Notice>;
   if (state.status === "error") {
@@ -305,8 +312,11 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
         <section className="space-y-3">
           <EvidenceForm claimId={id} onAdded={reload} />
           <DisputeForm claimId={id} />
+          {!view.isSample && <UnfollowButton claimId={id} onUnfollowed={reload} />}
         </section>
       )}
+
+      <SecretLine id="wildfire" text="마침내 들불처럼 번졌다" />
     </div>
   );
 }

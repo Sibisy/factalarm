@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { JoinSchool } from "@/components/join-school";
 import { getSchoolByCode } from "@/lib/school-server";
 
-type Props = { params: Promise<{ code: string }> };
+type Props = { params: Promise<{ code: string }>; searchParams: Promise<{ from?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
@@ -17,8 +17,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function JoinPage({ params }: Props) {
+export default async function JoinPage({ params, searchParams }: Props) {
   const { code } = await params;
+  const { from } = await searchParams;
   const school = await getSchoolByCode(code).catch(() => null);
-  return <JoinSchool school={school} />;
+  return <JoinSchool school={school} inviter={typeof from === "string" ? from.slice(0, 8) : null} />;
 }

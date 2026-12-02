@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { ACCOUNT_CHANGED } from "@/lib/account";
+import { TITLES_CHANGED } from "@/lib/titles/client";
+import { TitleBadge } from "./titles/title-badge";
 import {
   getHeaderLabel,
   getServerHeaderLabel,
@@ -23,7 +25,11 @@ export function HeaderAccount() {
       refreshHeaderLabel();
     };
     window.addEventListener(ACCOUNT_CHANGED, refresh);
-    return () => window.removeEventListener(ACCOUNT_CHANGED, refresh);
+    window.addEventListener(TITLES_CHANGED, refresh);
+    return () => {
+      window.removeEventListener(ACCOUNT_CHANGED, refresh);
+      window.removeEventListener(TITLES_CHANGED, refresh);
+    };
   }, []);
 
   if (state === undefined) return null;
@@ -37,6 +43,11 @@ export function HeaderAccount() {
             className="rounded-lg bg-slate-900 px-2 py-1 text-xs font-semibold text-white active:bg-slate-700"
           >
             관리자
+          </Link>
+        )}
+        {state.title && (
+          <Link href="/titles" className="min-w-0 max-w-[6.5rem] shrink active:opacity-70">
+            <TitleBadge title={state.title} />
           </Link>
         )}
         <Link

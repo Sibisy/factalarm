@@ -394,7 +394,8 @@ export async function checkClaim(
   ].filter((message) => message !== null);
 
   for (const message of messages) {
-    await sendPushToFollowers(claimId, message).catch((error) => {
+    const activity = message === WEEK_NOTICE_MESSAGE ? undefined : "result_push";
+    await sendPushToFollowers(claimId, message, activity).catch((error) => {
       console.error("푸시 알림 실패", error);
     });
   }
