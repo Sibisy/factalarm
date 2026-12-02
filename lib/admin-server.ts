@@ -8,28 +8,38 @@ import { createUserClient } from "./supabase/server";
 
 // 관리자 화면용 서버 코드. 모든 함수는 requireAdmin을 통과한 요청에서만 부른다.
 
-export async function getAdminUser(): Promise<{ id: string; username: string | null } | null> {
+export type AdminRole = "super" | "general" | "sub";
+
+export async function getAdminUser(): Promise<AdminUser | null> {
   const { data: auth } = await (await createUserClient()).auth.getUser();
   if (!auth.user) return null;
 
   // 두 가지를 동시에 물어봐서 기다리는 시간을 줄인다.
   const admin = createAdminClient();
   const [{ data, error }, { data: account }] = await Promise.all([
-    admin.from("admin_users").select("auth_user_id").eq("auth_user_id", auth.user.id).maybeSingle(),
+    admin.from("admin_users").select("auth_user_id, role").eq("auth_user_id", auth.user.id).maybeSingle(),
     admin.from("profile_accounts").select("username").eq("credential_user_id", auth.user.id).maybeSingle(),
   ]);
   if (error) throw error;
   if (!data) return null;
 
-  return { id: auth.user.id, username: account?.username ?? null };
+  const role = z.enum(["super", "general", "sub"]).catch("sub").parse((data as { role?: unknown }).role);
+  return { id: auth.user.id, username: account?.username ?? null, role };
 }
 
-export type AdminUser = { id: string; username: string | null };
+export type AdminUser = { id: string; username: string | null; role: AdminRole };
 
 // 관리자가 아니면 오류 응답을, 맞으면 관리자 정보를 돌려준다.
 export async function requireAdmin(): Promise<AdminUser | NextResponse> {
   const user = await getAdminUser().catch(() => null);
   return user ?? NextResponse.json({ error: "forbidden" }, { status: 403 });
+}
+
+// 최고 관리자만 할 수 있는 일 (칭호 관리, 관리자 임명)
+export async function requireSuperAdmin(): Promise<AdminUser | NextResponse> {
+  const user = await requireAdmin();
+  if (user instanceof NextResponse) return user;
+  return user.role === "super" ? user : NextResponse.json({ error: "super_only" }, { status: 403 });
 }
 
 // 관리자가 한 일을 남긴다. 기록이 실패해도 본래 작업은 막지 않는다.
@@ -298,6 +308,7 @@ const memberRowSchema = z.object({
 });
 
 export type AdminMember = {
+  profileId: string;
   username: string;
   nickname: string | null;
   schoolCode: string | null;
@@ -334,6 +345,7 @@ export async function listMembers(): Promise<AdminMember[]> {
   const pushUsers = new Set(pushes.map(({ user_id }) => user_id));
 
   return rows.map(({ username, created_at, profile }) => ({
+    profileId: profile.id,
     username,
     nickname: profile.nickname,
     schoolCode: profile.school_code,

@@ -13,6 +13,7 @@ import { AdminActions } from "./admin-actions";
 import { AdminClaims } from "./admin-claims";
 import { AdminDisputes } from "./admin-disputes";
 import { AdminHome } from "./admin-home";
+import { AdminTitles } from "./admin-titles";
 import { AdminMembers } from "./admin-members";
 import type { ClaimFilter, MemberFilter, NavTarget } from "./admin-nav";
 import { AdminNotice } from "./admin-notice";
@@ -28,15 +29,18 @@ const TABS = [
   { key: "claims", group: "운영", label: "소문 관리", description: "부적절한 소문을 숨기거나, 테스트로 표시하거나, 지금 바로 다시 검색해요." },
   { key: "notice", group: "운영", label: "공지", description: "홈 화면 맨 위에 보여줄 공지를 쓰고 내려요." },
   { key: "members", group: "사람·기록", label: "회원", description: "가입한 회원 명단이에요. 아이디·닉네임·학교 코드만 보관해요." },
+  { key: "titles", group: "사람·기록", label: "칭호 관리", description: "칭호를 고르면 사람들이, 사람을 고르면 칭호가 나와요. 골라서 주거나 빼앗아요. 최고 관리자만 쓸 수 있어요." },
   { key: "actions", group: "사람·기록", label: "활동 기록", description: "관리자가 무엇을 했는지 모두 남겨요. 화면에서는 지울 수 없어요." },
 ] as const;
 
 type Tab = (typeof TABS)[number]["key"];
-type Me = { admin: boolean; username: string | null };
+type Me = { admin: boolean; username: string | null; role?: "super" | "general" | "sub" | null };
 
 async function fetchMe(): Promise<Me> {
   const response = await fetch("/api/admin/me", { cache: "no-store" });
-  return z.object({ admin: z.boolean(), username: z.string().nullable() }).parse(await response.json());
+  return z
+    .object({ admin: z.boolean(), username: z.string().nullable(), role: z.enum(["super", "general", "sub"]).nullable().optional() })
+    .parse(await response.json());
 }
 
 async function fetchOpenDisputes(): Promise<number> {
@@ -235,6 +239,7 @@ export function AdminApp() {
             )}
             {tab === "notice" && <AdminNotice />}
             {tab === "actions" && <AdminActions />}
+            {tab === "titles" && <AdminTitles isSuper={me.role === "super"} />}
           </div>
         </main>
       </div>

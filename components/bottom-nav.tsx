@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const items = [
   { href: "/", label: "내 기록" },
   { href: "/school", label: "우리 학교" },
+  { href: "/ranking", label: "랭킹" },
   { href: "/settings", label: "설정" },
 ];
 
@@ -13,7 +14,7 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="sticky bottom-0 z-30 grid grid-cols-3 border-t border-slate-100 bg-white">
+    <nav className="sticky bottom-0 z-30 grid grid-cols-4 border-t border-slate-100 bg-white">
       {items.map(({ href, label }) => (
         <Link
           key={href}
