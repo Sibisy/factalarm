@@ -185,8 +185,28 @@ function StickerEmblem({ tier }: { tier: Tier }) {
 }
 
 // ───────── 관리자 (두 시안 공통, 외곽선만 다름) ─────────
+// 크리스탈 관리자: 남색 수정 + 금 테두리, 위에 작은 금 보석 개수로 단계
+const ADMIN_FACET = ["#4a68b0", "#2f4a8c", "#1d3166", "#122147"];
+function AdminFacet({ rank }: { rank: 1 | 2 | 3 }) {
+  const gold = "#f5c542";
+  const xs = rank === 3 ? [22, 32, 42] : rank === 2 ? [27, 37] : [32];
+  return (
+    <>
+      <g transform="translate(32 37) scale(0.82) translate(-32 -32)">
+        <Blades c={GOLD_FACET} edge="#8a6410" d1="M19 24 L2 30 L13 30 Z" d2="M19 36 L2 30 L13 30 Z" />
+        <Kite c={ADMIN_FACET} edge={gold} />
+        <path d={poly([32, 18], [28, 30], [32, 42], [36, 30])} fill={gold} opacity="0.9" />
+      </g>
+      {xs.map((x) => (
+        <path key={x} d={poly([x, 1.5], [x + 3.6, 6], [x, 10.5], [x - 3.6, 6])} fill={gold} stroke="#8a6410" strokeWidth="0.8" />
+      ))}
+    </>
+  );
+}
+
 function AdminEmblem({ rank, look }: { rank: 1 | 2 | 3; look: EmblemLook }) {
-  const sticker = look === "sticker";
+  if (look === "facet") return <AdminFacet rank={rank} />;
+  const sticker = true;
   const ys = rank === 3 ? [18, 27, 36] : rank === 2 ? [22, 31] : [27];
   return (
     <>
