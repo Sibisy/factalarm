@@ -51,3 +51,106 @@ h1,
 h2 {
   letter-spacing: -0.02em;
 }
+
+/* ───────── 칭호 등급 디자인 (docs/TITLES.md) ───────── */
+
+/* 등급 문양 (육각형 메달) */
+.tier-emblem {
+  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  background-size: 200% 200%;
+}
+.tier-emblem-bronze { background-image: linear-gradient(135deg, #f0bb8a 0%, #c27a42 55%, #8f5127 100%); }
+.tier-emblem-silver { background-image: linear-gradient(135deg, #f7f9fb 0%, #c3cbd4 50%, #8994a1 100%); }
+.tier-emblem-gold { background-image: linear-gradient(135deg, #fff1b8 0%, #f6c53d 50%, #c98a00 100%); }
+.tier-emblem-platinum {
+  background-image: linear-gradient(120deg, #e3fffb 0%, #6fd8cf 30%, #2f9fb0 55%, #b6f1ff 75%, #2f9fb0 100%);
+  animation: tier-flow 4s linear infinite;
+}
+.tier-emblem-diamond {
+  background-image: linear-gradient(115deg, #7dd3fc, #c4b5fd, #f9a8d4, #fde68a, #86efac, #7dd3fc);
+  animation: tier-flow 3s linear infinite;
+}
+.tier-emblem-special { background-image: linear-gradient(135deg, #2b2f38 0%, #0b0d12 100%); }
+.tier-emblem-admin { background-image: linear-gradient(135deg, #3a4d7a 0%, #16213d 100%); }
+
+/* 칭호 뱃지 (이름이 들어가는 작은 칩) */
+.tier-chip { border: 1px solid transparent; }
+.tier-chip-bronze { background: #fbf1e8; color: #8a4b1f; border-color: #eccbab; }
+.tier-chip-silver { background: #f3f5f8; color: #4e5968; border-color: #d3d9e0; }
+.tier-chip-gold { background: #fff7d6; color: #8f5d00; border-color: #f2d36e; }
+.tier-chip-platinum {
+  color: #0f6f78;
+  background:
+    linear-gradient(#ecfcfa, #ecfcfa) padding-box,
+    linear-gradient(120deg, #9ee8e0, #2f9fb0, #b6f1ff, #2f9fb0, #9ee8e0) border-box;
+  background-size: 100% 100%, 200% 200%;
+  animation: tier-flow-border 4s linear infinite;
+}
+.tier-chip-diamond {
+  color: #4338ca;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(115deg, #7dd3fc, #c4b5fd, #f9a8d4, #fde68a, #86efac, #7dd3fc) border-box;
+  background-size: 100% 100%, 200% 200%;
+  border-width: 1.5px;
+  animation: tier-flow-border 3s linear infinite;
+}
+.tier-chip-special { background: #12151b; color: #f5c542; border-color: #b8902a; }
+.tier-chip-admin { background: #1b2a4a; color: #ffffff; border-color: #1b2a4a; }
+
+@keyframes tier-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes tier-flow-border {
+  0% { background-position: 0 0, 0% 50%; }
+  100% { background-position: 0 0, 200% 50%; }
+}
+
+/* 새 칭호 알림 */
+@keyframes title-toast-in {
+  0% { transform: translate(-50%, -130%); }
+  70% { transform: translate(-50%, 6%); }
+  100% { transform: translate(-50%, 0); }
+}
+@keyframes title-toast-out {
+  to { transform: translate(-50%, -130%); opacity: 0; }
+}
+.title-toast { animation: title-toast-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.title-toast[data-leaving="true"] { animation: title-toast-out 320ms ease-in both; }
+
+/* 실버 이상: 빛이 한 번 지나감 */
+@keyframes title-shine {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(320%) skewX(-20deg); }
+}
+.title-shine { animation: title-shine 1100ms 350ms ease-out both; }
+
+/* 골드 이상: 반짝이 가루 */
+@keyframes title-sparkle {
+  0% { opacity: 0; transform: translateY(4px) scale(0.4); }
+  30% { opacity: 1; transform: translateY(-6px) scale(1); }
+  100% { opacity: 0; transform: translateY(-18px) scale(0.6); }
+}
+.title-sparkle { animation: title-sparkle 1400ms ease-out both; }
+
+/* 플래티넘 이상: 화면 가장자리가 잠깐 빛남 */
+@keyframes title-edge {
+  0%, 100% { opacity: 0; }
+  30% { opacity: 1; }
+}
+.title-edge { animation: title-edge 1600ms 200ms ease-out both; }
+
+/* 특별: 화면이 잠깐 어두워짐 */
+@keyframes title-dim {
+  0% { opacity: 0; }
+  15%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.title-dim { animation: title-dim var(--dim-duration, 5s) ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tier-emblem-platinum, .tier-emblem-diamond, .tier-chip-platinum, .tier-chip-diamond,
+  .title-shine, .title-sparkle, .title-edge { animation: none; }
+  .title-toast, .title-toast[data-leaving="true"] { animation-duration: 1ms; }
+}
