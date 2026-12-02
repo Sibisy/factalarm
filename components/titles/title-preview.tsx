@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TIER_LABEL, showsToast } from "@/lib/titles/tiers";
 import { TitleBadge, TitleBadges, TitleEmblem, type EmblemLook, type TitleView } from "./title-badge";
 import { TitleToast } from "./title-toast";
+import { GEM_SHAPES, ShapeGem } from "./shape-gem";
 import { RepresentativeCard } from "./profile-titles";
 
 // 등급마다 하나씩 보여줄 칭호 (docs/TITLES.md)
@@ -61,6 +62,20 @@ export function TitlePreview() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="space-y-3 rounded-2xl bg-white p-4">
+        <h2 className="text-[16px] font-bold text-slate-900">대칭 보석 모양 시안</h2>
+        {GEM_SHAPES.map((s) => (
+          <div key={s.value}>
+            <p className="mb-1 text-[12px] font-semibold text-slate-400">{s.label}</p>
+            <div className="grid grid-cols-6 gap-1">
+              {SAMPLES.map((t) => (
+                <ShapeGem key={t.id} tier={t.tier} shape={s.value} size={48} />
+              ))}
+            </div>
+          </div>
+        ))}
       </section>
 
       <section className="space-y-2">
