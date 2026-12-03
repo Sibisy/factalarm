@@ -148,7 +148,8 @@ export function TitleCodex() {
               </span>
             </div>
             {note && <p className="mb-2 text-[12px] text-slate-400">{note}</p>}
-            <ul className="space-y-1.5">
+            {/* 넓은 화면에서는 2칸 격자. 펼친 칸 옆이 같이 늘어나지 않게 items-start */}
+            <ul className="grid gap-1.5 lg:grid-cols-2 lg:items-start">
               {entries.map((entry) => (
                 <CodexRow
                   key={entry.id}
