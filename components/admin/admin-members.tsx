@@ -1,12 +1,80 @@
 "use client";
 
+import { useState } from "react";
+import { z } from "zod";
+import { ADMIN_ROLES, lockMessage, ROLE_LABEL, type AdminRole } from "@/lib/admin-roles";
 import type { AdminMember } from "@/lib/admin-server";
 import { formatDate } from "@/lib/format";
+import { LockIcon } from "./admin-lock";
 import type { MemberFilter } from "./admin-nav";
 import { Loading, useAdminData } from "./use-admin-data";
 
-export function AdminMembers({ filter, onClearFilter }: { filter?: MemberFilter; onClearFilter: () => void }) {
-  const { state } = useAdminData<AdminMember[]>("/api/admin/members");
+const ROLE_BADGE: Record<AdminRole, string> = {
+  super: "bg-blue-700 text-white",
+  general: "bg-blue-100 text-blue-800",
+  sub: "bg-slate-200 text-slate-700",
+};
+
+async function postRole(profileId: string, role: AdminRole | null): Promise<string | null> {
+  const response = await fetch(`/api/admin/members/${profileId}/role`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ role }),
+  });
+  if (response.ok) return null;
+  const parsed = z.object({ message: z.string() }).safeParse(await response.json().catch(() => null));
+  return parsed.success ? parsed.data.message : "바꾸지 못했어요. 조금 있다가 다시 해 주세요.";
+}
+
+// 관리자 단계 고르기 (최고 관리자만). 바꾸면 관리자 칭호도 단계에 맞춰 바뀐다.
+function RolePicker({ member, onChanged }: { member: AdminMember; onChanged: (message: string) => void }) {
+  const [working, setWorking] = useState(false);
+
+  async function change(value: string) {
+    const role = value === "none" ? null : z.enum(ADMIN_ROLES).parse(value);
+    if (role === member.role) return;
+    setWorking(true);
+    const error = await postRole(member.profileId, role);
+    setWorking(false);
+    onChanged(
+      error ?? (role ? `${member.username}님을 ${ROLE_LABEL[role]}로 바꿨어요. 칭호도 같이 바뀌어요.` : `${member.username}님의 관리자를 해제했어요.`),
+    );
+  }
+
+  return (
+    <select
+      aria-label={`${member.username} 관리자 단계`}
+      value={member.role ?? "none"}
+      disabled={working}
+      onChange={(event) => change(event.target.value)}
+      className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-semibold text-slate-700 disabled:opacity-50"
+    >
+      <option value="none">관리자 아님</option>
+      {ADMIN_ROLES.map((role) => (
+        <option key={role} value={role}>
+          {ROLE_LABEL[role]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function RoleBadge({ role }: { role: AdminRole | null }) {
+  if (!role) return <span className="text-slate-400">아님</span>;
+  return <span className={`rounded-md px-2 py-0.5 text-[12px] font-semibold ${ROLE_BADGE[role]}`}>{ROLE_LABEL[role]}</span>;
+}
+
+export function AdminMembers({
+  isSuper,
+  filter,
+  onClearFilter,
+}: {
+  isSuper: boolean;
+  filter?: MemberFilter;
+  onClearFilter: () => void;
+}) {
+  const { state, reload } = useAdminData<AdminMember[]>("/api/admin/members");
+  const [message, setMessage] = useState<string | null>(null);
   if (state.status !== "ready") return <Loading state={state} />;
   const members = state.data.filter(
     (member) =>
@@ -27,11 +95,21 @@ export function AdminMembers({ filter, onClearFilter }: { filter?: MemberFilter;
         {filter?.school || filter?.push ? `${members.length}명` : `가입한 회원 ${members.length}명`}
         <span className="ml-2 font-normal text-slate-500">가입하지 않고 쓰는 사람은 명단에 없어요.</span>
       </p>
+      <p className="flex items-center gap-1.5 text-[13px] text-slate-500">
+        {isSuper ? (
+          "관리자 칸에서 단계를 바꾸면 관리자 칭호도 같이 바뀌고, 그 사람에게 임명 알림이 가요."
+        ) : (
+          <>
+            <LockIcon /> 관리자 임명은 {lockMessage("super")}
+          </>
+        )}
+      </p>
+      {message && <p className="rounded-xl bg-white px-4 py-3 text-[14px] text-slate-700">{message}</p>}
       {members.length === 0 ? (
         <p className="rounded-xl bg-white px-4 py-3 text-[14px] text-slate-600">해당하는 회원이 없어요.</p>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-          <table className="w-full min-w-[36rem] text-left text-[13px]">
+          <table className="w-full min-w-[42rem] text-left text-[13px]">
             <thead className="bg-slate-50 text-[12px] text-slate-500">
               <tr>
                 <th className="px-4 py-2.5 font-semibold">아이디</th>
@@ -39,6 +117,7 @@ export function AdminMembers({ filter, onClearFilter }: { filter?: MemberFilter;
                 <th className="px-3 py-2.5 font-semibold">학교 코드</th>
                 <th className="px-3 py-2.5 font-semibold">가입일</th>
                 <th className="px-3 py-2.5 font-semibold">알림</th>
+                <th className="px-3 py-2.5 font-semibold">관리자</th>
                 <th className="px-4 py-2.5 text-right font-semibold">궁금해요</th>
               </tr>
             </thead>
@@ -50,6 +129,19 @@ export function AdminMembers({ filter, onClearFilter }: { filter?: MemberFilter;
                   <td className="px-3 py-3">{member.schoolCode ?? <span className="text-slate-400">없음</span>}</td>
                   <td className="px-3 py-3 whitespace-nowrap">{formatDate(member.joinedAt)}</td>
                   <td className="px-3 py-3">{member.pushEnabled ? "켬" : <span className="text-slate-400">꺼짐</span>}</td>
+                  <td className="px-3 py-3">
+                    {isSuper ? (
+                      <RolePicker
+                        member={member}
+                        onChanged={(text) => {
+                          setMessage(text);
+                          reload();
+                        }}
+                      />
+                    ) : (
+                      <RoleBadge role={member.role} />
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-right">{member.follows}</td>
                 </tr>
               ))}

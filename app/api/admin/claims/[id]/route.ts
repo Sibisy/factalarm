@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { logAdminAction, requireAdmin, setClaimHidden, setClaimTest } from "@/lib/admin-server";
+import { logAdminAction, requireRole, setClaimHidden, setClaimTest } from "@/lib/admin-server";
 
 const bodySchema = z.union([z.object({ hidden: z.boolean() }), z.object({ isTest: z.boolean() })]);
 
+// 소문 숨기기·테스트 표시: 일반 관리자 이상
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await requireAdmin();
+  const user = await requireRole("general");
   if (user instanceof NextResponse) return user;
   const { id } = await params;
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));

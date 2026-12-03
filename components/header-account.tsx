@@ -44,6 +44,9 @@ export function HeaderAccount() {
   if (state === undefined) return null;
 
   if (state) {
+    // 관리자 칭호가 있으면 그걸 먼저 보여주고, 대표 칭호도 있으면 "+1"로 줄인다 (자리가 좁아서)
+    const shown = state.adminTitle ?? state.title ?? null;
+    const more = !!state.adminTitle && !!state.title;
     return (
       <>
         {state.admin && (
@@ -58,14 +61,17 @@ export function HeaderAccount() {
         <Link
           href="/profile"
           className={`flex min-w-0 max-w-[9.5rem] items-center gap-1.5 rounded-lg bg-blue-50 pr-1.5 pl-2 text-blue-700 outline-none focus-visible:ring-2 focus-visible:ring-blue-400 active:bg-blue-100 ${
-            state.title ? "py-0.5" : "py-1 pl-2.5"
+            shown ? "py-0.5" : "py-1 pl-2.5"
           }`}
         >
-          {state.title && <TitleEmblem tier={state.title.tier} name={state.title.name} size={20} />}
+          {shown && <TitleEmblem tier={shown.tier} name={shown.name} size={20} />}
           <span className="flex min-w-0 flex-col">
-            {state.title && (
-              <span className="truncate text-[10.5px] leading-[13px] font-bold" style={{ color: TIER_ACCENT[state.title.tier] }}>
-                {state.title.name}
+            {shown && (
+              <span className="flex min-w-0 items-center gap-1 text-[10.5px] leading-[13px] font-bold">
+                <span className="truncate" style={{ color: TIER_ACCENT[shown.tier] }}>
+                  {shown.name}
+                </span>
+                {more && <span className="shrink-0 rounded bg-blue-100 px-1 text-[9.5px] text-blue-700">+1</span>}
               </span>
             )}
             <span className="truncate text-[13px] leading-[17px] font-semibold">{state.name}님</span>

@@ -9,6 +9,8 @@ import { formatDate } from "@/lib/format";
 import { StageBadge } from "../stage-badge";
 import type { ClaimFilter } from "./admin-nav";
 import { adminPost, Loading, useAdminData } from "./use-admin-data";
+import { lockMessage } from "@/lib/admin-roles";
+import { LockIcon } from "./admin-lock";
 
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
   CATEGORIES.map(({ value, label }) => [value, label]),
@@ -17,7 +19,16 @@ const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
 const SMALL_BUTTON =
   "h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50";
 
-export function AdminClaims({ filter, onClearFilter }: { filter?: ClaimFilter; onClearFilter: () => void }) {
+// canModerate: 숨기기·테스트 표시는 일반 관리자 이상 (서브 관리자는 자물쇠)
+export function AdminClaims({
+  canModerate,
+  filter,
+  onClearFilter,
+}: {
+  canModerate: boolean;
+  filter?: ClaimFilter;
+  onClearFilter: () => void;
+}) {
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
   const { state, reload } = useAdminData<AdminClaim[]>(`/api/admin/claims?q=${encodeURIComponent(search)}`);
@@ -44,7 +55,8 @@ export function AdminClaims({ filter, onClearFilter }: { filter?: ClaimFilter; o
     <div className="flex gap-1.5">
       <button
         type="button"
-        disabled={working === claim.id}
+        disabled={working === claim.id || !canModerate}
+        title={canModerate ? undefined : lockMessage("general")}
         onClick={() =>
           run(
             claim.id,
@@ -54,11 +66,13 @@ export function AdminClaims({ filter, onClearFilter }: { filter?: ClaimFilter; o
         }
         className={SMALL_BUTTON}
       >
+        {!canModerate && <LockIcon className="mr-1 h-3 w-3" />}
         {claim.hidden ? "보이기" : "숨기기"}
       </button>
       <button
         type="button"
-        disabled={working === claim.id}
+        disabled={working === claim.id || !canModerate}
+        title={canModerate ? undefined : lockMessage("general")}
         onClick={() =>
           run(
             claim.id,
@@ -68,6 +82,7 @@ export function AdminClaims({ filter, onClearFilter }: { filter?: ClaimFilter; o
         }
         className={SMALL_BUTTON}
       >
+        {!canModerate && <LockIcon className="mr-1 h-3 w-3" />}
         {claim.is_test ? "실제로" : "테스트"}
       </button>
       <button

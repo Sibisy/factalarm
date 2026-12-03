@@ -14,6 +14,8 @@ import { AdminClaims } from "./admin-claims";
 import { AdminDisputes } from "./admin-disputes";
 import { AdminHome } from "./admin-home";
 import { AdminTitles } from "./admin-titles";
+import { hasRole, type AdminRole } from "@/lib/admin-roles";
+import { LockedPanel, LockIcon } from "./admin-lock";
 import { AdminMembers } from "./admin-members";
 import type { ClaimFilter, MemberFilter, NavTarget } from "./admin-nav";
 import { AdminNotice } from "./admin-notice";
@@ -34,6 +36,9 @@ const TABS = [
 ] as const;
 
 type Tab = (typeof TABS)[number]["key"];
+
+// 단계가 모자라면 자물쇠를 보여주는 메뉴 (권한 표: docs/TITLES.md)
+const TAB_MIN: Partial<Record<Tab, AdminRole>> = { notice: "general", titles: "super" };
 type Me = { admin: boolean; username: string | null; role?: "super" | "general" | "sub" | null };
 
 async function fetchMe(): Promise<Me> {
@@ -105,6 +110,12 @@ export function AdminApp() {
   if (!me.admin) return <AdminLogin onLoggedIn={setMe} />;
 
   const current = TABS.find(({ key }) => key === tab) ?? TABS[0];
+  const role = me.role ?? null;
+  const isLocked = (key: Tab) => {
+    const min = TAB_MIN[key];
+    return !!min && !hasRole(role, min);
+  };
+  const lockedMin = isLocked(tab) ? TAB_MIN[tab] : undefined;
   const goHome = () => openTab("home");
   const refresh = () => {
     setRefreshKey((value) => value + 1);
@@ -133,6 +144,7 @@ export function AdminApp() {
                     active={tab === key}
                     onClick={() => openTab(key)}
                     badge={key === "disputes" ? openDisputes : 0}
+                    locked={isLocked(key)}
                   >
                     {label}
                   </NavItem>
@@ -184,7 +196,14 @@ export function AdminApp() {
           </div>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-2" aria-label="관리자 메뉴">
             {TABS.map(({ key, label }) => (
-              <NavItem key={key} active={tab === key} onClick={() => openTab(key)} badge={key === "disputes" ? openDisputes : 0} compact>
+              <NavItem
+                key={key}
+                active={tab === key}
+                onClick={() => openTab(key)}
+                badge={key === "disputes" ? openDisputes : 0}
+                locked={isLocked(key)}
+                compact
+              >
                 {label}
               </NavItem>
             ))}
@@ -224,22 +243,24 @@ export function AdminApp() {
                 <p className="mt-1 mb-6 text-[14px] text-slate-500">{current.description}</p>
               </>
             )}
+            {lockedMin && <LockedPanel min={lockedMin} />}
             {tab === "home" && <AdminHome username={me.username} onNavigate={navigate} />}
             {tab === "stats" && <AdminStatsView onNavigate={navigate} />}
             {tab === "disputes" && <AdminDisputes />}
             {tab === "claims" && (
               <AdminClaims
                 key={claimFilter?.label ?? "all"}
+                canModerate={hasRole(role, "general")}
                 filter={claimFilter}
                 onClearFilter={() => setClaimFilter(undefined)}
               />
             )}
             {tab === "members" && (
-              <AdminMembers filter={memberFilter} onClearFilter={() => setMemberFilter(undefined)} />
+              <AdminMembers isSuper={role === "super"} filter={memberFilter} onClearFilter={() => setMemberFilter(undefined)} />
             )}
-            {tab === "notice" && <AdminNotice />}
+            {tab === "notice" && !lockedMin && <AdminNotice />}
             {tab === "actions" && <AdminActions />}
-            {tab === "titles" && <AdminTitles isSuper={me.role === "super"} />}
+            {tab === "titles" && !lockedMin && <AdminTitles isSuper={role === "super"} />}
           </div>
         </main>
       </div>
@@ -256,12 +277,14 @@ function NavItem({
   onClick,
   badge,
   compact,
+  locked,
   children,
 }: {
   active: boolean;
   onClick: () => void;
   badge: number;
   compact?: boolean;
+  locked?: boolean;
   children: string;
 }) {
   return (
@@ -273,7 +296,14 @@ function NavItem({
         compact ? "h-9" : "h-10 w-full"
       } ${active ? "bg-blue-600 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
     >
-      {children}
+      <span className="flex items-center gap-1.5">
+        {children}
+        {locked && (
+          <span className={active ? "text-white/70" : "text-slate-500"}>
+            <LockIcon />
+          </span>
+        )}
+      </span>
       {badge > 0 && (
         <span className="rounded-full bg-red-500 px-1.5 text-[11px] leading-5 font-bold text-white">{badge}</span>
       )}

@@ -18,6 +18,7 @@ import {
 } from "./stats";
 import { toPublic, type PublicTitle } from "./public";
 import { myGlobalRank } from "./ranking";
+import { ADMIN_TITLE_IDS } from "../admin-roles";
 import { countSameDirection } from "../judgment";
 import { judgmentStatsRows } from "../judgment-server";
 import type { TitleTier } from "./tiers";
@@ -450,7 +451,9 @@ export async function getCodex(profileId: string): Promise<Codex> {
   const stats = await gatherStats(profileId);
   const ownedSet = new Set(owned.keys());
 
-  const entries: CodexEntry[] = TITLES.map((title) => {
+  // 관리자 칭호는 도감에 넣지 않는다
+  const listed = TITLES.filter((title) => title.tier !== "admin");
+  const entries: CodexEntry[] = listed.map((title) => {
     const isOwned = owned.has(title.id);
     const secret = !isOwned && (title.hidden || title.tier === "diamond" || title.id === "last-chapter");
     // 마스터 칭호는 이름은 보여주고 설명만 가린다 (마지막 장은 이름까지 가림)
@@ -471,8 +474,8 @@ export async function getCodex(profileId: string): Promise<Codex> {
   return {
     entries,
     equipped: (profileRes.data as { title_main: string | null }).title_main,
-    total: TITLES.length,
-    ownedCount: owned.size,
+    total: listed.length,
+    ownedCount: listed.filter((title) => owned.has(title.id)).length,
   };
 }
 
@@ -486,6 +489,14 @@ export async function getEquipped(profileId: string): Promise<PublicTitle | null
     .single();
   if (error) throw error;
   const id = (data as { title_main: string | null }).title_main;
+  const title = id ? TITLE_BY_ID.get(id) : undefined;
+  return title ? toPublic(title) : null;
+}
+
+// 가진 관리자 칭호 중 가장 높은 것 (머리글에 대표 칭호와 같이 보여준다)
+export async function getAdminTitle(profileId: string): Promise<PublicTitle | null> {
+  const owned = await ownedTitles(profileId);
+  const id = ADMIN_TITLE_IDS.find((titleId) => owned.has(titleId));
   const title = id ? TITLE_BY_ID.get(id) : undefined;
   return title ? toPublic(title) : null;
 }

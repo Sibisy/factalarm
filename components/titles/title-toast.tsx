@@ -34,8 +34,45 @@ const HIDDEN_SWEEP: "wave" | "line" = "line";
 // 새 칭호 알림. 다이아·마스터는 화면 가운데 연출, 나머지는 위에서 내려오는 알림.
 // 누르면 칭호 도감의 그 칭호로 간다.
 export function TitleToast(props: { title: TitleView; href: string; onDone: () => void; look?: EmblemLook }) {
+  if (props.title.tier === "admin") return <AdminToast {...props} />;
   if (props.title.tier === "diamond" || props.title.tier === "special") return <TitleReveal {...props} />;
   return <TopToast {...props} />;
+}
+
+// 관리자 칭호: 거창한 효과 없이 "○○ 관리자로 임명됐어요"만 잠깐 보여준다
+const ADMIN_TOAST_DURATION = 3600;
+
+function AdminToast({ title, href, onDone, look = "facet" }: { title: TitleView; href: string; onDone: () => void; look?: EmblemLook }) {
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    const leave = setTimeout(() => setLeaving(true), ADMIN_TOAST_DURATION);
+    const done = setTimeout(onDone, ADMIN_TOAST_DURATION + 320);
+    return () => {
+      clearTimeout(leave);
+      clearTimeout(done);
+    };
+    // 알림 하나당 한 번만 돈다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <Link
+      href={href}
+      onClick={onDone}
+      data-leaving={leaving}
+      role="status"
+      className="title-toast fixed top-3 left-1/2 z-50 flex w-[min(92vw,380px)] items-center gap-3 overflow-hidden rounded-2xl bg-white p-3 shadow-[0_10px_30px_rgba(0,0,0,0.18)] ring-1 ring-black/5"
+    >
+      <TitleEmblem tier="admin" name={title.name} look={look} size={40} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] leading-4 font-semibold" style={{ color: TIER_ACCENT.admin }}>
+          관리자 임명
+        </span>
+        <span className="block truncate text-[15px] leading-6 font-bold text-slate-900">{title.name}로 임명됐어요</span>
+      </span>
+    </Link>
+  );
 }
 
 function TopToast({

@@ -33,7 +33,7 @@ export async function POST(request: Request, { params }: Props) {
   const total: GrantResult = { done: 0, skipped: [] };
   for (const titleId of titleIds) {
     const title = TITLE_BY_ID.get(titleId);
-    if (!title || title.tier === "admin") continue;
+    if (!title) continue;
     const result = action === "grant" ? await grantTitle(user, titleId, [profileId]) : await revokeTitle(user, titleId, [profileId], action);
     total.done += result.done;
     total.skipped.push(...result.skipped.map((s) => ({ ...s, reason: `${title.name}: ${s.reason}` })));

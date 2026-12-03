@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSettings, logAdminAction, noticeSchema, requireAdmin, setSetting } from "@/lib/admin-server";
+import { getSettings, logAdminAction, noticeSchema, requireAdmin, requireRole, setSetting } from "@/lib/admin-server";
 
 export async function GET() {
   const user = await requireAdmin();
@@ -23,6 +23,9 @@ export async function POST(request: Request) {
     await setSetting("stats_since", new Date(parsed.data.statsSince).toISOString());
     await logAdminAction(user, "stats_since", null, { value: parsed.data.statsSince });
   } else {
+    // 공지 쓰기: 일반 관리자 이상
+    const allowed = await requireRole("general");
+    if (allowed instanceof NextResponse) return allowed;
     await setSetting("notice", parsed.data.notice);
     await logAdminAction(user, "notice", null, { value: parsed.data.notice });
   }

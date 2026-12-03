@@ -1,6 +1,7 @@
 // 칭호 목록과 조건 (docs/TITLES.md). 순수 데이터 + 순수 함수.
 // 숨은 칭호 이름이 새지 않게 이 파일은 서버(API)에서만 쓴다. 화면에는 API가 가린 목록을 보낸다.
 
+import { ADMIN_ROLES, ADMIN_TITLE_ID, ROLE_LABEL } from "../admin-roles";
 import type { TitleTier } from "./tiers";
 
 // 칭호 조건을 계산하는 데 필요한 숫자들 (lib/titles/server.ts가 DB에서 모은다)
@@ -236,6 +237,18 @@ export const TITLES: TitleDef[] = [
       return have === all;
     },
   },
+
+  // ───── 관리자 (도감에는 안 나옴) ─────
+  // 관리자로 임명하거나 단계를 바꾸면 자동으로 붙고, 그 뒤에는 최고 관리자가 칭호 관리에서 직접 주고 뺄 수 있다.
+  ...ADMIN_ROLES.map(
+    (role): TitleDef => ({
+      id: ADMIN_TITLE_ID[role],
+      name: ROLE_LABEL[role],
+      tier: "admin",
+      condition: `${ROLE_LABEL[role]}로 임명되면 받아요`,
+      manual: true,
+    }),
+  ),
 ];
 
 export const TITLE_BY_ID = new Map(TITLES.map((t) => [t.id, t]));

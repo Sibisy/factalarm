@@ -1,12 +1,14 @@
 "use client";
 
 import { getAccountLabel, isAdmin } from "./account";
-import { getEquippedTitle, type TitleTier } from "./titles/client";
+import { getHeaderTitles, type TitleTier } from "./titles/client";
 
 // 머리글에 보여줄 이름을 이 기기에 기억해 뒀다가 바로 보여주고, 뒤에서 새로 확인한다.
 // 기억하는 건 이름(닉네임 또는 아이디), 관리자 여부, 대표 칭호뿐이다.
 
-export type HeaderLabel = { name: string; admin: boolean; title?: { name: string; tier: TitleTier } | null } | null;
+type ShortTitle = { name: string; tier: TitleTier };
+// adminTitle: 관리자 칭호 (대표 칭호와 같이 보여준다)
+export type HeaderLabel = { name: string; admin: boolean; title?: ShortTitle | null; adminTitle?: ShortTitle | null } | null;
 
 const CACHE_KEY = "factalarm:header-label";
 const listeners = new Set<() => void>();
@@ -71,11 +73,12 @@ export function refreshHeaderLabel(): Promise<void> {
       set(null);
       return;
     }
-    const [admin, title] = await Promise.all([
+    const [admin, titles] = await Promise.all([
       isAdmin().catch(() => false),
-      getEquippedTitle().catch(() => null),
+      getHeaderTitles().catch(() => ({ title: null, adminTitle: null })),
     ]);
-    set({ name: label.name, admin, title: title ? { name: title.name, tier: title.tier } : null });
+    const short = (t: ShortTitle | null) => (t ? { name: t.name, tier: t.tier } : null);
+    set({ name: label.name, admin, title: short(titles.title), adminTitle: short(titles.adminTitle) });
   })()
     .catch(() => undefined)
     .finally(() => {

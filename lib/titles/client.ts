@@ -143,9 +143,16 @@ export async function getCodex(): Promise<Codex> {
 }
 
 export async function getEquippedTitle(): Promise<PublicTitle | null> {
-  const title = z.object({ title: publicTitleSchema.nullable() }).parse(await get("/api/titles/equip")).title;
-  announceEquipped(title);
-  return title;
+  return (await getHeaderTitles()).title;
+}
+
+// 대표 칭호와 관리자 칭호 (머리글용)
+export async function getHeaderTitles(): Promise<{ title: PublicTitle | null; adminTitle: PublicTitle | null }> {
+  const data = z
+    .object({ title: publicTitleSchema.nullable(), adminTitle: publicTitleSchema.nullable().default(null) })
+    .parse(await get("/api/titles/equip"));
+  announceEquipped(data.title);
+  return data;
 }
 
 export async function equipTitle(titleId: string | null): Promise<PublicTitle | null> {

@@ -96,6 +96,13 @@ export function TitlePreview() {
               </div>
             ))}
           </div>
+          <button
+            type="button"
+            onClick={() => setToast({ key: Date.now(), title: ADMINS[0] })}
+            className="mt-3 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[13px] font-semibold text-slate-700 active:bg-slate-200"
+          >
+            임명 알림 보기
+          </button>
         </div>
       </section>
 

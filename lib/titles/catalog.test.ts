@@ -62,7 +62,8 @@ describe("칭호 목록", () => {
     expect([by("bronze"), by("silver"), by("gold"), by("platinum"), by("diamond"), by("special")]).toEqual([
       12, 14, 22, 17, 6, 3,
     ]);
-    expect(TITLES).toHaveLength(74);
+    expect(by("admin")).toBe(3);
+    expect(TITLES).toHaveLength(77);
   });
 
   it("아이디와 이름이 겹치지 않는다", () => {
@@ -71,7 +72,8 @@ describe("칭호 목록", () => {
   });
 
   it("띄어쓰기는 마지막 장만 있다", () => {
-    expect(TITLES.filter((t) => t.name.includes(" ")).map((t) => t.name)).toEqual(["마지막 장"]);
+    // 관리자 칭호는 띄어쓰기를 그대로 둔다
+    expect(TITLES.filter((t) => t.tier !== "admin" && t.name.includes(" ")).map((t) => t.name)).toEqual(["마지막 장"]);
   });
 
   it("숨은 칭호는 14개이고 모두 힌트가 있다", () => {

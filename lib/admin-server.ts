@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { ADMIN_ROLES, ADMIN_TITLE_ID, ADMIN_TITLE_IDS, hasRole, type AdminRole } from "./admin-roles";
 import { countBy, dailyCounts, topEntries } from "./admin-stats";
 import { STAGES } from "./stage-labels";
 import { createAdminClient } from "./supabase/admin";
@@ -8,7 +9,7 @@ import { createUserClient } from "./supabase/server";
 
 // 관리자 화면용 서버 코드. 모든 함수는 requireAdmin을 통과한 요청에서만 부른다.
 
-export type AdminRole = "super" | "general" | "sub";
+export type { AdminRole };
 
 export async function getAdminUser(): Promise<AdminUser | null> {
   const { data: auth } = await (await createUserClient()).auth.getUser();
@@ -23,7 +24,7 @@ export async function getAdminUser(): Promise<AdminUser | null> {
   if (error) throw error;
   if (!data) return null;
 
-  const role = z.enum(["super", "general", "sub"]).catch("sub").parse((data as { role?: unknown }).role);
+  const role = z.enum(ADMIN_ROLES).catch("sub").parse((data as { role?: unknown }).role);
   return { id: auth.user.id, username: account?.username ?? null, role };
 }
 
@@ -35,11 +36,16 @@ export async function requireAdmin(): Promise<AdminUser | NextResponse> {
   return user ?? NextResponse.json({ error: "forbidden" }, { status: 403 });
 }
 
-// 최고 관리자만 할 수 있는 일 (칭호 관리, 관리자 임명)
-export async function requireSuperAdmin(): Promise<AdminUser | NextResponse> {
+// 단계가 모자라면 오류 응답을 돌려준다 (권한 표: docs/TITLES.md)
+export async function requireRole(min: AdminRole): Promise<AdminUser | NextResponse> {
   const user = await requireAdmin();
   if (user instanceof NextResponse) return user;
-  return user.role === "super" ? user : NextResponse.json({ error: "super_only" }, { status: 403 });
+  return hasRole(user.role, min) ? user : NextResponse.json({ error: "role_required", min }, { status: 403 });
+}
+
+// 최고 관리자만 할 수 있는 일 (칭호 관리, 관리자 임명)
+export async function requireSuperAdmin(): Promise<AdminUser | NextResponse> {
+  return requireRole("super");
 }
 
 // 관리자가 한 일을 남긴다. 기록이 실패해도 본래 작업은 막지 않는다.
@@ -303,6 +309,7 @@ export async function setClaimHidden(id: string, hidden: boolean): Promise<void>
 
 const memberRowSchema = z.object({
   username: z.string(),
+  credential_user_id: z.string().uuid(),
   created_at: z.string(),
   profile: z.object({ id: z.string().uuid(), nickname: z.string().nullable(), school_code: z.string().nullable() }),
 });
@@ -315,6 +322,8 @@ export type AdminMember = {
   joinedAt: string;
   follows: number;
   pushEnabled: boolean;
+  // 관리자 단계 (관리자가 아니면 null)
+  role: AdminRole | null;
 };
 
 // 가입한 사람 명단. 우리가 가진 정보는 아이디·닉네임·학교 코드뿐이다.
@@ -322,7 +331,7 @@ export async function listMembers(): Promise<AdminMember[]> {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("profile_accounts")
-    .select("username, created_at, profile:profiles(id, nickname, school_code)")
+    .select("username, credential_user_id, created_at, profile:profiles(id, nickname, school_code)")
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw error;
@@ -344,7 +353,16 @@ export async function listMembers(): Promise<AdminMember[]> {
   if (pushError) throw pushError;
   const pushUsers = new Set(pushes.map(({ user_id }) => user_id));
 
-  return rows.map(({ username, created_at, profile }) => ({
+  const { data: admins, error: adminError } = await admin.from("admin_users").select("auth_user_id, role");
+  if (adminError) throw adminError;
+  const roles = new Map(
+    (admins as { auth_user_id: string; role: string }[]).map(({ auth_user_id, role }) => [
+      auth_user_id,
+      z.enum(ADMIN_ROLES).catch("sub").parse(role),
+    ]),
+  );
+
+  return rows.map(({ username, credential_user_id, created_at, profile }) => ({
     profileId: profile.id,
     username,
     nickname: profile.nickname,
@@ -352,5 +370,59 @@ export async function listMembers(): Promise<AdminMember[]> {
     joinedAt: created_at,
     follows: counts[profile.id] ?? 0,
     pushEnabled: pushUsers.has(profile.id),
+    role: roles.get(credential_user_id) ?? null,
   }));
+}
+
+export type SetRoleResult = "ok" | "no_account" | "last_super";
+
+// 관리자 임명·단계 바꾸기·해제 (최고 관리자만). role이 null이면 해제.
+// 바꿀 때 관리자 칭호도 단계에 맞춰 다시 붙인다. 그 뒤에는 최고 관리자가 칭호 관리에서 따로 고칠 수 있다.
+export async function setMemberRole(actor: AdminUser, profileId: string, role: AdminRole | null): Promise<SetRoleResult> {
+  const admin = createAdminClient();
+  const { data: account, error: accountError } = await admin
+    .from("profile_accounts")
+    .select("credential_user_id")
+    .eq("profile_id", profileId)
+    .maybeSingle();
+  if (accountError) throw accountError;
+  if (!account) return "no_account";
+  const authUserId = (account as { credential_user_id: string }).credential_user_id;
+
+  // 최고 관리자가 한 명도 없게 되는 것은 막는다
+  const { data: current, error: currentError } = await admin
+    .from("admin_users")
+    .select("role")
+    .eq("auth_user_id", authUserId)
+    .maybeSingle();
+  if (currentError) throw currentError;
+  if ((current as { role?: string } | null)?.role === "super" && role !== "super") {
+    const { count, error } = await admin
+      .from("admin_users")
+      .select("auth_user_id", { count: "exact", head: true })
+      .eq("role", "super");
+    if (error) throw error;
+    if ((count ?? 0) <= 1) return "last_super";
+  }
+
+  const { error: roleError } =
+    role === null
+      ? await admin.from("admin_users").delete().eq("auth_user_id", authUserId)
+      : await admin.from("admin_users").upsert({ auth_user_id: authUserId, role }, { onConflict: "auth_user_id" });
+  if (roleError) throw roleError;
+
+  const { error: clearError } = await admin
+    .from("user_titles")
+    .delete()
+    .eq("profile_id", profileId)
+    .in("title_id", ADMIN_TITLE_IDS);
+  if (clearError) throw clearError;
+  if (role) {
+    // seen_at이 비어 있어서 그 사람 화면에 "관리자로 임명됐어요" 알림이 뜬다
+    const { error: grantError } = await admin
+      .from("user_titles")
+      .insert({ profile_id: profileId, title_id: ADMIN_TITLE_ID[role], granted_by: actor.id });
+    if (grantError) throw grantError;
+  }
+  return "ok";
 }
