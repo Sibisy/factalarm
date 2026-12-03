@@ -8,7 +8,7 @@ export function SecretLine({ id, text }: { id: string; text: string }) {
     <button
       type="button"
       onClick={() => logActivity("hint_tap", id)}
-      className="mx-auto mt-6 block text-[10px] tracking-[0.2em] text-slate-300/70 select-none"
+      className="mx-auto mt-6 block text-[10px] tracking-[0.2em] text-slate-400 select-none"
     >
       {text}
     </button>

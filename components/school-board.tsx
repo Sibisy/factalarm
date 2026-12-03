@@ -1,7 +1,5 @@
 "use client";
 
-import { PrivateText } from "./privacy/private-text";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ensureProfile } from "@/lib/auth";
 import {
@@ -12,7 +10,8 @@ import {
 } from "@/lib/community";
 import { formatDate } from "@/lib/format";
 import { SchoolSection } from "./school-section";
-import { StageIcon } from "./stage-icon";
+import { ClaimCard } from "./claim-card";
+import { SectionStack } from "./section-stack";
 import { SkeletonList } from "./skeleton";
 
 const RECENT_LIMIT = 5;
@@ -68,54 +67,48 @@ export function SchoolBoard() {
     .slice(0, RECENT_LIMIT);
 
   return (
-    <div className="space-y-6">
-      <SchoolSection onChanged={reload} />
+    <SectionStack>
+      <div>
+        <SchoolSection onChanged={reload} />
+      </div>
       <WeeklyTop rows={state.top} />
       <BoardSection title="많이 궁금해한 게시물" rows={state.rows} />
       {recent.length > 0 && (
         <BoardSection title="최근 단계가 바뀐 게시물" rows={recent} showDate />
       )}
-    </div>
+    </SectionStack>
   );
 }
 
 // 이번 주 TOP 5: 지난 7일 동안 우리 학교에서 새로 궁금해한 사람 수로 순위
 function WeeklyTop({ rows }: { rows: TopRow[] }) {
   return (
-    <section className="rounded-2xl bg-slate-900 px-5 pt-4 pb-2 text-white">
+    <section className="space-y-3">
       <div className="flex items-baseline justify-between">
         <h2 className="type-h2">이번 주 TOP 5</h2>
-        <span className="text-[12px] text-slate-300">
+        <span className="text-[12px] text-slate-500">
           최근 7일 새로 궁금해한 사람
         </span>
       </div>
       {rows.length === 0 ? (
-        <p className="py-4 text-[14px] text-slate-300">
+        <p className="text-[14px] text-slate-600">
           이번 주에는 아직 새로 궁금해한 소문이 없어요.
         </p>
       ) : (
-        <ol className="mt-2 divide-y divide-white/10">
+        <ol className="divide-y divide-slate-100">
           {rows.map((row, index) => (
             <li key={row.claim_id}>
-              <Link
-                href={`/app/claims/${row.claim_id}`}
-                className="flex items-center gap-3 py-3"
-              >
-                <span
-                  className={`w-6 shrink-0 text-center text-[20px] font-black ${index < 3 ? "text-blue-400" : "text-slate-400"}`}
-                >
-                  {index + 1}
-                </span>
-                <StageIcon stage={row.stage} tone="dark" />
-                <span className="min-w-0 flex-1">
-                  <span className="type-h3 block truncate text-white">
-                    <PrivateText>{row.claim_text}</PrivateText>
+              <ClaimCard
+                id={row.claim_id}
+                text={row.claim_text}
+                stage={row.stage}
+                rank={index + 1}
+                trailing={
+                  <span className="shrink-0 text-[14px] font-bold text-blue-700">
+                    +{row.new_followers}명
                   </span>
-                </span>
-                <span className="shrink-0 text-[14px] font-bold text-blue-300">
-                  +{row.new_followers}명
-                </span>
-              </Link>
+                }
+              />
             </li>
           ))}
         </ol>
@@ -134,27 +127,21 @@ function BoardSection({
   showDate?: boolean;
 }) {
   return (
-    <section>
+    <section className="space-y-3">
       <h2 className="type-h2">{title}</h2>
-      <ul className="mt-3 space-y-3">
+      <ul className="divide-y divide-slate-100">
         {rows.map((row) => (
           <li key={row.claim_id}>
-            <Link
-              href={`/app/claims/${row.claim_id}`}
-              className="flex items-center gap-3.5 rounded-2xl border border-slate-200 px-4 py-3.5"
-            >
-              <StageIcon stage={row.stage} />
-              <span className="min-w-0 flex-1">
-                <span className="type-h3 block truncate text-slate-900">
-                  <PrivateText>{row.claim_text}</PrivateText>
-                </span>
-                <span className="mt-0.5 block text-[12px] text-slate-500">
-                  {showDate && row.stage_changed_at
-                    ? formatDate(row.stage_changed_at)
-                    : `우리 학교 ${row.followers}명`}
-                </span>
-              </span>
-            </Link>
+            <ClaimCard
+              id={row.claim_id}
+              text={row.claim_text}
+              stage={row.stage}
+              meta={
+                showDate && row.stage_changed_at
+                  ? formatDate(row.stage_changed_at)
+                  : `우리 학교 ${row.followers}명`
+              }
+            />
           </li>
         ))}
       </ul>

@@ -63,11 +63,11 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
 
   if (school && !choosing) {
     return (
-      <section className="rounded-2xl bg-slate-100 px-5 py-4">
-        <p className="text-[13px] text-slate-600">우리 학교</p>
+      <section className="rounded-2xl border border-slate-200 bg-white px-5 py-4">
+        <p className="text-[13px] text-slate-500">우리 학교</p>
         <div className="mt-0.5 flex items-center justify-between gap-3">
           <p className="truncate text-[19px] font-bold">{school.name || "이름 없는 학교"}</p>
-          <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 font-mono text-[15px] font-bold tracking-widest text-slate-700">
+          <span className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-[15px] font-bold tracking-widest text-slate-700">
             {school.code}
           </span>
         </div>
@@ -78,7 +78,7 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
         >
           친구 초대하기
         </button>
-        <div className="mt-2 flex justify-center gap-4 text-[13px] font-medium text-slate-600">
+        <div className="mt-2 flex justify-center gap-4 text-[13px] font-medium text-slate-700">
           <button type="button" onClick={() => setChoosing(true)}>
             학교 바꾸기
           </button>

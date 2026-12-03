@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import { ensureProfile } from "@/lib/auth";
 import { listSchoolTopWeek, type TopRow } from "@/lib/community";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { PrivateText } from "./privacy/private-text";
-import { StageIcon } from "./stage-icon";
+import { ClaimCard } from "./claim-card";
 
 // 홈: 우리 학교에서 이번 주에 많이 궁금해한 소문 3개. 학교가 없으면 한 줄 안내만.
 const LIMIT = 3;
@@ -82,23 +81,13 @@ export function HomeSchool() {
         <ol className="divide-y divide-slate-100">
           {state.rows.map((row, index) => (
             <li key={row.claim_id}>
-              <Link
-                href={`/app/claims/${row.claim_id}`}
-                className="flex items-center gap-3 py-3.5 active:opacity-70"
-              >
-                <span className="w-4 shrink-0 text-center text-[16px] font-black text-slate-900 tabular-nums">
-                  {index + 1}
-                </span>
-                <StageIcon stage={row.stage} />
-                <span className="min-w-0 flex-1">
-                  <span className="type-h3 block truncate text-slate-900">
-                    <PrivateText>{row.claim_text}</PrivateText>
-                  </span>
-                  <span className="mt-0.5 block text-[12px] text-slate-500">
-                    이번 주 {row.new_followers}명 궁금해함
-                  </span>
-                </span>
-              </Link>
+              <ClaimCard
+                id={row.claim_id}
+                text={row.claim_text}
+                stage={row.stage}
+                rank={index + 1}
+                meta={`이번 주 ${row.new_followers}명 궁금해함`}
+              />
             </li>
           ))}
         </ol>

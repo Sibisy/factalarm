@@ -8,6 +8,7 @@ import { now } from "@/lib/clock";
 import { GAME_CARDS, toPublicCard } from "@/lib/game/cards";
 import { dailyIndex } from "@/lib/game/score";
 import { SAMPLE_CLAIMS } from "@/lib/sample-claims";
+import { SectionStack } from "@/components/section-stack";
 
 // 오늘의 문제가 날마다 바뀌어야 해서 요청마다 새로 그린다
 export const dynamic = "force-dynamic";
@@ -19,8 +20,17 @@ export default function HomePage() {
   return (
     <div className="pb-20">
       <NoticeBanner />
-      {/* 섹션끼리는 넓은 여백(48px), 섹션 안은 좁은 여백(12px)으로 묶음을 보여준다. 띠·카드로 나누지 않는다 (docs/DESIGN.md "간격") */}
-      <div className="space-y-12 pt-3">
+      {/* 섹션마다 흰 판, 사이는 회색 틈 (뉴스 앱처럼). 섹션 안 여백은 모두 같다 (docs/DESIGN.md "간격") */}
+      <SectionStack>
+        <section className="space-y-3">
+          {/* 알림은 내 기록 소문에 대한 것이라 내 기록 제목 옆에 둔다 */}
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="type-h2">내 기록</h2>
+            <PushPrompt />
+          </div>
+          <MyClaims />
+        </section>
+
         <section className="space-y-3">
           <div className="flex items-baseline justify-between">
             <h2 className="type-h2">오늘의 문제</h2>
@@ -45,15 +55,6 @@ export default function HomePage() {
         <HomeSchool />
 
         <section className="space-y-3">
-          <h2 className="type-h2">내 기록</h2>
-          <MyClaims />
-          {/* 알림은 내 기록 소문에 대한 것이라 내 기록 안에 둔다 */}
-          <div className="-mt-3">
-            <PushPrompt />
-          </div>
-        </section>
-
-        <section className="space-y-3">
           <div className="flex items-baseline justify-between">
             <h2 className="type-h2">예시</h2>
             <p className="text-[13px] text-slate-600">
@@ -73,7 +74,7 @@ export default function HomePage() {
             ))}
           </ul>
         </section>
-      </div>
+      </SectionStack>
       {/* 앱 홈의 핵심 행동. 아래 메뉴 위 오른쪽에 떠 있어서 스크롤해도 보인다. */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-20 mx-auto flex max-w-md justify-end px-5">
         <Link
