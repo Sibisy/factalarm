@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   checkPin,
   clearUnlocked,
@@ -115,7 +115,12 @@ function LockScreen({ type, onUnlocked }: { type: "pin" | "bio"; onUnlocked: () 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 키보드로 누른 키를 화면 버튼에도 잠깐 눌린 것처럼 보여준다
+  const [flash, setFlash] = useState<string | null>(null);
+
   async function press(digit: string) {
+    // 4자리를 확인하는 동안 들어온 키는 무시한다
+    if (pin.length >= 4) return;
     if (currentTime() < waitUntil) {
       setError(`잠깐 기다렸다가 다시 해 주세요.`);
       return;
@@ -139,6 +144,27 @@ function LockScreen({ type, onUnlocked }: { type: "pin" | "bio"; onUnlocked: () 
       setError(`PIN이 맞지 않아요. (${count}/${MAX_TRIES})`);
     }
   }
+
+  // 컴퓨터에서는 숫자 키(키패드 포함)로 누르고, Backspace로 지운다
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    let key: string | null = null;
+    if (/^[0-9]$/.test(event.key)) key = event.key;
+    else if (event.key === "Backspace" || event.key === "Delete") key = "⌫";
+    if (!key) return;
+    event.preventDefault();
+    setFlash(key);
+    setTimeout(() => setFlash(null), 120);
+    if (key === "⌫") setPin((p) => p.slice(0, -1));
+    else void press(key);
+  });
+
+  useEffect(() => {
+    if (type !== "pin" || mode !== "main") return;
+    const listener = (event: KeyboardEvent) => onKey(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, [type, mode]);
 
   async function submitPassword(event: FormEvent) {
     event.preventDefault();
@@ -199,6 +225,7 @@ function LockScreen({ type, onUnlocked }: { type: "pin" | "bio"; onUnlocked: () 
               <span key={i} className={`h-3.5 w-3.5 rounded-full ${i < pin.length ? "bg-white" : "bg-white/20"}`} />
             ))}
           </div>
+          <p className="mt-3 hidden text-center text-[12px] text-slate-500 md:block">키보드 숫자 키로도 넣을 수 있어요</p>
           <div className="mt-8 grid grid-cols-3 gap-3">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((key, i) =>
               key === "" ? (
@@ -209,7 +236,7 @@ function LockScreen({ type, onUnlocked }: { type: "pin" | "bio"; onUnlocked: () 
                   type="button"
                   aria-label={key === "⌫" ? "지우기" : key}
                   onClick={() => (key === "⌫" ? setPin((p) => p.slice(0, -1)) : press(key))}
-                  className="h-16 w-16 rounded-full bg-white/10 text-[24px] font-semibold active:bg-white/25"
+                  className={`h-16 w-16 rounded-full text-[24px] font-semibold active:bg-white/25 ${flash === key ? "bg-white/25" : "bg-white/10"}`}
                 >
                   {key}
                 </button>
