@@ -181,6 +181,23 @@ export async function grantTitle(user: AdminUser, titleId: string, profileIds: s
   return { done: targets.length, skipped };
 }
 
+// 초기화할 때 같이 지우는 활동 기록 (lib/titles/server.ts의 activity_events kind).
+// 버튼 한 번으로 채우는 일회성 조건만 넣는다. 소문·궁금해요·접속일처럼 실제 데이터로 세는 칭호는
+// 데이터를 지울 수 없어서 초기화해도 다음 확인 때 바로 다시 받는다.
+const RESET_EVENTS: Record<string, string[]> = {
+  fidget: ["logo_tap"],
+  "hidden-picture": ["hint_tap"],
+  lost: ["not_found"],
+  cinderella: ["midnight"],
+  owl: ["owl"],
+  invitation: ["share_invite"],
+  fickle: ["unfollow"],
+  start: ["title_equipped"],
+  trainee: ["game_play"],
+  "keen-eye": ["game_reach"],
+  detective: ["game_reach"],
+};
+
 // 칭호 빼앗기 (여러 사람에게서 한 칭호). 자동 칭호는 다시 자동으로 받지 않게 기록한다.
 // reset이면 빼기만 하고 빼앗은 기록도 지워서, 조건을 채우면 다시 받을 수 있다 (시험용 초기화).
 export async function revokeTitle(
@@ -213,6 +230,17 @@ export async function revokeTitle(
       .select("profile_id");
     if (clearError) throw clearError;
     cleared = ((data ?? []) as { profile_id: string }[]).map((r) => r.profile_id);
+
+    // 이 칭호에만 쓰는 일회성 기록도 지워야 조건을 다시 채워야 받는다
+    const kinds = RESET_EVENTS[titleId];
+    if (kinds) {
+      const { error: eventError } = await admin
+        .from("activity_events")
+        .delete()
+        .in("kind", kinds)
+        .in("profile_id", targets);
+      if (eventError) throw eventError;
+    }
   } else if (!title.manual) {
     const { error: revokeError } = await admin.from("title_revocations").upsert(
       targets.map((profile_id) => ({ profile_id, title_id: titleId, revoked_by: user.id })),

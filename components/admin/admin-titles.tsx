@@ -147,7 +147,7 @@ function ActionBar({
             type="button"
             disabled={!count || working}
             onClick={() => setConfirming("reset")}
-            title="칭호를 빼고 빼앗은 기록도 지워요. 조건을 채우면 다시 받아요"
+            title="칭호를 빼고 빼앗은 기록도 지워요. 로고 누르기처럼 한 번 하면 되는 조건은 기록도 지워서 다시 해야 받아요"
             className="h-9 rounded-lg border border-slate-200 bg-white px-3.5 text-[13px] font-semibold text-slate-600 disabled:opacity-40"
           >
             초기화
