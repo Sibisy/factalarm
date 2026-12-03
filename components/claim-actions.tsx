@@ -163,8 +163,8 @@ export function DisputeForm({ claimId }: { claimId: string }) {
       await submitDispute(claimId, parsed.data.reason, parsed.data.evidenceUrl);
       setSent(true);
     } catch (error) {
-      console.error("이의 제기 실패", error);
       const reason = blockReasonOf(error);
+      if (!reason) console.error("이의 제기 실패", error);
       setMessage(reason ? BLOCK_MESSAGES[reason] : "못 보냈어요. 조금 있다가 다시 해 주세요.");
     }
   }

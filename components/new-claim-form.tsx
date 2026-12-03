@@ -9,7 +9,7 @@ import { saveJudgment } from "@/lib/judgment-client";
 import { maskClaimText } from "@/lib/privacy-client";
 import { MASK_LABEL, type MaskFinding } from "@/lib/privacy-mask";
 import { findUrl } from "@/lib/url";
-import { BLOCK_MESSAGES, blockReasonOf } from "@/lib/write-guard";
+import { assertCanWrite, BLOCK_MESSAGES, blockReasonOf } from "@/lib/write-guard";
 import { JudgmentSheet } from "./judgment";
 
 export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
@@ -51,8 +51,18 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
   }
 
   // 등록하면 바로 첫 확인 결과가 나오므로, 등록 전에 내 판단을 먼저 받는다
+  // 관리자가 막아 뒀으면 판단을 고르기 전에 먼저 알려준다
   async function submit(claim: NewClaim) {
+    setSubmitting(true);
+    const reason = await assertCanWrite("claims").then(
+      () => null,
+      (error) => blockReasonOf(error),
+    );
     setSubmitting(false);
+    if (reason) {
+      setMessage(BLOCK_MESSAGES[reason]);
+      return;
+    }
     setJudging(claim);
   }
 
@@ -64,8 +74,8 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
       if (judgment) await saveJudgment(claimId, judgment).catch((error) => console.error("판단 저장 실패", error));
       router.push(`/claims/${claimId}`);
     } catch (error) {
-      console.error("게시물 등록 실패", error);
       const reason = blockReasonOf(error);
+      if (!reason) console.error("게시물 등록 실패", error);
       setMessage(reason ? BLOCK_MESSAGES[reason] : "등록이 안 됐어요. 조금 있다가 다시 해 주세요.");
       setSubmitting(false);
       setJudging(null);

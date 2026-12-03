@@ -32,7 +32,7 @@ export function ProfileForm() {
       setMessage("저장했어요.");
       window.dispatchEvent(new Event(ACCOUNT_CHANGED));
     } catch (error) {
-      console.error("프로필 저장 실패", error);
+      if (!blockReasonOf(error)) console.error("프로필 저장 실패", error);
       // 차단된 사람은 닉네임을 바꿀 수 없다 (DB가 blocked로 막음)
       setMessage(
         blockReasonOf(error) === "blocked" ? BLOCK_MESSAGES.blocked : "저장이 안 됐어요. 조금 있다가 다시 해 주세요.",

@@ -132,7 +132,8 @@ export function AdminControls({ isSuper, canModerate }: { isSuper: boolean; canM
       <section className={CARD}>
         <h3 className="font-bold">시연 패널 (+1일, +7일)</h3>
         <p className="mt-1 text-[13px] text-slate-500">
-          누르면 그 소문을 따라가는 모든 사람의 시간이 넘어가요. 발표할 폰이 관리자로 로그인돼 있지 않으면 모두로 바꿔 주세요.
+          누르면 그 소문을 따라가는 모든 사람의 시간이 넘어가요. 관리자만으로 두면 관리자 화면(/admin)에 로그인한 브라우저에서만
+          보여요. 앱에서 로그인한 것만으로는 안 보여요. 발표할 폰이 관리자 화면에 로그인돼 있지 않으면 모두로 바꿔 주세요.
         </p>
         <div className="mt-3 flex gap-2">
           {(["admins", "everyone"] as const).map((value) => (
