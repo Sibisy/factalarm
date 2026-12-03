@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ensureProfile } from "@/lib/auth";
-import { TitleEmblem } from "./titles/title-badge";
 
 const standingSchema = z.object({
   code: z.string(),
@@ -90,18 +89,8 @@ export function LeagueView() {
           </span>
         </div>
         <p className="mt-2 text-[13px] leading-5 text-slate-400">
-          인원, 제보, 관심, 참여율 4부문 등수를 더해서 합이 가장 작은 학교가 우승해요. 우승 학교는 전설 칭호를 받아요.
+          인원, 제보, 관심, 참여율 4부문 등수를 더해서 합이 가장 작은 학교가 우승해요.
         </p>
-        <div className="mt-3 flex items-center gap-2 text-[12px] text-slate-300">
-          <TitleEmblem tier="diamond" size={18} />
-          <span>개설자 전설의시작</span>
-          <span className="text-slate-600">·</span>
-          <TitleEmblem tier="platinum" size={18} />
-          <span>1~5위 전설의주역</span>
-          <span className="text-slate-600">·</span>
-          <TitleEmblem tier="gold" size={18} />
-          <span>전설의일원</span>
-        </div>
         {league.last && (
           <p className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-[13px] text-slate-300">
             지난 {monthLabel(league.last.season)} 우승{" "}
