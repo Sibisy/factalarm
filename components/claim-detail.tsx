@@ -364,7 +364,7 @@ export function ClaimDetail({
         </section>
       </div>
 
-      <div className="contents lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-7">
+      <div className="contents lg:flex lg:flex-col lg:gap-7">
         <div className="order-3 empty:hidden">
           <TrackingSummary
             day={trackingDay}

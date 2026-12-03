@@ -224,7 +224,7 @@ export function RankingView() {
         )}
       </div>
 
-      <div className="contents lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-4">
+      <div className="contents lg:flex lg:flex-col lg:gap-4">
         {ranking && (
           <div className="order-3">
             <MyStatus
