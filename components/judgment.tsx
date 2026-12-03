@@ -9,7 +9,7 @@ import { getStageText, type Stage } from "@/lib/stage-labels";
 // 내 판단 먼저 남기기: 아래에서 올라오는 판단 창과 상세 화면의 판단 카드. 설계는 docs/JUDGMENT.md
 
 const VERDICT_STYLE: Record<VerdictCode, string> = {
-  true: "bg-blue-600 text-white",
+  true: "bg-blue-700 text-white",
   false: "bg-red-600 text-white",
   unsure: "bg-slate-700 text-white",
 };
@@ -52,7 +52,7 @@ export function JudgmentSheet({
       <div className="w-full max-w-md space-y-5 rounded-t-3xl bg-white px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div>
           <h2 className="text-[20px] font-bold">{title}</h2>
-          <p className="mt-1 text-[14px] text-slate-500">결과가 나오면 내 생각과 비교해 줄게요. 10초면 돼요.</p>
+          <p className="mt-1 text-[14px] text-slate-600">결과가 나오면 내 생각과 비교해 줄게요. 10초면 돼요.</p>
         </div>
 
         <div className="space-y-2">
@@ -74,7 +74,7 @@ export function JudgmentSheet({
 
         <div className="space-y-2">
           <p className="text-[15px] font-semibold">
-            수상한 점 <span className="font-normal text-slate-400">(골라도 되고 안 골라도 돼요)</span>
+            수상한 점 <span className="font-normal text-slate-500">(골라도 되고 안 골라도 돼요)</span>
           </p>
           <div className="flex flex-wrap gap-1.5">
             {SIGNAL_CODES.map((code) => {
@@ -94,7 +94,7 @@ export function JudgmentSheet({
           </div>
         </div>
 
-        <p className="text-[13px] text-slate-500">
+        <p className="text-[13px] text-slate-600">
           <LockIcon /> 남기면 잠겨서 고칠 수 없어요. 내 판단은 다른 사람에게 보이지 않아요.
         </p>
 
@@ -111,7 +111,7 @@ export function JudgmentSheet({
             type="button"
             disabled={!verdict || working}
             onClick={() => verdict && onDone({ verdict, signals })}
-            className="h-14 rounded-2xl bg-blue-600 text-[16px] font-semibold text-white disabled:opacity-30"
+            className="h-14 rounded-2xl bg-blue-700 text-[16px] font-semibold text-white disabled:opacity-30"
           >
             {working ? "남기는 중" : "판단 남기기"}
           </button>
@@ -122,7 +122,7 @@ export function JudgmentSheet({
 }
 
 const OUTCOME_TEXT: Record<Exclude<Outcome, "pending">, { headline: string; color: string }> = {
-  same: { headline: "결과와 같은 방향이었어요", color: "text-blue-600" },
+  same: { headline: "결과와 같은 방향이었어요", color: "text-blue-700" },
   different: { headline: "결과와 다른 방향이었어요", color: "text-slate-900" },
   unsure: { headline: "모르겠어를 골랐어요", color: "text-slate-900" },
   mixed: { headline: "보도가 엇갈려서 아직 비교할 수 없어요", color: "text-slate-900" },
@@ -192,9 +192,9 @@ export function JudgmentSection({ claimId, stage, version }: { claimId: string; 
         >
           <span>
             <span className="block text-[15px] font-bold">내 판단 먼저 남기기</span>
-            <span className="block text-[13px] text-slate-500">결과가 나오면 내 생각과 비교해 줄게요</span>
+            <span className="block text-[13px] text-slate-600">결과가 나오면 내 생각과 비교해 줄게요</span>
           </span>
-          <span aria-hidden className="text-[20px] font-bold text-slate-400">›</span>
+          <span aria-hidden className="text-[20px] font-bold text-slate-500">›</span>
         </button>
         {sheet && <JudgmentSheet working={working} onDone={done} />}
       </>
@@ -220,7 +220,7 @@ export function JudgmentSection({ claimId, stage, version }: { claimId: string; 
         <h2 className="text-[16px] font-bold">내 판단</h2>
         {mine}
         {judgment.signals.length > 0 && <SignalTags list={judgment.signals} tone="mine" />}
-        <p className="text-[13px] text-slate-500">결과가 나오면 내 생각과 비교해 줄게요.</p>
+        <p className="text-[13px] text-slate-600">결과가 나오면 내 생각과 비교해 줄게요.</p>
       </section>
     );
   }
@@ -230,12 +230,12 @@ export function JudgmentSection({ claimId, stage, version }: { claimId: string; 
   return (
     <section className="space-y-3 rounded-2xl bg-slate-50 p-4">
       <div>
-        <p className="text-[12px] font-semibold text-slate-500">내 판단 대조</p>
+        <p className="text-[12px] font-semibold text-slate-600">내 판단 대조</p>
         <h2 className={`text-[19px] font-bold ${text.color}`}>{text.headline}</h2>
       </div>
       {mine}
       {judgment.grown.map((s) => (
-        <p key={s} className="rounded-xl bg-blue-600 px-3 py-2 text-[14px] font-semibold text-white">
+        <p key={s} className="rounded-xl bg-blue-700 px-3 py-2 text-[14px] font-semibold text-white">
           지난번에 놓친 &lsquo;{SIGNAL_LABELS[s]}&rsquo;{objectParticle(SIGNAL_LABELS[s])} 이번엔 먼저 잡았어요
         </p>
       ))}
@@ -253,7 +253,7 @@ export function JudgmentSection({ claimId, stage, version }: { claimId: string; 
               <SignalTags list={comparison.missed} tone="missed" />
             </div>
           )}
-          <p className="text-[12px] text-slate-400">바로잡기 카드에 나온 특징과 비교했어요</p>
+          <p className="text-[12px] text-slate-500">바로잡기 카드에 나온 특징과 비교했어요</p>
         </div>
       )}
     </section>
@@ -284,7 +284,7 @@ export function JudgmentReset() {
   return (
     <section className="rounded-2xl border border-slate-100 p-4">
       <h2 className="text-[16px] font-bold">내 판단 기록 지우기</h2>
-      <p className="mt-1 text-[13px] text-slate-500">
+      <p className="mt-1 text-[13px] text-slate-600">
         결과 보기 전에 남긴 내 판단과 대조 기록을 모두 지워요. 이미 받은 칭호는 그대로 있어요.
       </p>
       {confirming ? (

@@ -22,8 +22,8 @@ export function JoinSchool({ school, inviter = null }: { school: School | null; 
     return (
       <div className="pt-6 text-center">
         <h1 className="text-[22px] font-bold">없는 학교 코드예요</h1>
-        <p className="mt-2 text-[15px] text-slate-500">초대한 친구에게 코드를 다시 물어봐 주세요.</p>
-        <Link href="/school" className="mt-8 inline-block font-semibold text-blue-600">
+        <p className="mt-2 text-[15px] text-slate-600">초대한 친구에게 코드를 다시 물어봐 주세요.</p>
+        <Link href="/school" className="mt-8 inline-block font-semibold text-blue-700">
           우리 학교 화면으로 가기
         </Link>
       </div>
@@ -49,7 +49,7 @@ export function JoinSchool({ school, inviter = null }: { school: School | null; 
   return (
     <div className="pt-4">
       <section className="relative overflow-hidden rounded-3xl bg-slate-900 px-6 py-8 text-white">
-        <div aria-hidden className="absolute -top-16 -right-10 h-48 w-48 rounded-full bg-blue-600/40 blur-3xl" />
+        <div aria-hidden className="absolute -top-16 -right-10 h-48 w-48 rounded-full bg-blue-700/40 blur-3xl" />
         <div className="relative">
           <p className="text-[14px] font-semibold text-blue-300">친구가 초대했어요</p>
           <h1 className="mt-2 text-[26px] leading-snug font-bold">
@@ -72,7 +72,7 @@ export function JoinSchool({ school, inviter = null }: { school: School | null; 
             <p className="text-center text-[15px] text-slate-600">이미 {school.name}에 들어와 있어요.</p>
             <Link
               href="/school"
-              className="flex h-14 items-center justify-center rounded-2xl bg-blue-600 text-[17px] font-semibold text-white"
+              className="flex h-14 items-center justify-center rounded-2xl bg-blue-700 text-[17px] font-semibold text-white"
             >
               우리 학교 보러 가기
             </Link>
@@ -80,7 +80,7 @@ export function JoinSchool({ school, inviter = null }: { school: School | null; 
         ) : (
           <>
             {switching && (
-              <p className="text-center text-[14px] text-slate-500">
+              <p className="text-center text-[14px] text-slate-600">
                 지금은 {mine.name || mine.code}에 들어가 있어요. 들어가면 학교가 바뀌어요.
               </p>
             )}
@@ -88,14 +88,14 @@ export function JoinSchool({ school, inviter = null }: { school: School | null; 
               type="button"
               onClick={handleJoin}
               disabled={working || mine === undefined}
-              className="h-14 w-full rounded-2xl bg-blue-600 text-[17px] font-semibold text-white active:bg-blue-700 disabled:opacity-50"
+              className="h-14 w-full rounded-2xl bg-blue-700 text-[17px] font-semibold text-white active:bg-blue-800 disabled:opacity-50"
             >
               {working ? "들어가는 중" : `${school.name} 들어가기`}
             </button>
             {failed && <p className="text-center text-[13px] text-red-500">들어가지 못했어요. 다시 해 주세요.</p>}
           </>
         )}
-        <Link href="/" className="block text-center text-[14px] font-medium text-slate-500">
+        <Link href="/" className="block text-center text-[14px] font-medium text-slate-600">
           팩트알림이 뭔지 먼저 볼래요
         </Link>
       </div>

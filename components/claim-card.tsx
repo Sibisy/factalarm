@@ -23,7 +23,7 @@ export function ClaimCard({
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <StageBadge stage={stage} />
-          <span className="text-[13px] text-slate-500">{formatDate(updatedAt)}</span>
+          <span className="text-[13px] text-slate-600">{formatDate(updatedAt)}</span>
         </div>
       </div>
       <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-slate-300">

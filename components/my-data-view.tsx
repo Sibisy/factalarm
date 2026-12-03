@@ -80,7 +80,7 @@ export function MyDataView() {
     <div className="space-y-6">
       <div>
         <h1 className="text-[22px] font-bold">내 정보</h1>
-        <p className="mt-1 text-[14px] text-slate-500">팩트알림이 나에 대해 무엇을 저장하고, 누가 볼 수 있는지 정리했어요.</p>
+        <p className="mt-1 text-[14px] text-slate-600">팩트알림이 나에 대해 무엇을 저장하고, 누가 볼 수 있는지 정리했어요.</p>
       </div>
 
       <section className="rounded-2xl border border-slate-100 p-4">
@@ -89,7 +89,7 @@ export function MyDataView() {
           {STORED.map((item) => (
             <li key={item.label} className="py-2.5">
               <p className="text-[15px] font-semibold text-slate-800">{item.label}</p>
-              <p className="text-[13px] text-slate-500">{item.note}</p>
+              <p className="text-[13px] text-slate-600">{item.note}</p>
             </li>
           ))}
         </ul>
@@ -110,13 +110,13 @@ export function MyDataView() {
         <h2 className="text-[16px] font-bold">누가 볼 수 있나요</h2>
         <div>
           <p className="text-[14px] font-semibold text-slate-800">다른 학생</p>
-          <p className="text-[13px] leading-5 text-slate-500">
+          <p className="text-[13px] leading-5 text-slate-600">
             소문 문장은 보이지만 누가 올렸는지는 안 보여요. 프로필을 공개하면 랭킹에 닉네임과 대표 칭호, 올린 소문 수만 나와요.
           </p>
         </div>
         <div>
           <p className="text-[14px] font-semibold text-slate-800">관리자</p>
-          <p className="text-[13px] leading-5 text-slate-500">
+          <p className="text-[13px] leading-5 text-slate-600">
             앱을 운영하고 문제를 막으려고 모든 기록을 볼 수 있어요. 관리자가 한 일은 관리자 활동 기록에 남아요.
           </p>
         </div>
@@ -124,7 +124,7 @@ export function MyDataView() {
 
       <section className="rounded-2xl border border-slate-100 p-4">
         <h2 className="text-[16px] font-bold">내 데이터 내려받기</h2>
-        <p className="mt-1 text-[13px] text-slate-500">저장된 내 기록을 파일 하나(JSON)로 받아요.</p>
+        <p className="mt-1 text-[13px] text-slate-600">저장된 내 기록을 파일 하나(JSON)로 받아요.</p>
         <button
           type="button"
           onClick={download}

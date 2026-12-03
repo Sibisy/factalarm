@@ -68,17 +68,17 @@ function WeeklyTop({ rows }: { rows: TopRow[] }) {
     <section className="rounded-2xl bg-slate-900 px-5 pt-4 pb-2 text-white">
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-bold">이번 주 TOP 5</h2>
-        <span className="text-[12px] text-slate-400">최근 7일 새로 궁금해한 사람</span>
+        <span className="text-[12px] text-slate-300">최근 7일 새로 궁금해한 사람</span>
       </div>
       {rows.length === 0 ? (
-        <p className="py-4 text-[14px] text-slate-400">이번 주에는 아직 새로 궁금해한 소문이 없어요.</p>
+        <p className="py-4 text-[14px] text-slate-300">이번 주에는 아직 새로 궁금해한 소문이 없어요.</p>
       ) : (
         <ol className="mt-2 divide-y divide-white/10">
           {rows.map((row, index) => (
             <li key={row.claim_id}>
               <Link href={`/claims/${row.claim_id}`} className="flex items-center gap-3 py-3">
                 <span
-                  className={`w-6 shrink-0 text-center text-[20px] font-black ${index < 3 ? "text-blue-400" : "text-slate-500"}`}
+                  className={`w-6 shrink-0 text-center text-[20px] font-black ${index < 3 ? "text-blue-400" : "text-slate-400"}`}
                 >
                   {index + 1}
                 </span>
@@ -124,7 +124,7 @@ function BoardSection({
               </p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <StageBadge stage={row.stage} />
-                <span className="text-sm text-slate-500">
+                <span className="text-sm text-slate-600">
                   {showDate && row.stage_changed_at
                     ? formatDate(row.stage_changed_at)
                     : `우리 학교 ${row.followers}명`}

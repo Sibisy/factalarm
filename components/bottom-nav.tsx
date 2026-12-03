@@ -21,7 +21,7 @@ export function BottomNav() {
           href={href}
           aria-current={pathname === href ? "page" : undefined}
           className={`py-4 text-center text-[13px] font-semibold ${
-            pathname === href ? "text-slate-900" : "text-slate-400"
+            pathname === href ? "text-slate-900" : "text-slate-500"
           }`}
         >
           {label}

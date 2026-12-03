@@ -46,7 +46,7 @@ export function PushPrompt({ alwaysShow = false }: { alwaysShow?: boolean }) {
             type="button"
             disabled={status === "working"}
             onClick={handleEnable}
-            className="mt-3 w-full rounded-xl bg-blue-600 py-3 font-bold text-white disabled:opacity-50"
+            className="mt-3 w-full rounded-xl bg-blue-700 py-3 font-bold text-white disabled:opacity-50"
           >
             알림 켜기
           </button>

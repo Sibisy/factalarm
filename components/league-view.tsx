@@ -88,7 +88,7 @@ export function LeagueView() {
             {days > 0 ? `${days}일 남음` : "오늘 끝나요"}
           </span>
         </div>
-        <p className="mt-2 text-[13px] leading-5 text-slate-400">
+        <p className="mt-2 text-[13px] leading-5 text-slate-500">
           인원, 제보, 관심, 참여율 4부문 등수를 더해서 합이 가장 작은 학교가 우승해요.
         </p>
         {league.last && (
@@ -110,14 +110,14 @@ export function LeagueView() {
       ) : (
         <div className="rounded-2xl bg-slate-50 px-4 py-5 text-center">
           <p className="text-[15px] font-semibold text-slate-700">학교에 들어가면 같이 겨룰 수 있어요</p>
-          <Link href="/school" className="mt-3 inline-block rounded-xl bg-blue-600 px-4 py-2.5 text-[14px] font-bold text-white">
+          <Link href="/school" className="mt-3 inline-block rounded-xl bg-blue-700 px-4 py-2.5 text-[14px] font-bold text-white">
             학교 들어가기
           </Link>
         </div>
       )}
 
       {league.standings.length === 0 ? (
-        <p className="rounded-2xl bg-slate-50 px-4 py-8 text-center text-[14px] text-slate-500">아직 겨루는 학교가 없어요.</p>
+        <p className="rounded-2xl bg-slate-50 px-4 py-8 text-center text-[14px] text-slate-600">아직 겨루는 학교가 없어요.</p>
       ) : (
         <ol className="space-y-1.5">
           {league.standings.map((s) => (
@@ -130,7 +130,7 @@ export function LeagueView() {
               <div className="flex items-center gap-3">
                 <span
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-bold tabular-nums ${
-                    MEDAL[s.place] ?? "bg-slate-100 text-slate-500"
+                    MEDAL[s.place] ?? "bg-slate-100 text-slate-600"
                   }`}
                 >
                   {s.place}
@@ -139,13 +139,13 @@ export function LeagueView() {
                   <span className="flex items-center gap-1.5">
                     <span className="truncate text-[15px] font-bold text-slate-900">{s.name}</span>
                     {s.code === league.mySchool && (
-                      <span className="shrink-0 rounded bg-blue-600 px-1.5 text-[10px] font-bold text-white">우리 학교</span>
+                      <span className="shrink-0 rounded bg-blue-700 px-1.5 text-[10px] font-bold text-white">우리 학교</span>
                     )}
                   </span>
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="block text-[16px] font-bold text-slate-900 tabular-nums">{s.total}</span>
-                  <span className="block text-[11px] text-slate-400">등수 합</span>
+                  <span className="block text-[11px] text-slate-500">등수 합</span>
                 </span>
               </div>
               <div className="mt-2 grid grid-cols-4 gap-1 text-center">
@@ -165,16 +165,16 @@ export function LeagueView() {
 function Stat({ label, value, rank }: { label: string; value: string; rank: number }) {
   return (
     <span className="rounded-lg bg-slate-50 px-1 py-1">
-      <span className="block text-[10px] text-slate-400">{label}</span>
+      <span className="block text-[10px] text-slate-500">{label}</span>
       <span className="block text-[13px] font-semibold text-slate-800 tabular-nums">{value}</span>
-      <span className="block text-[10px] text-slate-400">{rank}위</span>
+      <span className="block text-[10px] text-slate-500">{rank}위</span>
     </span>
   );
 }
 
 function MySchool({ standing }: { standing: Standing }) {
   return (
-    <div className="flex items-center justify-between rounded-2xl bg-blue-600 px-4 py-3.5 text-white">
+    <div className="flex items-center justify-between rounded-2xl bg-blue-700 px-4 py-3.5 text-white">
       <span className="min-w-0">
         <span className="block text-[12px] text-blue-100">우리 학교</span>
         <span className="block truncate text-[17px] font-bold">{standing.name}</span>

@@ -100,7 +100,7 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
               aria-pressed={category === value}
               onClick={() => chooseCategory(value, template)}
               className={`rounded-full px-4 py-2 font-semibold ${
-                category === value ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"
+                category === value ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700"
               }`}
             >
               {label}
@@ -141,7 +141,7 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-xl bg-blue-600 py-4 text-lg font-bold text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-blue-700 py-4 text-lg font-bold text-white disabled:opacity-50"
         >
           {checking ? "개인정보 확인하는 중" : submitting ? "등록하는 중" : "알림 받기"}
         </button>
@@ -176,7 +176,7 @@ function MaskConfirm({
       <p className="rounded-xl bg-white px-3 py-2.5 text-[15px] leading-6 text-slate-800">{text}</p>
       <ul className="flex flex-wrap gap-1.5">
         {findings.map((f, i) => (
-          <li key={i} className="rounded-md bg-white px-2 py-0.5 text-[12px] text-slate-500">
+          <li key={i} className="rounded-md bg-white px-2 py-0.5 text-[12px] text-slate-600">
             <span className="line-through">{f.original}</span> → {MASK_LABEL[f.kind]}
           </li>
         ))}
@@ -194,7 +194,7 @@ function MaskConfirm({
           type="button"
           onClick={onConfirm}
           disabled={submitting}
-          className="h-12 flex-[2] rounded-xl bg-blue-600 font-bold text-white disabled:opacity-50"
+          className="h-12 flex-[2] rounded-xl bg-blue-700 font-bold text-white disabled:opacity-50"
         >
           {submitting ? "등록하는 중" : "가린 글로 올리기"}
         </button>

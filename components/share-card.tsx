@@ -45,7 +45,7 @@ export function ShareCard({ claimId, version }: { claimId: string; version: numb
   return (
     <section>
       <h2 className="text-xl font-bold">요약 카드</h2>
-      <p className="mt-1 text-[14px] text-slate-500">친구한테 보내면 지금까지 나온 기사 내용을 한눈에 볼 수 있어요.</p>
+      <p className="mt-1 text-[14px] text-slate-600">친구한테 보내면 기사로 어떻게 나왔는지 바로 볼 수 있어요.</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={imageUrl}
@@ -59,7 +59,7 @@ export function ShareCard({ claimId, version }: { claimId: string; version: numb
           type="button"
           onClick={share}
           disabled={status === "working"}
-          className="h-12 flex-1 rounded-xl bg-blue-600 text-[15px] font-semibold text-white active:bg-blue-700 disabled:opacity-50"
+          className="h-12 flex-1 rounded-xl bg-blue-700 text-[15px] font-semibold text-white active:bg-blue-800 disabled:opacity-50"
         >
           카드 공유하기
         </button>
@@ -71,9 +71,9 @@ export function ShareCard({ claimId, version }: { claimId: string; version: numb
           이미지 저장
         </a>
       </div>
-      {status === "copied" && <p className="mt-2 text-[13px] text-slate-500">링크를 복사했어요.</p>}
+      {status === "copied" && <p className="mt-2 text-[13px] text-slate-600">링크를 복사했어요.</p>}
       {status === "failed" && (
-        <p className="mt-2 text-[13px] text-slate-500">공유가 안 됐어요. 이미지 저장으로 보내 주세요.</p>
+        <p className="mt-2 text-[13px] text-slate-600">공유가 안 됐어요. 이미지 저장으로 보내 주세요.</p>
       )}
     </section>
   );

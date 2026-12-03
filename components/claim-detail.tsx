@@ -216,17 +216,17 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
 
       <section className="space-y-2">
         <StageBadge stage={view.stage} />
-        {view.hasOpposing && <p className="text-[13px] text-slate-500">다른 보도도 있어요</p>}
+        {view.hasOpposing && <p className="text-[13px] text-slate-600">다른 보도도 있어요</p>}
         <h1 className="text-[22px] leading-snug font-bold">
           <PrivateText>{view.text}</PrivateText>
         </h1>
-        {!view.isSample && <p className="text-[14px] text-slate-500">{view.followers}명이 궁금해함</p>}
+        {!view.isSample && <p className="text-[14px] text-slate-600">{view.followers}명이 궁금해함</p>}
         {view.originalUrl && (
           <a
             href={view.originalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block text-[14px] font-semibold text-blue-600"
+            className="inline-block text-[14px] font-semibold text-blue-700"
           >
             원본 게시물 보기
           </a>
@@ -307,7 +307,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
         <ol className="mt-3 space-y-4 border-l-2 border-slate-100 pl-4">
           {view.timeline.map(({ date, message }, index) => (
             <li key={`${index}-${date}`}>
-              <p className="text-[13px] text-slate-500">{formatDate(date)}</p>
+              <p className="text-[13px] text-slate-600">{formatDate(date)}</p>
               <p>{message}</p>
             </li>
           ))}
@@ -343,7 +343,7 @@ function TrackingSummary({
         지금까지 기사 {articleCount}건을 찾았어요
         {lastCheckedAt ? ` · 마지막 확인 ${formatDate(lastCheckedAt)}` : ""}
       </p>
-      <p className="mt-1 text-[13px] text-slate-500">
+      <p className="mt-1 text-[13px] text-slate-600">
         며칠마다 자동으로 다시 검색해요.
       </p>
     </section>
@@ -352,7 +352,7 @@ function TrackingSummary({
 
 const EVIDENCE_BAR: { key: keyof EvidenceCounts; label: string; color: string }[] = [
   { key: "refutes", label: "반박", color: "bg-red-500" },
-  { key: "supports", label: "지지", color: "bg-blue-500" },
+  { key: "supports", label: "지지", color: "bg-blue-700" },
   { key: "pending", label: "판단 보류", color: "bg-slate-400" },
 ];
 
@@ -393,7 +393,7 @@ function ArticleGroup({
       <ArticleItem article={first} pressName={pressName} />
       {others.length > 0 && (
         <details className="mt-3 border-t border-slate-200 pt-3">
-          <summary className="text-[13px] font-semibold text-slate-500">
+          <summary className="text-[13px] font-semibold text-slate-600">
             비슷한 기사 {others.length}건 더 보기
           </summary>
           <div className="mt-3 space-y-4">
@@ -440,11 +440,11 @@ function ArticleItem({
       </div>
       <p className="mt-2 text-[16px] leading-snug font-semibold">{article.summary}</p>
       {showTitle && (
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-600">
           원래 제목 · {article.title}
         </p>
       )}
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-slate-600">
         {pressName(article.press)} · {article.date ? formatDate(article.date) : "날짜 미상"}
       </p>
       {article.url && (
@@ -452,7 +452,7 @@ function ArticleItem({
           href={article.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 inline-block text-[13px] font-semibold text-blue-600"
+          className="mt-2 inline-block text-[13px] font-semibold text-blue-700"
         >
           원문 보기
         </a>

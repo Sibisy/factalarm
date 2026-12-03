@@ -77,21 +77,21 @@ export function SignupForm() {
   const usernameHint = problem ? (
     <span className="text-red-500">{USERNAME_MESSAGES[problem]}</span>
   ) : !name ? (
-    <span className="text-slate-400">영어 소문자, 숫자, 밑줄(_)로 4~20자</span>
+    <span className="text-slate-500">영어 소문자, 숫자, 밑줄(_)로 4~20자</span>
   ) : status === "available" ? (
-    <span className="text-blue-600">쓸 수 있는 아이디예요</span>
+    <span className="text-blue-700">쓸 수 있는 아이디예요</span>
   ) : status === "taken" ? (
     <span className="text-red-500">이미 누가 쓰고 있는 아이디예요</span>
   ) : status === "unknown" ? (
-    <span className="text-slate-500">확인이 안 됐어요. 잠시 뒤 다시 입력해 주세요.</span>
+    <span className="text-slate-600">확인이 안 됐어요. 잠시 뒤 다시 입력해 주세요.</span>
   ) : (
-    <span className="text-slate-400">확인하는 중</span>
+    <span className="text-slate-500">확인하는 중</span>
   );
 
   return (
     <div className="pt-4">
       <h1 className="text-[26px] leading-snug font-bold">회원가입</h1>
-      <p className="mt-2 text-[15px] text-slate-500">아이디와 비밀번호만 있으면 돼요</p>
+      <p className="mt-2 text-[15px] text-slate-600">아이디와 비밀번호만 있으면 돼요</p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         <TextField
@@ -146,9 +146,9 @@ export function SignupForm() {
         </div>
       </form>
 
-      <p className="mt-6 text-center text-[14px] text-slate-500">
+      <p className="mt-6 text-center text-[14px] text-slate-600">
         이미 계정이 있나요?{" "}
-        <Link href="/login" className="font-semibold text-blue-600">
+        <Link href="/login" className="font-semibold text-blue-700">
           로그인
         </Link>
       </p>
@@ -169,12 +169,12 @@ function Joined({ username }: { username: string }) {
       <h1 className="text-[26px] leading-snug font-bold">
         가입했어요
       </h1>
-      <p className="mt-2 text-[15px] text-slate-500">
+      <p className="mt-2 text-[15px] text-slate-600">
         이제 다른 폰에서도 {username} 아이디로 로그인하면 기록을 그대로 볼 수 있어요.
       </p>
       <Link
         href="/"
-        className="mt-8 flex h-14 items-center justify-center rounded-2xl bg-blue-600 text-[17px] font-semibold text-white"
+        className="mt-8 flex h-14 items-center justify-center rounded-2xl bg-blue-700 text-[17px] font-semibold text-white"
       >
         홈으로
       </Link>

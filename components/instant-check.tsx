@@ -3,7 +3,7 @@ import { SIGNAL_LABELS } from "@/lib/correction";
 
 const SOURCE_RELATION = {
   refutes: { label: "반대", color: "text-red-600" },
-  supports: { label: "같은 내용", color: "text-blue-600" },
+  supports: { label: "같은 내용", color: "text-blue-700" },
 } as const;
 
 export function InstantCheck({
@@ -18,7 +18,7 @@ export function InstantCheck({
   return (
     <section className="rounded-2xl border border-slate-200 px-5 py-4">
       <h2 className="text-[17px] font-bold">등록하자마자 확인한 것</h2>
-      <p className="mt-1 text-[13px] text-slate-500">
+      <p className="mt-1 text-[13px] text-slate-600">
         {parts.length > 1 ? `소문을 주장 ${parts.length}개로 나눠서, ` : ""}
         이미 나온 기사 {articleCount}건과 맞춰 봤어요.
       </p>
@@ -36,7 +36,7 @@ export function InstantCheck({
             </div>
             {part.sources.length > 0 && (
               <details className="mt-1.5">
-                <summary className="text-[13px] font-medium text-slate-500">
+                <summary className="text-[13px] font-medium text-slate-600">
                   근거 기사 {part.sources.length}건
                 </summary>
                 <ul className="mt-2 space-y-2">
@@ -53,7 +53,7 @@ export function InstantCheck({
                       >
                         {source.title}
                       </a>
-                      <span className="text-slate-500"> · {pressName(source.press)}</span>
+                      <span className="text-slate-600"> · {pressName(source.press)}</span>
                     </li>
                   ))}
                 </ul>
@@ -74,7 +74,7 @@ export function InstantCheck({
         </div>
       )}
 
-      <p className="mt-3 text-[12px] text-slate-400">
+      <p className="mt-3 text-[12px] text-slate-500">
         AI가 기사 제목과 요약만 보고 맞춰 본 결과라 틀릴 수 있어요.
       </p>
     </section>

@@ -45,11 +45,11 @@ export function ProfileView() {
     return (
       <div className="pt-4">
         <h1 className="text-[26px] leading-snug font-bold">로그인이 필요해요</h1>
-        <p className="mt-2 text-[15px] text-slate-500">로그인하면 내 프로필과 기록을 볼 수 있어요</p>
+        <p className="mt-2 text-[15px] text-slate-600">로그인하면 내 프로필과 기록을 볼 수 있어요</p>
         <div className="mt-8 flex gap-2">
           <Link
             href="/login"
-            className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-blue-600 text-[17px] font-semibold text-white"
+            className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-blue-700 text-[17px] font-semibold text-white"
           >
             로그인
           </Link>
@@ -69,13 +69,13 @@ export function ProfileView() {
       <section className="flex items-center gap-4 pt-2">
         <div
           aria-hidden
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[26px] font-bold text-blue-600"
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[26px] font-bold text-blue-700"
         >
           {(account.nickname || account.username).slice(0, 1).toUpperCase()}
         </div>
         <div className="min-w-0">
           <h1 className="truncate text-[22px] font-bold">{account.nickname || account.username}님</h1>
-          <p className="truncate text-[14px] text-slate-500">
+          <p className="truncate text-[14px] text-slate-600">
             아이디 {account.username} · {formatDate(account.joinedAt)} 가입
           </p>
         </div>
@@ -85,11 +85,11 @@ export function ProfileView() {
 
       <section className="grid grid-cols-2 gap-2">
         <Link href="/" className="rounded-2xl bg-slate-100 px-4 py-4 active:bg-slate-200">
-          <p className="text-[13px] text-slate-500">궁금해한 소문</p>
+          <p className="text-[13px] text-slate-600">궁금해한 소문</p>
           <p className="mt-1 text-[24px] font-bold">{account.followCount}</p>
         </Link>
         <div className="rounded-2xl bg-slate-100 px-4 py-4">
-          <p className="text-[13px] text-slate-500">직접 등록한 소문</p>
+          <p className="text-[13px] text-slate-600">직접 등록한 소문</p>
           <p className="mt-1 text-[24px] font-bold">{account.createdCount}</p>
         </div>
       </section>
@@ -107,7 +107,7 @@ export function ProfileView() {
           className="flex h-12 items-center justify-between rounded-xl px-1 text-[15px] font-semibold text-slate-700"
         >
           알림·복구 코드 설정
-          <span aria-hidden className="text-slate-400">›</span>
+          <span aria-hidden className="text-slate-500">›</span>
         </Link>
         <button
           type="button"
@@ -118,7 +118,7 @@ export function ProfileView() {
           {working ? "로그아웃하는 중" : "로그아웃"}
         </button>
         {failed && <p className="text-[13px] text-red-500">로그아웃이 안 됐어요. 다시 해 주세요.</p>}
-        <p className="pt-2 text-[12px] leading-relaxed break-keep text-slate-400">
+        <p className="pt-2 text-[12px] leading-relaxed break-keep text-slate-500">
           로그아웃해도 기록은 계정에 남아요. 다시 로그인하면 그대로 볼 수 있어요.
         </p>
       </section>

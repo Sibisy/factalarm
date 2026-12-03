@@ -22,7 +22,7 @@ export function NoticeBanner() {
   if (!notice) return null;
   return (
     <aside className="flex gap-2.5 rounded-2xl bg-blue-50 px-4 py-3 text-[14px] leading-relaxed break-keep text-blue-900">
-      <span aria-hidden className="mt-0.5 shrink-0 rounded-md bg-blue-600 px-1.5 text-[11px] leading-5 font-bold text-white">
+      <span aria-hidden className="mt-0.5 shrink-0 rounded-md bg-blue-700 px-1.5 text-[11px] leading-5 font-bold text-white">
         공지
       </span>
       <p className="whitespace-pre-line">{notice}</p>

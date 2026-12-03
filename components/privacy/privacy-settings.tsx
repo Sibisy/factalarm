@@ -24,7 +24,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; la
       aria-checked={on}
       aria-label={label}
       onClick={onChange}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-blue-600" : "bg-slate-300"}`}
+      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-blue-700" : "bg-slate-300"}`}
     >
       <span className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
     </button>
@@ -83,7 +83,7 @@ export function PrivacySettings() {
       <div className="flex items-start justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3.5">
         <div className="min-w-0">
           <p className="text-[15px] font-semibold text-slate-800">소문 가리기</p>
-          <p className="mt-0.5 text-[13px] leading-5 text-slate-500">
+          <p className="mt-0.5 text-[13px] leading-5 text-slate-600">
             소문 문장을 흐리게 가리고, 꾹 누르는 동안만 보여줘요. 다른 앱으로 넘어가면 화면도 흐리게 덮어요.
           </p>
         </div>
@@ -94,7 +94,7 @@ export function PrivacySettings() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[15px] font-semibold text-slate-800">앱 잠금</p>
-            <p className="mt-0.5 text-[13px] text-slate-500">
+            <p className="mt-0.5 text-[13px] text-slate-600">
               {settings.lock === "pin" ? "PIN 4자리로 잠겨 있어요" : settings.lock === "bio" ? "지문·얼굴로 잠겨 있어요" : "꺼져 있어요"}
             </p>
           </div>
@@ -113,9 +113,9 @@ export function PrivacySettings() {
         </div>
 
         {hasAccount === false ? (
-          <p className="mt-3 text-[13px] leading-5 text-slate-500">
+          <p className="mt-3 text-[13px] leading-5 text-slate-600">
             앱 잠금은 회원가입한 사람만 쓸 수 있어요. PIN을 잊었을 때 로그인 비밀번호로 풀어야 하거든요.{" "}
-            <Link href="/signup" className="font-semibold text-blue-600">
+            <Link href="/signup" className="font-semibold text-blue-700">
               회원가입
             </Link>
           </p>
@@ -146,7 +146,7 @@ export function PrivacySettings() {
                 <button type="button" onClick={() => setSetting(null)} className="h-11 flex-1 rounded-xl bg-white font-semibold text-slate-600">
                   취소
                 </button>
-                <button type="submit" className="h-11 flex-[2] rounded-xl bg-blue-600 font-bold text-white">
+                <button type="submit" className="h-11 flex-[2] rounded-xl bg-blue-700 font-bold text-white">
                   PIN으로 잠그기
                 </button>
               </div>
@@ -172,7 +172,7 @@ export function PrivacySettings() {
           )
         ) : null}
 
-        <p className="mt-3 text-[12px] leading-5 text-slate-400">
+        <p className="mt-3 text-[12px] leading-5 text-slate-500">
           이 폰에서만 걸리는 잠금이에요. 지문·얼굴은 폰 밖으로 나가지 않고, PIN은 암호로 바꿔서 이 폰에만 저장해요. 친구가 잠깐 폰을
           봐도 안 보이게 해 주는 기능이고, 해킹을 막는 보안 기능은 아니에요.
         </p>

@@ -62,7 +62,7 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
   if (school && !choosing) {
     return (
       <section className="rounded-2xl bg-slate-100 px-5 py-4">
-        <p className="text-[13px] text-slate-500">우리 학교</p>
+        <p className="text-[13px] text-slate-600">우리 학교</p>
         <div className="mt-0.5 flex items-center justify-between gap-3">
           <p className="truncate text-[19px] font-bold">{school.name || "이름 없는 학교"}</p>
           <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 font-mono text-[15px] font-bold tracking-widest text-slate-700">
@@ -72,11 +72,11 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
         <button
           type="button"
           onClick={() => invite(school)}
-          className="mt-4 h-12 w-full rounded-xl bg-blue-600 text-[15px] font-semibold text-white active:bg-blue-700"
+          className="mt-4 h-12 w-full rounded-xl bg-blue-700 text-[15px] font-semibold text-white active:bg-blue-800"
         >
           친구 초대하기
         </button>
-        <div className="mt-2 flex justify-center gap-4 text-[13px] font-medium text-slate-500">
+        <div className="mt-2 flex justify-center gap-4 text-[13px] font-medium text-slate-600">
           <button type="button" onClick={() => setChoosing(true)}>
             학교 바꾸기
           </button>
@@ -103,7 +103,7 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
         </p>
       </div>
       <JoinByCode onJoined={changed} />
-      <div className="flex items-center gap-3 text-[12px] text-slate-400">
+      <div className="flex items-center gap-3 text-[12px] text-slate-500">
         <span className="h-px flex-1 bg-slate-200" />
         코드가 없으면
         <span className="h-px flex-1 bg-slate-200" />
@@ -116,7 +116,7 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
         }}
       />
       {choosing && (
-        <button type="button" onClick={() => setChoosing(false)} className="w-full text-[13px] font-medium text-slate-500">
+        <button type="button" onClick={() => setChoosing(false)} className="w-full text-[13px] font-medium text-slate-600">
           취소
         </button>
       )}
@@ -157,7 +157,7 @@ function JoinByCode({ onJoined }: { onJoined: (school: School) => void }) {
           <b>{found.name}</b> 맞나요?
         </p>
         <div className="mt-3 flex gap-2">
-          <button type="button" onClick={handleJoin} disabled={working} className={`${BUTTON} flex-1 bg-blue-600 text-white`}>
+          <button type="button" onClick={handleJoin} disabled={working} className={`${BUTTON} flex-1 bg-blue-700 text-white`}>
             들어가기
           </button>
           <button type="button" onClick={() => setFound(null)} className={`${BUTTON} bg-slate-100 text-slate-700`}>
@@ -250,7 +250,7 @@ function CreateSchool({
           type="button"
           onClick={joinExisting}
           disabled={working}
-          className={`${BUTTON} mt-3 w-full bg-blue-600 text-white`}
+          className={`${BUTTON} mt-3 w-full bg-blue-700 text-white`}
         >
           여기로 들어가기
         </button>
@@ -287,7 +287,7 @@ function CreateSchool({
             다시 뽑기
           </button>
         </div>
-        <p className="mt-1.5 text-[12px] text-slate-500">
+        <p className="mt-1.5 text-[12px] text-slate-600">
           자동으로 만든 코드예요. 영어 대문자와 숫자 6자리로 바꿀 수 있어요. 예: DAESIN
         </p>
       </div>

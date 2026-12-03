@@ -22,13 +22,13 @@ export default function SettingsPage() {
       >
         <span>
           내 정보
-          <span className="ml-2 text-[13px] font-normal text-slate-500">저장하는 정보 · 내려받기 · 탈퇴</span>
+          <span className="ml-2 text-[13px] font-normal text-slate-600">저장하는 정보 · 내려받기 · 탈퇴</span>
         </span>
-        <span aria-hidden className="text-slate-400">›</span>
+        <span aria-hidden className="text-slate-500">›</span>
       </Link>
       {/* 다른 앱들처럼 맨 아래에 작게 둔다. 관리자만 들어갈 수 있다. */}
       <div className="border-t border-slate-100 pt-6 text-center">
-        <Link href="/admin" className="text-[13px] font-medium text-slate-400 underline-offset-2 hover:underline">
+        <Link href="/admin" className="text-[13px] font-medium text-slate-500 underline-offset-2 hover:underline">
           관리자 로그인
         </Link>
       </div>

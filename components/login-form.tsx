@@ -47,7 +47,7 @@ export function LoginForm() {
   return (
     <div className="pt-4">
       <h1 className="text-[26px] leading-snug font-bold">아이디로 로그인</h1>
-      <p className="mt-2 text-[15px] text-slate-500">다른 폰에서도 내 기록을 그대로 볼 수 있어요</p>
+      <p className="mt-2 text-[15px] text-slate-600">다른 폰에서도 내 기록을 그대로 볼 수 있어요</p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         <TextField
@@ -81,9 +81,9 @@ export function LoginForm() {
         </div>
       </form>
 
-      <p className="mt-6 text-center text-[14px] text-slate-500">
+      <p className="mt-6 text-center text-[14px] text-slate-600">
         아직 계정이 없나요?{" "}
-        <Link href="/signup" className="font-semibold text-blue-600">
+        <Link href="/signup" className="font-semibold text-blue-700">
           회원가입
         </Link>
       </p>
@@ -93,7 +93,7 @@ export function LoginForm() {
       </p>
 
       <div className="mt-8 text-center">
-        <Link href="/admin" className="text-[13px] font-medium text-slate-400 underline-offset-2 hover:underline">
+        <Link href="/admin" className="text-[13px] font-medium text-slate-500 underline-offset-2 hover:underline">
           관리자 로그인
         </Link>
       </div>

@@ -19,7 +19,7 @@ export function ShareSheet({ sharedUrl }: { sharedUrl: string | null }) {
       <section className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white px-4 pt-5 pb-8">
         <div className="mb-5 flex items-center justify-between">
           <h1 className="text-xl font-bold">게시물 등록</h1>
-          <Link href="/" className="px-2 py-1 font-semibold text-slate-500">
+          <Link href="/" className="px-2 py-1 font-semibold text-slate-600">
             닫기
           </Link>
         </div>
@@ -92,7 +92,7 @@ function ExistingClaims({ post, onAddNew }: { post: ExistingPost; onAddNew: () =
               type="button"
               disabled={followingId !== null}
               onClick={() => follow(claim.id)}
-              className="mt-3 w-full rounded-xl bg-blue-600 py-3 font-bold text-white disabled:opacity-50"
+              className="mt-3 w-full rounded-xl bg-blue-700 py-3 font-bold text-white disabled:opacity-50"
             >
               나도 궁금해요
             </button>

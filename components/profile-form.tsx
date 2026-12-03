@@ -48,9 +48,9 @@ export function ProfileForm() {
           className="mt-2 h-14 w-full rounded-xl bg-slate-100 px-4 text-[16px] outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"
         />
       </label>
-      <span className="-mt-2 block text-[13px] text-slate-500">실명이나 전화번호는 적지 마세요.</span>
+      <span className="-mt-2 block text-[13px] text-slate-600">실명이나 전화번호는 적지 마세요.</span>
       {message && <p className="text-sm text-slate-700">{message}</p>}
-      <button type="submit" className="h-12 w-full rounded-xl bg-blue-600 text-[15px] font-semibold text-white">
+      <button type="submit" className="h-12 w-full rounded-xl bg-blue-700 text-[15px] font-semibold text-white">
         저장
       </button>
     </form>

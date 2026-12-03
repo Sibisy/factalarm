@@ -48,7 +48,7 @@ export function PasswordField({ label, hint, invalid, ...input }: FieldProps) {
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-slate-500 active:bg-slate-200"
+          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-slate-600 active:bg-slate-200"
         >
           {visible ? "숨기기" : "보기"}
         </button>
@@ -60,7 +60,7 @@ export function PasswordField({ label, hint, invalid, ...input }: FieldProps) {
 
 export function CheckItem({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center gap-1 ${ok ? "text-blue-600" : "text-slate-400"}`}>
+    <span className={`inline-flex items-center gap-1 ${ok ? "text-blue-700" : "text-slate-500"}`}>
       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
         <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -74,7 +74,7 @@ export function SubmitButton({ disabled, children }: { disabled: boolean; childr
     <button
       type="submit"
       disabled={disabled}
-      className="h-14 w-full rounded-2xl bg-blue-600 text-[17px] font-semibold text-white active:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400"
+      className="h-14 w-full rounded-2xl bg-blue-700 text-[17px] font-semibold text-white active:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-400"
     >
       {children}
     </button>

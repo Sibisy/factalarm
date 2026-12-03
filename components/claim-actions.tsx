@@ -54,7 +54,7 @@ export function FollowButton({ claimId, stage, onFollowed }: { claimId: string; 
       type="button"
       disabled={working}
       onClick={handleClick}
-      className="w-full rounded-xl bg-blue-600 py-3 font-bold text-white disabled:opacity-50"
+      className="w-full rounded-xl bg-blue-700 py-3 font-bold text-white disabled:opacity-50"
     >
       나도 궁금해요
     </button>
@@ -82,7 +82,7 @@ export function UnfollowButton({ claimId, onUnfollowed }: { claimId: string; onU
       type="button"
       disabled={working}
       onClick={handleClick}
-      className="mx-auto block py-2 text-[13px] text-slate-400 underline underline-offset-2 disabled:opacity-50"
+      className="mx-auto block py-2 text-[13px] text-slate-500 underline underline-offset-2 disabled:opacity-50"
     >
       궁금해요 취소
     </button>

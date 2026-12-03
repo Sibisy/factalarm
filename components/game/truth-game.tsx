@@ -37,7 +37,7 @@ type Stage = "pick" | "mark" | "reveal";
 type Answer = { verdict: Verdict; tapped: number | null; reveal: Reveal };
 
 const VERDICT_STYLE: Record<Verdict, { text: string; bg: string; ring: string }> = {
-  진실: { text: "text-blue-600", bg: "bg-blue-600", ring: "ring-blue-600" },
+  진실: { text: "text-blue-700", bg: "bg-blue-700", ring: "ring-blue-600" },
   거짓: { text: "text-red-600", bg: "bg-red-600", ring: "ring-red-600" },
 };
 
@@ -109,7 +109,7 @@ export function TruthGame({ cards }: { cards: PublicCard[] }) {
       <header className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h1 className="text-[24px] font-bold">진실 혹은 거짓</h1>
-          <span className="text-[14px] font-semibold text-slate-500">
+          <span className="text-[14px] font-semibold text-slate-600">
             {index + 1} / {round.length}
           </span>
         </div>
@@ -118,7 +118,7 @@ export function TruthGame({ cards }: { cards: PublicCard[] }) {
             <span key={c.id} className={`h-1.5 flex-1 rounded-full ${i <= index ? "bg-slate-900" : "bg-slate-200"}`} />
           ))}
         </div>
-        <p className="text-[14px] text-slate-500">연습용으로 지어낸 게시물이에요. 진짜인지 맞히고, 어디서 알아챘는지 골라 봐요.</p>
+        <p className="text-[14px] text-slate-600">연습용으로 지어낸 게시물이에요. 진짜인지 맞히고, 어디서 알아챘는지 골라 봐요.</p>
       </header>
 
       <GameCard
@@ -146,7 +146,7 @@ export function TruthGame({ cards }: { cards: PublicCard[] }) {
               </button>
             ))}
           </div>
-          <p className="text-center text-[13px] text-slate-400">카드를 왼쪽(거짓), 오른쪽(진실)으로 밀어도 돼요</p>
+          <p className="text-center text-[13px] text-slate-500">카드를 왼쪽(거짓), 오른쪽(진실)으로 밀어도 돼요</p>
         </div>
       )}
 
@@ -171,11 +171,11 @@ export function TruthGame({ cards }: { cards: PublicCard[] }) {
                 setVerdict(null);
                 setTapped(null);
               }}
-              className="h-10 px-1 text-[14px] text-slate-500"
+              className="h-10 px-1 text-[14px] text-slate-600"
             >
               다시 고르기
             </button>
-            <button type="button" disabled={sending} onClick={() => reveal(false)} className="h-10 px-1 text-[14px] text-slate-500">
+            <button type="button" disabled={sending} onClick={() => reveal(false)} className="h-10 px-1 text-[14px] text-slate-600">
               건너뛰고 정답 보기
             </button>
           </div>
@@ -207,7 +207,7 @@ function Intro({ onStart }: { onStart: () => void }) {
           </li>
         ))}
       </ol>
-      <button type="button" onClick={onStart} className="h-14 w-full rounded-2xl bg-blue-600 text-[17px] font-semibold text-white">
+      <button type="button" onClick={onStart} className="h-14 w-full rounded-2xl bg-blue-700 text-[17px] font-semibold text-white">
         시작하기
       </button>
     </div>
@@ -272,7 +272,7 @@ function GameCard({
         <span
           style={{ opacity: lean }}
           className={`absolute top-4 rounded-lg border-2 px-2.5 py-0.5 text-[18px] font-black ${
-            dx > 0 ? "right-4 border-blue-600 text-blue-600" : "left-4 border-red-600 text-red-600"
+            dx > 0 ? "right-4 border-blue-600 text-blue-700" : "left-4 border-red-600 text-red-600"
           }`}
         >
           {dx > 0 ? "진실" : "거짓"}
@@ -281,14 +281,14 @@ function GameCard({
       {stage !== "pick" && stamp && (
         <span
           className={`absolute top-4 right-4 rotate-6 rounded-lg border-2 px-2.5 py-0.5 text-[16px] font-black ${
-            stamp === "진실" ? "border-blue-600 text-blue-600" : "border-red-600 text-red-600"
+            stamp === "진실" ? "border-blue-600 text-blue-700" : "border-red-600 text-red-600"
           } ${reveal ? "" : "opacity-50"}`}
         >
           {reveal ? `정답 ${stamp}` : `내 답 ${stamp}`}
         </span>
       )}
 
-      <div className="flex items-center gap-2 text-[14px] font-semibold text-slate-500">
+      <div className="flex items-center gap-2 text-[14px] font-semibold text-slate-600">
         <span className="h-8 w-8 rounded-full bg-slate-200" aria-hidden />
         {card.from}
       </div>
@@ -325,7 +325,7 @@ function GameCard({
 }
 
 function LevelMeter({ level }: { level: Level }) {
-  const color = level === 2 ? "bg-blue-600" : level === 1 ? "bg-amber-400" : "bg-slate-400";
+  const color = level === 2 ? "bg-blue-700" : level === 1 ? "bg-amber-400" : "bg-slate-400";
   return (
     <div className="flex gap-1.5" aria-label={LEVEL_LABELS[level]}>
       {[0, 1, 2].map((k) => (
@@ -344,7 +344,7 @@ function Result({ answer, last, onNext }: { answer: Answer; last: boolean; onNex
       <div className="space-y-2 rounded-2xl bg-slate-50 p-4">
         <div className="flex items-baseline justify-between">
           <b className="text-[22px]">{LEVEL_LABELS[reveal.level]}</b>
-          <span className="text-[13px] text-slate-500">
+          <span className="text-[13px] text-slate-600">
             {right ? "진실/거짓 맞음" : "진실/거짓 틀림"} · {tapped === null ? "단서 안 고름" : tappedClue ? "단서 찾음" : "단서 아님"}
           </span>
         </div>
@@ -353,7 +353,7 @@ function Result({ answer, last, onNext }: { answer: Answer; last: boolean; onNex
 
       <div className="space-y-2">
         <p className="text-[16px] leading-relaxed text-slate-800">{reveal.explanation}</p>
-        <p className="text-[13px] text-slate-500">확인한 곳: {reveal.source}</p>
+        <p className="text-[13px] text-slate-600">확인한 곳: {reveal.source}</p>
       </div>
 
       {reveal.signals.length > 0 && (
@@ -366,7 +366,7 @@ function Result({ answer, last, onNext }: { answer: Answer; last: boolean; onNex
         </div>
       )}
 
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-600">
         <span>
           <span className="rounded bg-amber-200 px-1 text-slate-800">단서</span> 진실/거짓을 가려 주는 곳
         </span>
@@ -390,7 +390,7 @@ function Summary({ round, answers, onRestart }: { round: PublicCard[]; answers: 
       <div className="grid grid-cols-3 gap-2">
         {([2, 1, 0] as const).map((level) => (
           <div key={level} className="rounded-2xl bg-slate-50 p-3 text-center">
-            <p className="text-[13px] text-slate-500">{LEVEL_LABELS[level]}</p>
+            <p className="text-[13px] text-slate-600">{LEVEL_LABELS[level]}</p>
             <p className="text-[26px] font-bold">{count(level)}</p>
           </div>
         ))}
@@ -411,10 +411,10 @@ function Summary({ round, answers, onRestart }: { round: PublicCard[]; answers: 
           );
         })}
       </ul>
-      <button type="button" onClick={onRestart} className="h-14 w-full rounded-2xl bg-blue-600 text-[17px] font-semibold text-white">
+      <button type="button" onClick={onRestart} className="h-14 w-full rounded-2xl bg-blue-700 text-[17px] font-semibold text-white">
         새 카드로 다시
       </button>
-      <Link href="/titles" className="block text-center text-[14px] text-slate-500">
+      <Link href="/titles" className="block text-center text-[14px] text-slate-600">
         칭호 도감 보기
       </Link>
     </div>

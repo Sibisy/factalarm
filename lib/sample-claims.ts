@@ -37,7 +37,7 @@ export const SAMPLE_CLAIMS: SampleClaim[] = [
     followers: 0,
     correction: {
       explanation:
-        "보도에 따르면 다온별 측 관계자가 사망설은 사실과 다르다고 밝혔어요. 8일째에는 다온별이 음악 방송 무대에 직접 오른 모습이 여러 언론에 보도됐어요.",
+        "다온별 측 관계자가 사망설은 사실과 다르다고 밝혔어요. 8일째에는 다온별이 음악 방송 무대에 직접 오른 모습이 여러 언론에 보도됐어요.",
       signals: ["anonymous_tip", "hearsay"],
     },
     articles: [
@@ -98,7 +98,7 @@ export const SAMPLE_CLAIMS: SampleClaim[] = [
     followers: 0,
     correction: {
       explanation:
-        "보도에 따르면 백신에는 자석에 붙는 성분이 들어 있지 않아요. 정부 브리핑도 공개된 성분 정보를 근거로 이 주장을 바로잡았어요.",
+        "백신에는 자석에 붙는 성분이 없다는 전문가 설명이 보도됐어요. 정부 브리핑도 공개된 성분 정보를 근거로 이 주장을 바로잡았어요.",
       signals: ["no_source", "sensational"],
     },
     articles: [

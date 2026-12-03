@@ -166,7 +166,7 @@ function LockScreen({ type, onUnlocked }: { type: "pin" | "bio"; onUnlocked: () 
 
       {mode === "password" ? (
         <form onSubmit={submitPassword} className="mt-6 w-full max-w-xs space-y-3">
-          <p className="text-center text-[13px] text-slate-400">로그인 비밀번호로 열면 잠금이 꺼져요</p>
+          <p className="text-center text-[13px] text-slate-500">로그인 비밀번호로 열면 잠금이 꺼져요</p>
           <input
             type="password"
             value={password}
@@ -178,17 +178,17 @@ function LockScreen({ type, onUnlocked }: { type: "pin" | "bio"; onUnlocked: () 
           <button
             type="submit"
             disabled={working || !password}
-            className="h-12 w-full rounded-xl bg-blue-600 text-[16px] font-bold disabled:opacity-50"
+            className="h-12 w-full rounded-xl bg-blue-700 text-[16px] font-bold disabled:opacity-50"
           >
             {working ? "확인하는 중" : "열기"}
           </button>
-          <button type="button" onClick={() => setMode("main")} className="w-full py-2 text-[13px] text-slate-400">
+          <button type="button" onClick={() => setMode("main")} className="w-full py-2 text-[13px] text-slate-500">
             돌아가기
           </button>
         </form>
       ) : type === "bio" ? (
         <div className="mt-8 w-full max-w-xs space-y-3">
-          <button type="button" onClick={bio} className="h-14 w-full rounded-2xl bg-blue-600 text-[16px] font-bold">
+          <button type="button" onClick={bio} className="h-14 w-full rounded-2xl bg-blue-700 text-[16px] font-bold">
             지문·얼굴로 열기
           </button>
         </div>
@@ -221,7 +221,7 @@ function LockScreen({ type, onUnlocked }: { type: "pin" | "bio"; onUnlocked: () 
 
       {error && <p className="mt-4 text-center text-[13px] text-amber-300">{error}</p>}
       {mode === "main" && (
-        <button type="button" onClick={() => setMode("password")} className="mt-6 text-[13px] text-slate-400 underline underline-offset-2">
+        <button type="button" onClick={() => setMode("password")} className="mt-6 text-[13px] text-slate-500 underline underline-offset-2">
           {type === "pin" ? "PIN을 잊었어요" : "다른 방법으로 열기"}
         </button>
       )}

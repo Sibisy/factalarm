@@ -43,7 +43,7 @@ export function AccountSection() {
         <div className="mt-4 flex gap-2">
           <Link
             href="/login"
-            className="flex h-12 flex-1 items-center justify-center rounded-xl bg-blue-600 text-[15px] font-semibold text-white"
+            className="flex h-12 flex-1 items-center justify-center rounded-xl bg-blue-700 text-[15px] font-semibold text-white"
           >
             로그인
           </Link>
@@ -61,9 +61,9 @@ export function AccountSection() {
   return (
     <section className="flex items-center justify-between gap-3 rounded-2xl bg-slate-100 px-5 py-4">
       <div>
-        <p className="text-[13px] text-slate-500">로그인한 아이디</p>
+        <p className="text-[13px] text-slate-600">로그인한 아이디</p>
         <Link href="/profile" className="text-[17px] font-bold">
-          {username}님 <span className="text-slate-400">›</span>
+          {username}님 <span className="text-slate-500">›</span>
         </Link>
         {failed && <p className="mt-1 text-[13px] text-red-500">로그아웃이 안 됐어요.</p>}
       </div>
