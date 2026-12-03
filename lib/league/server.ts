@@ -25,7 +25,8 @@ async function loadSchoolStats(season: string): Promise<SchoolStat[]> {
   const to = end.toISOString();
 
   const [schoolsRes, accountsRes] = await Promise.all([
-    admin.from("schools").select("code, name, created_by"),
+    // 테스트·숨긴 학교는 대항전에서 뺀다 (관리자 학교 관리)
+    admin.from("schools").select("code, name, created_by").eq("is_test", false).eq("hidden", false),
     admin.from("profile_accounts").select("profile_id"),
   ]);
   if (schoolsRes.error) throw schoolsRes.error;
@@ -123,6 +124,11 @@ export type LeagueView = {
 };
 
 const SHOW = 30;
+
+// 이번 시즌 전체 순위 (관리자 학교 관리에서 등수를 보여줄 때)
+export async function currentStandings(): Promise<Standing[]> {
+  return leagueStandings(await loadSchoolStats(seasonOf(now())));
+}
 
 export async function getLeague(profileId: string): Promise<LeagueView> {
   const admin = createAdminClient();

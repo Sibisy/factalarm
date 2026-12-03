@@ -19,6 +19,7 @@ import { LockedPanel, LockIcon } from "./admin-lock";
 import { AdminMembers } from "./admin-members";
 import type { ClaimFilter, MemberFilter, NavTarget } from "./admin-nav";
 import { AdminNotice } from "./admin-notice";
+import { AdminSchools } from "./admin-schools";
 import { AdminStatsView } from "./admin-stats";
 import { clearAdminCache } from "./use-admin-data";
 
@@ -29,6 +30,7 @@ const TABS = [
   { key: "stats", group: "개요", label: "통계", description: "앱이 얼마나 쓰이고 있는지 봐요. 숫자나 줄을 누르면 해당 목록으로 가요." },
   { key: "disputes", group: "운영", label: "이의 제기", description: "학생들이 이 판단이 이상해요를 누른 내용이에요." },
   { key: "claims", group: "운영", label: "소문 관리", description: "부적절한 소문을 숨기거나, 테스트로 표시하거나, 지금 바로 다시 검색해요." },
+  { key: "schools", group: "운영", label: "학교 관리", description: "학생들이 만든 학교 목록이에요. 이름을 고치거나, 테스트로 표시하거나, 숨기거나 지워요." },
   { key: "notice", group: "운영", label: "공지", description: "홈 화면 맨 위에 보여줄 공지를 쓰고 내려요." },
   { key: "members", group: "사람·기록", label: "회원", description: "가입한 회원 명단이에요. 아이디·닉네임·학교 코드만 보관해요." },
   { key: "titles", group: "사람·기록", label: "칭호 관리", description: "칭호를 고르면 사람들이, 사람을 고르면 칭호가 나와요. 골라서 주거나 빼앗아요. 초기화하면 조건을 채울 때 다시 받아요. 최고 관리자만 쓸 수 있어요." },
@@ -258,6 +260,7 @@ export function AdminApp() {
             {tab === "members" && (
               <AdminMembers isSuper={role === "super"} filter={memberFilter} onClearFilter={() => setMemberFilter(undefined)} />
             )}
+            {tab === "schools" && <AdminSchools canModerate={hasRole(role, "general")} canDelete={role === "super"} />}
             {tab === "notice" && !lockedMin && <AdminNotice />}
             {tab === "actions" && <AdminActions />}
             {tab === "titles" && !lockedMin && <AdminTitles isSuper={role === "super"} />}

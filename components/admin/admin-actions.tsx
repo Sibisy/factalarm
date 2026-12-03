@@ -19,6 +19,12 @@ export const ACTION_LABELS: Record<string, string> = {
   title_reset: "칭호 초기화",
   admin_role_set: "관리자 임명",
   admin_role_clear: "관리자 해제",
+  school_rename: "학교 이름 바꿈",
+  school_mark_test: "학교 테스트로 표시",
+  school_unmark_test: "학교 테스트 표시 해제",
+  school_hide: "학교 숨김",
+  school_show: "학교 다시 보이기",
+  school_delete: "학교 지움",
 };
 
 const STATUS_LABELS: Record<string, string> = { open: "새로 들어옴", reviewed: "확인함", closed: "처리 끝" };
@@ -33,6 +39,9 @@ function describe({ action, target, detail, titleNames }: AdminAction): string |
   if (action === "notice") return typeof detail?.value === "string" && detail.value ? detail.value : "공지 내림";
   if (action === "stats_since" && typeof detail?.value === "string") return detail.value.slice(0, 10);
   if (action === "export_claims" && typeof detail?.rows === "number") return `${detail.rows}줄`;
+  if (action === "school_rename" && typeof detail?.value === "string") return `${target} → ${detail.value}`;
+  if (action === "school_delete" && typeof detail?.moved === "number") return `${target} · 학생 ${detail.moved}명 학교 없음`;
+  if (action.startsWith("school_")) return target;
   return target ? `대상 ${target.slice(0, 8)}` : null;
 }
 

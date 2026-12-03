@@ -225,6 +225,8 @@ function CreateSchool({
       setError("코드는 영어 대문자와 숫자 6자리예요.");
     } else if (result.status === "too_many") {
       setError("오늘은 학교를 더 만들 수 없어요.");
+    } else if (result.status === "hidden_school") {
+      setError("이 이름으로는 만들 수 없어요. 다른 이름을 적어 주세요.");
     } else if (result.status === "invalid_name") {
       setError("학교 이름은 2~30자로 적어 주세요.");
     } else {

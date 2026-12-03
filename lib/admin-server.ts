@@ -106,7 +106,7 @@ export async function getStats() {
   const recent = new Date(Date.now() - 14 * DAY_MS).toISOString();
   const after = (createdAt: string) => Date.parse(createdAt) >= Date.parse(statsSince);
 
-  const [claimsResult, profilesResult, accountsResult, pushResult, followResult, openDisputes] =
+  const [claimsResult, profilesResult, accountsResult, pushResult, followResult, openDisputes, schoolsResult] =
     await Promise.all([
       admin.from("claims").select("id, stage, category, created_at, hidden, is_test"),
       admin.from("profiles").select("id, school_code, created_at"),
@@ -114,8 +114,9 @@ export async function getStats() {
       admin.from("push_subscriptions").select("user_id, created_at"),
       admin.from("claim_followers").select("claim_id, user_id, created_at"),
       admin.from("disputes").select("*", { count: "exact", head: true }).eq("status", "open"),
+      admin.from("schools").select("code, name, is_test, hidden"),
     ]);
-  for (const result of [claimsResult, profilesResult, accountsResult, pushResult, followResult, openDisputes]) {
+  for (const result of [claimsResult, profilesResult, accountsResult, pushResult, followResult, openDisputes, schoolsResult]) {
     if (result.error) throw result.error;
   }
 
@@ -133,6 +134,11 @@ export async function getStats() {
     .parse(claimsResult.data);
   const claims = allClaims.filter(({ is_test, created_at }) => !is_test && after(created_at));
   const realClaimIds = new Set(claims.map(({ id }) => id));
+
+  const schoolRows = z
+    .array(z.object({ code: z.string(), name: z.string(), is_test: z.boolean(), hidden: z.boolean() }))
+    .parse(schoolsResult.data);
+  const excludedSchools = new Set(schoolRows.filter(({ is_test, hidden }) => is_test || hidden).map(({ code }) => code));
 
   const profiles = z
     .array(z.object({ id: z.string(), school_code: z.string().nullable(), created_at: z.string() }))
@@ -182,9 +188,11 @@ export async function getStats() {
       14,
       new Date(),
     ),
+    // 테스트·숨긴 학교는 빼고, 코드 대신 이름을 함께 보낸다
+    schoolNames: Object.fromEntries(schoolRows.map(({ code, name }) => [code, name])) as Record<string, string>,
     schools: topEntries(
       countBy(
-        profiles.filter(({ school_code }) => school_code),
+        profiles.filter(({ school_code }) => school_code && !excludedSchools.has(school_code)),
         ({ school_code }) => school_code ?? "",
       ),
       10,

@@ -24,27 +24,26 @@ export {
 export async function getMySchool(): Promise<School | null> {
   const profile = await ensureProfile();
   if (!profile.school_code) return null;
-  const school = await findSchool(profile.school_code);
+  // 내 학교는 숨겨졌어도 이름을 보여준다 (숨기기는 새로 들어오는 것만 막는다)
+  const school = await findSchool(profile.school_code, { includeHidden: true });
   // 예전에 직접 적어 둔 코드는 이름이 없다.
   return school ?? { code: profile.school_code, name: "" };
 }
 
-export async function findSchool(code: string): Promise<School | null> {
+export async function findSchool(code: string, { includeHidden = false } = {}): Promise<School | null> {
   const normalized = normalizeSchoolCode(code);
   if (!SCHOOL_CODE_PATTERN.test(normalized)) return null;
   await ensureProfile();
-  const { data, error } = await createClient()
-    .from("schools")
-    .select("code, name")
-    .eq("code", normalized)
-    .maybeSingle();
+  let query = createClient().from("schools").select("code, name").eq("code", normalized);
+  if (!includeHidden) query = query.eq("hidden", false);
+  const { data, error } = await query.maybeSingle();
   if (error) throw error;
   return data ? z.object({ code: z.string(), name: z.string() }).parse(data) : null;
 }
 
 export type CreateResult =
   | { status: "created" | "existed"; school: School }
-  | { status: "too_many" | "invalid_name" | "invalid_code" | "code_taken" | "failed" };
+  | { status: "too_many" | "invalid_name" | "invalid_code" | "code_taken" | "hidden_school" | "failed" };
 
 export async function createSchool(name: string, code: string): Promise<CreateResult> {
   await ensureProfile();
@@ -53,7 +52,7 @@ export async function createSchool(name: string, code: string): Promise<CreateRe
     p_code: normalizeSchoolCode(code),
   });
   if (error) {
-    for (const status of ["too_many", "invalid_name", "invalid_code", "code_taken"] as const) {
+    for (const status of ["too_many", "invalid_name", "invalid_code", "code_taken", "hidden_school"] as const) {
       if (error.message.includes(status)) return { status };
     }
     return { status: "failed" };

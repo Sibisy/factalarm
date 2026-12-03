@@ -21,7 +21,7 @@ export function Panel({ title, children, className = "" }: { title?: string; chi
 export function AdminStatsView({ onNavigate }: { onNavigate: Navigate }) {
   const { state, reload } = useAdminData<AdminStats>("/api/admin/stats");
   if (state.status !== "ready") return <Loading state={state} />;
-  const { statsSince, excluded, totals, stages, categories, daily, schools } = state.data;
+  const { statsSince, excluded, totals, stages, categories, daily, schools, schoolNames } = state.data;
 
   const tiles = [
     {
@@ -137,7 +137,7 @@ export function AdminStatsView({ onNavigate }: { onNavigate: Navigate }) {
         <Panel title="학교별 사용자 (상위 10)" className="md:col-span-2">
           <BarList
             rows={schools.map(([school, count]) => ({
-              label: school,
+              label: schoolNames[school] ? `${schoolNames[school]} (${school})` : school,
               count,
               go: () => onNavigate({ tab: "members", filter: { label: `학교 코드: ${school}`, school } }),
             }))}

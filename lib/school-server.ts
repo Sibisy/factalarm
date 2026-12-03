@@ -10,6 +10,7 @@ export async function getSchoolByCode(code: string): Promise<School | null> {
     .from("schools")
     .select("code, name")
     .eq("code", normalized)
+    .eq("hidden", false) // 숨긴 학교는 초대 링크로도 못 들어온다
     .maybeSingle();
   if (error) throw error;
   return data;
