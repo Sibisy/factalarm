@@ -132,7 +132,7 @@ export type GrantResult = { done: number; skipped: { profileId: string; reason: 
 // 칭호 주기 (여러 사람에게 한 칭호)
 export async function grantTitle(user: AdminUser, titleId: string, profileIds: string[]): Promise<GrantResult> {
   const title = TITLE_BY_ID.get(titleId);
-  if (!title || title.tier === "admin") throw new Error("bad_title");
+  if (!title) throw new Error("bad_title");
   const admin = createAdminClient();
   const skipped: GrantResult["skipped"] = [];
   let targets = [...new Set(profileIds)];

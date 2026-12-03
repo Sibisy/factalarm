@@ -7,7 +7,8 @@ import { TIER_LABEL, type TitleTier } from "@/lib/titles/tiers";
 import { TitleEmblem } from "../titles/title-badge";
 import { Loading, useAdminData } from "./use-admin-data";
 
-const TIER_ORDER: TitleTier[] = ["bronze", "silver", "gold", "platinum", "diamond", "special"];
+// 관리자 칭호를 맨 위에 둔다 (임명은 회원 화면, 여기서는 칭호만 따로 고친다)
+const TIER_ORDER: TitleTier[] = ["admin", "bronze", "silver", "gold", "platinum", "diamond", "special"];
 
 type Mode = "byTitle" | "byMember";
 
@@ -207,7 +208,7 @@ function ByTitle() {
                         selected === t.id ? "bg-blue-50 text-blue-800" : "hover:bg-slate-50"
                       }`}
                     >
-                      <TitleEmblem tier={t.tier} size={20} />
+                      <TitleEmblem tier={t.tier} name={t.name} size={20} />
                       <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{t.name}</span>
                       {t.hidden && <span className="text-[10px] text-slate-400">숨김</span>}
                       {t.manual && <span className="text-[10px] text-violet-500">직접</span>}
@@ -292,7 +293,7 @@ function TitleHolders({ title, onChanged }: { title: AdminTitle; onChanged: () =
   return (
     <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
       <div className="flex items-start gap-3">
-        <TitleEmblem tier={title.tier} size={44} />
+        <TitleEmblem tier={title.tier} name={title.name} size={44} />
         <div className="min-w-0">
           <p className="text-[12px] font-semibold text-slate-400">
             {TIER_LABEL[title.tier]}
@@ -460,7 +461,7 @@ function MemberTitles({ member }: { member: AdminMember }) {
   const [message, setMessage] = useState<string | null>(null);
 
   if (titles.state.status !== "ready") return <Loading state={titles.state} />;
-  const all = titles.state.data.filter((t) => t.tier !== "admin");
+  const all = titles.state.data;
   const rows = onlyOwned ? all.filter((t) => t.has) : all;
   const visibleIds = rows.map((t) => t.id);
   const allPicked = visibleIds.length > 0 && visibleIds.every((id) => picked.has(id));
@@ -548,7 +549,7 @@ function MemberTitles({ member }: { member: AdminMember }) {
               >
                 <Checkbox checked={picked.has(t.id)} onChange={() => toggle(t.id)} label={`${t.name} 선택`} />
                 <span className={t.has ? "" : "opacity-40 grayscale"}>
-                  <TitleEmblem tier={t.tier} size={22} />
+                  <TitleEmblem tier={t.tier} name={t.name} size={22} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-semibold">{t.name}</span>
