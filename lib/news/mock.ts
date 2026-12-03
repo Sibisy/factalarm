@@ -2,104 +2,79 @@ import type { NewsArticle, NewsProvider, SearchContext } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-type DemoArticle = NewsArticle & { day: number };
+type MockArticle = Omit<NewsArticle, "publishedAt"> & { day: number };
 
-// 시연용 실제 기사 (네이버 검색 키가 없어서 미리 골라 둔 것).
-// 제목·언론사·날짜·링크는 2026-11-30에 원문 페이지에서 하나씩 확인했다.
-// description은 원문을 베끼지 않고 직접 쓴 한 줄 설명이다. 본문은 담지 않는다.
-// day는 "등록하고 며칠째에 이 기사가 보이게 할지"다. 실제 보도 순서를 그대로 따른다.
+// 시연용 가상 데이터 (네이버 검색 키가 없을 때와 발표용).
+// 기관이 실제 데이터를 원하지 않아서 (2026-12-03) 사람, 언론사, 기사, 링크를 모두 지어낸 것으로 쓴다.
+// 실제 언론사 이름이나 실제 기사 문장은 쓰지 않는다. 링크는 example.com이라 실제 페이지가 없다.
+// day는 "등록하고 며칠째에 이 기사가 보이게 할지"다. 기사 날짜도 등록일 + day로 만든다.
 
-// 김정은 사망설 (2020년 4~5월): 0일 CNN 위중설과 정부 반박 → 1일 청와대 → 11일 공개활동 재개
-const KIM_JONG_UN: DemoArticle[] = [
+// 가상 가수 다온별 사망설: 0일 관련 보도 → 3일 반박 1곳 → 8일 여러 언론이 반박 (받아쓰기 포함)
+const SINGER_RUMOR: MockArticle[] = [
   {
     day: 0,
-    url: "https://www.newdaily.co.kr/site/data/html/2020/04/21/2020042100132.html",
-    title: "CNN “김정은 위중한 상태”… 청와대 “북한 특이동향 없다”",
-    description: "CNN의 김정은 위중 보도와 심혈관 시술설, 북한 내 특이동향이 없다는 청와대 입장을 함께 전한 기사.",
-    press: "뉴데일리",
-    domain: "newdaily.co.kr",
-    publishedAt: "2020-04-21T12:54:00+09:00",
-  },
-  {
-    day: 0,
-    url: "https://mobile.newsis.com/view/NISX20200421_0001001310",
-    title: "김정은 건강이상설에 靑 \"정상 활동 중…측근과 지방 체류\"(종합2보)",
-    description: "청와대 고위 관계자가 김정은이 측근과 지방에 머물며 정상적으로 활동하고 있다고 밝혔다는 기사.",
-    press: "뉴시스",
-    domain: "newsis.com",
-    publishedAt: "2020-04-21T15:49:00+09:00",
-  },
-  {
-    day: 0,
-    url: "https://m.seoul.co.kr/news/2020/04/21/20200421500203",
-    title: "국정원 “김정은 위독? 건강 특이징후 없다”…국회에 보고",
-    description: "국가정보원이 김정은 건강에 특이 징후가 없다고 국회 정보위원회에 보고했다는 기사.",
-    press: "서울신문",
-    domain: "seoul.co.kr",
-    publishedAt: "2020-04-21T18:11:00+09:00",
-  },
-  {
-    day: 5,
-    url: "https://www.newdaily.co.kr/site/data/html/2020/04/26/2020042600027.html",
-    title: "홍콩발 ‘김정은 사망’ 보도에… 청와대 “별도 대응 안 해”",
-    description: "홍콩 매체에서 나온 김정은 사망 보도에 청와대가 따로 대응하지 않겠다고 밝혔다는 기사.",
-    press: "뉴데일리",
-    domain: "newdaily.co.kr",
-    publishedAt: "2020-04-26T13:13:00+09:00",
-  },
-  {
-    day: 11,
-    url: "https://kpinews.kr/newsView/179546207393316",
-    title: "\"김정은 비료공장 준공식 참석\"…20일 만에 공식활동 시작",
-    description: "조선중앙통신을 인용해 김정은이 노동절에 순천 비료공장 준공식에 참석했다고 전한 기사.",
-    press: "KPI뉴스",
-    domain: "kpinews.kr",
-    publishedAt: "2020-05-02T06:56:00+09:00",
-  },
-  {
-    day: 11,
-    url: "https://www.ytn.co.kr/_ln/0101_202005020906313647",
-    title: "김정은 20일 만에 공개활동...사진 속 건강한 모습",
-    description: "김정은이 20일 만에 공개석상에 나왔고 공개된 사진 속 모습이 건강해 보였다는 보도.",
-    press: "YTN",
-    domain: "ytn.co.kr",
-    publishedAt: "2020-05-02T09:06:00+09:00",
-  },
-  {
-    day: 11,
-    url: "https://mobile.newsis.com/view/NISX20200502_0001012247",
-    title: "잠행 깬 김정은, 20일만에 공개활동…비료공장 준공식 참석(종합2보)",
-    description: "김정은이 20일간의 잠행을 깨고 비료공장 준공식에 참석했다는 북한 매체 보도를 정리한 기사.",
-    press: "뉴시스",
-    domain: "newsis.com",
-    publishedAt: "2020-05-02T10:07:00+09:00",
-  },
-];
-
-// 백신 맞으면 자석이 붙는다 (2021년 6월): 0일 언론 검증 → 3일 정부 팩트체크
-const VACCINE_MAGNET: DemoArticle[] = [
-  {
-    day: 0,
-    url: "https://www.segye.com/newsView/20210606503299",
-    title: "\"코로나19 백신 접종 뒤 '자석 인간'이 되었다고요?\"",
-    description: "백신에는 자성을 띠는 성분이 없어 접종 뒤 몸에 자석이 붙을 수 없다는 전문가 설명을 전한 기사.",
-    press: "세계일보",
-    domain: "segye.com",
-    publishedAt: "2021-06-06T10:18:00+09:00",
+    url: "https://gasang.example.com/news/daonbyeol-rumor",
+    title: "가수 다온별 사망설 온라인 확산, 확인된 내용은 없어",
+    description: "SNS에서 다온별 사망설이 퍼지고 있지만 사실인지는 아직 확인되지 않았다는 가상 기사.",
+    press: "가상일보",
+    domain: "gasang.example.com",
   },
   {
     day: 3,
-    url: "https://www.korea.kr/news/policyNewsView.do?newsId=148888514",
-    title: "[사실은 이렇습니다] 백신 접종하면 자석이 몸에 붙는다?",
-    description: "식약처가 공개한 백신 성분 정보를 근거로 자석이 붙는다는 주장을 허위정보로 바로잡은 정부 팩트체크.",
-    press: "정책브리핑",
-    domain: "korea.kr",
-    publishedAt: "2021-06-09T09:00:00+09:00",
+    url: "https://yesi.example.com/news/daonbyeol-agency",
+    title: "다온별 측 관계자 \"사망설은 사실과 달라, 건강하게 지내\"",
+    description: "소속사 관계자를 취재해 사망설이 사실과 다르다고 전한 가상 기사.",
+    press: "예시뉴스",
+    domain: "yesi.example.com",
+  },
+  {
+    day: 8,
+    url: "https://moui.example.com/news/daonbyeol-stage",
+    title: "다온별, 음악 방송 무대 올라 사망설 일축",
+    description: "다온별이 음악 방송에 직접 나와 무대를 하면서 사망설과 다른 상황이 확인됐다는 가상 기사.",
+    press: "모의신문",
+    domain: "moui.example.com",
+  },
+  {
+    day: 8,
+    url: "https://sample.example.com/news/daonbyeol-stage",
+    title: "[속보] 다온별 음악 방송 무대, 사망설 일축",
+    description: "다른 매체의 보도를 인용해 다온별의 무대 소식을 전한 가상 기사.",
+    press: "샘플경제",
+    domain: "sample.example.com",
+  },
+  {
+    day: 8,
+    url: "https://hugu.example.com/news/daonbyeol-photo",
+    title: "현장 사진 확인해 보니 이번 주 무대 맞아",
+    description: "공개된 무대 사진이 이번 주에 찍힌 것으로 확인돼 사망설과 맞지 않는다는 가상 기사.",
+    press: "허구타임스",
+    domain: "hugu.example.com",
+  },
+];
+
+// 백신 맞으면 자석이 붙는다: 0일 언론 검증 → 3일 가상 정부 브리핑이 공식 반박
+const VACCINE_MAGNET: MockArticle[] = [
+  {
+    day: 0,
+    url: "https://gasang.example.com/news/vaccine-magnet",
+    title: "백신 맞으면 자석이 붙는다? 전문가 \"자석에 붙는 성분 없어\"",
+    description: "백신에는 자석에 붙는 성분이 없어 접종 뒤 몸에 자석이 붙을 수 없다는 전문가 설명을 전한 가상 기사.",
+    press: "가상일보",
+    domain: "gasang.example.com",
+  },
+  {
+    day: 3,
+    url: "https://briefing.example.com/factcheck/vaccine-magnet",
+    title: "[사실은 이래요] 백신 접종하면 자석이 몸에 붙나요?",
+    description: "공개된 백신 성분 정보를 근거로 자석이 붙는다는 주장을 바로잡은 가상 정부 브리핑.",
+    press: "가상정책브리핑",
+    domain: "briefing.example.com",
   },
 ];
 
 const SCENARIOS = [
-  { keyword: "김정은", articles: KIM_JONG_UN },
+  { keyword: "다온별", articles: SINGER_RUMOR },
   { keyword: "자석", articles: VACCINE_MAGNET },
 ];
 
@@ -111,13 +86,9 @@ export class MockNewsProvider implements NewsProvider {
     return SCENARIOS.filter(({ keyword }) => query.includes(keyword))
       .flatMap(({ articles }) => articles)
       .filter(({ day }) => day <= elapsedDays)
-      .map(({ url, title, description, press, domain, publishedAt }) => ({
-        url,
-        title,
-        description,
-        press,
-        domain,
-        publishedAt,
+      .map(({ day, ...article }) => ({
+        ...article,
+        publishedAt: new Date(claimCreatedAt.getTime() + day * DAY_MS).toISOString(),
       }));
   }
 }

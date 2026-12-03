@@ -37,7 +37,7 @@ function NoticeEditor({ initial, onSaved }: { initial: string; onSaved: () => vo
           value={text}
           onChange={(event) => setText(event.target.value.slice(0, MAX))}
           rows={4}
-          placeholder="예: 12월 13일 대회 시연 중이에요. 김정은, 자석 소문으로 시험해 보세요."
+          placeholder="예: 12월 13일 대회 시연 중이에요. 다온별, 자석 소문으로 시험해 보세요."
           className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-blue-500"
         />
         <p className="mt-1 text-right text-[12px] text-slate-400">

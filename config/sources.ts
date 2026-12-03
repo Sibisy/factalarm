@@ -1,8 +1,8 @@
 import type { SourceTier } from "@/lib/stage";
 
-// korea.kr은 정부가 운영하는 정책브리핑이다.
+// korea.kr은 정부가 운영하는 정책브리핑이다. briefing.example.com은 시연용 가상 정부 브리핑이다.
 const OFFICIAL_DOMAIN_SUFFIXES = [".go.kr"];
-const OFFICIAL_DOMAINS = ["korea.kr"];
+const OFFICIAL_DOMAINS = ["korea.kr", "briefing.example.com"];
 const FACTCHECK_DOMAINS = ["factcheck.snu.ac.kr"];
 
 export function getSourceTier(
