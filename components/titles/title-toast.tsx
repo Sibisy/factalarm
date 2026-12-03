@@ -29,7 +29,7 @@ const TOAST_GLINTS = [
 // 숨은 칭호: 먼저 "숨겨진 칭호 해방" 카드를 보여주고, 이만큼 뒤에 왼쪽으로 쓸어내며 원래 알림을 보여준다
 const HIDDEN_INTRO = 1400;
 // 쓸려 나가는 모양: "wave"는 물결치며 밀려감, "line"은 일자로 쭉 (되돌리려면 "line")
-const HIDDEN_SWEEP: "wave" | "line" = "wave";
+const HIDDEN_SWEEP: "wave" | "line" = "line";
 
 // 새 칭호 알림. 다이아·마스터는 화면 가운데 연출, 나머지는 위에서 내려오는 알림.
 // 누르면 칭호 도감의 그 칭호로 간다.
