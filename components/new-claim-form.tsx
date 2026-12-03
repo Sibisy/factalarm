@@ -23,12 +23,8 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
   const [pending, setPending] = useState<{ claim: NewClaim; findings: MaskFinding[] } | null>(null);
   const [judging, setJudging] = useState<NewClaim | null>(null);
 
-  function chooseCategory(value: Category, template: string) {
-    setCategory(value);
-    if (text.trim() === "" || CATEGORIES.some((item) => item.template === text)) {
-      setText(template);
-    }
-  }
+  // 고른 종류의 예시 문장은 입력칸 안내 글로만 보여준다 (값으로 넣으면 쓴 글 앞에 붙어 버린다)
+  const example = CATEGORIES.find((item) => item.value === category)?.template || "한 문장으로 짧게";
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -93,12 +89,12 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
       <fieldset>
         <legend className="font-semibold">어떤 소문이에요?</legend>
         <div className="mt-2 flex flex-wrap gap-2">
-          {CATEGORIES.map(({ value, label, template }) => (
+          {CATEGORIES.map(({ value, label }) => (
             <button
               key={value}
               type="button"
               aria-pressed={category === value}
-              onClick={() => chooseCategory(value, template)}
+              onClick={() => setCategory(value)}
               className={`rounded-full px-4 py-2 font-semibold ${
                 category === value ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700"
               }`}
@@ -118,7 +114,7 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
             setPending(null);
           }}
           maxLength={300}
-          placeholder="한 문장으로 짧게"
+          placeholder={example}
           className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3"
         />
       </label>

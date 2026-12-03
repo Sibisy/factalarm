@@ -47,7 +47,8 @@ summary_one_line은 기사 내용을 한국어 한 문장으로 새로 요약해
 summary_one_line에는 따옴표, 마크다운 기호(**, #, -, >)를 쓰지 마. 신문 기사 요약처럼 담백하게 써.
 "거짓", "가짜"라는 단정 표현은 쓰지 마.
 is_correction_notice는 언론사가 자기 보도를 정정한 정정보도일 때만 true야.
-is_official_statement는 당사자나 공식 기관의 발표를 전하는 기사일 때 true야.
+is_official_statement는 당사자 본인이나 공식 기관이 이름을 걸고 직접 낸 발표(입장문, 기자회견, 보도자료, 공식 브리핑)를 전하는 기사일 때만 true야.
+이름을 밝히지 않은 관계자, 측근, 소식통의 말을 전하는 기사는 false야.
 아래 형식의 JSON 객체만 답해.
 {"relation": "...", "confidence": 0.0, "summary_one_line": "...", "is_correction_notice": false, "is_official_statement": false}`;
 

@@ -104,7 +104,7 @@ DEMO_MODE=true
   }
   ```
   - `is_correction_notice`: 언론사가 자기 보도를 정정한 '정정보도'인지
-  - `is_official_statement`: 당사자 또는 공식 기관의 발표를 전하는 기사인지
+  - `is_official_statement`: 당사자 또는 공식 기관이 이름을 걸고 직접 낸 발표를 전하는 기사인지 (익명 관계자·소식통 말은 아님)
 - `confidence < 0.7` 이거나 `mentions_only`이면 **"관련 보도(판단 보류)"**로만 기록하고 단계 계산에는 반영하지 않는다.
 - AI 응답은 zod로 검증하고, 형식이 틀리면 1번 재시도 후 실패하면 판단 보류로 처리한다.
 

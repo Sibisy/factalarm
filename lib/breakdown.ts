@@ -101,7 +101,7 @@ export const PART_STATUS_VIEW: Record<PartStatus, { label: string; color: string
   refuted: { label: "반대 기사", color: "bg-red-50 text-red-700" },
   supported: { label: "같은 내용 기사", color: "bg-blue-50 text-blue-700" },
   mixed: { label: "기사가 엇갈림", color: "bg-amber-50 text-amber-700" },
-  unknown: { label: "아직 기사 없음", color: "bg-slate-100 text-slate-500" },
+  unknown: { label: "아직 확인 안 됨", color: "bg-slate-100 text-slate-500" },
 };
 
 export function getPartLabel({

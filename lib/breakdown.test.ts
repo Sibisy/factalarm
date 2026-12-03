@@ -81,6 +81,6 @@ describe("getPartLabel", () => {
   it("곳 수를 붙인다", () => {
     const part = { text: "A", sources: [], supportCount: 0, refuteCount: 3 };
     expect(getPartLabel({ ...part, status: "refuted" })).toBe("반대 기사 3곳");
-    expect(getPartLabel({ ...part, status: "unknown" })).toBe("아직 기사 없음");
+    expect(getPartLabel({ ...part, status: "unknown" })).toBe("아직 확인 안 됨");
   });
 });
