@@ -41,6 +41,7 @@ import { DemoPanel } from "./demo-panel";
 import { InstantCheck } from "./instant-check";
 import { JudgmentSection } from "./judgment";
 import { ShareCard } from "./share-card";
+import { SpotButton, SpotGame } from "./spot-game";
 import { StageBadge } from "./stage-badge";
 
 type ArticleView = SampleArticle & {
@@ -176,6 +177,10 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
   const [state, setState] = useState<State>({ status: "loading" });
   const [version, setVersion] = useState(0);
   const [hidePress, setHidePress] = useState(false);
+  // 친구가 보낸 틀린 그림 찾기 링크(?spot=1)로 들어오면 바로 연다
+  const [spotOpen, setSpotOpen] = useState(
+    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("spot"),
+  );
 
   useEffect(() => {
     loadView(id)
@@ -203,6 +208,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
   const aliases = getPressAliases([
     ...view.articles.map(({ press }) => press),
     ...(view.breakdown?.parts.flatMap(({ sources }) => sources.map(({ press }) => press)) ?? []),
+    ...(view.correction?.spot?.rows.flatMap(({ sources }) => sources) ?? []),
   ]);
   const pressName = (press: string) => (hidePress ? (aliases.get(press) ?? "언론사") : press);
   const trackingDay = getTrackingDay(
@@ -254,6 +260,17 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
             ...source,
             press: pressName(source.press),
           }))}
+        />
+      )}
+
+      {view.correction?.spot && <SpotButton onOpen={() => setSpotOpen(true)} />}
+      {spotOpen && view.correction?.spot && (
+        <SpotGame
+          claimId={id}
+          stage={view.stage}
+          spot={view.correction.spot}
+          pressName={pressName}
+          onClose={() => setSpotOpen(false)}
         />
       )}
 

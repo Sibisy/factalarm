@@ -196,6 +196,7 @@ const RESET_EVENTS: Record<string, string[]> = {
   trainee: ["game_play"],
   "keen-eye": ["game_reach"],
   detective: ["game_reach"],
+  magnifier: ["spot_clear"],
 };
 
 // 칭호 빼앗기 (여러 사람에게서 한 칭호). 자동 칭호는 다시 자동으로 받지 않게 기록한다.

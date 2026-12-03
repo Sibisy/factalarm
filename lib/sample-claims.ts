@@ -39,6 +39,35 @@ export const SAMPLE_CLAIMS: SampleClaim[] = [
       explanation:
         "보도에 따르면 다온별 측 관계자가 사망설은 사실과 다르다고 밝혔어요. 8일째에는 다온별이 음악 방송 무대에 직접 오른 모습이 여러 언론에 보도됐어요.",
       signals: ["anonymous_tip", "hearsay"],
+      spot: {
+        rows: [
+          { label: "누구", rumor: "가수 다온별", actual: "가수 다온별", differs: false, why: "", sources: [] },
+          {
+            label: "무엇",
+            rumor: "사고로 사망했다",
+            actual: "건강하게 지내고 있음",
+            differs: true,
+            why: "소속사 관계자가 사망설은 사실과 다르다고 밝혔어요.",
+            sources: ["예시뉴스"],
+          },
+          {
+            label: "누가 말했나",
+            rumor: "(언급 없음)",
+            actual: "다온별 측 관계자",
+            differs: true,
+            why: "소문에는 누가 확인한 말인지가 없었어요.",
+            sources: ["예시뉴스"],
+          },
+          {
+            label: "그 뒤",
+            rumor: "(언급 없음)",
+            actual: "8일째 음악 방송 무대에 오름",
+            differs: true,
+            why: "그 뒤에 나온 소식이 사망설과 맞지 않아요.",
+            sources: ["모의신문", "허구타임스"],
+          },
+        ],
+      },
     },
     articles: [
       {
@@ -100,6 +129,28 @@ export const SAMPLE_CLAIMS: SampleClaim[] = [
       explanation:
         "보도에 따르면 백신에는 자석에 붙는 성분이 들어 있지 않아요. 정부 브리핑도 공개된 성분 정보를 근거로 이 주장을 바로잡았어요.",
       signals: ["no_source", "sensational"],
+      spot: {
+        rows: [
+          { label: "대상", rumor: "코로나 백신", actual: "코로나 백신", differs: false, why: "", sources: [] },
+          {
+            label: "무엇",
+            rumor: "팔에 자석이 붙는다",
+            actual: "자석에 붙는 성분 없음",
+            differs: true,
+            why: "공개된 성분 정보에 자석에 붙는 성분이 없어요.",
+            sources: ["가상정책브리핑", "가상일보"],
+          },
+          { label: "어디에", rumor: "팔", actual: "팔", differs: false, why: "", sources: [] },
+          {
+            label: "근거",
+            rumor: "(언급 없음)",
+            actual: "공개된 백신 성분 정보",
+            differs: true,
+            why: "소문에는 무엇을 보고 한 말인지가 없었어요.",
+            sources: ["가상정책브리핑"],
+          },
+        ],
+      },
     },
     articles: [
       {
