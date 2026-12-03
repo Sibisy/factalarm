@@ -49,14 +49,44 @@ const items = [
   { href: "/app/settings", label: "설정", icon: "settings" },
 ];
 
+// 설정 안쪽 화면(/app/settings/...)에서도 설정 탭이 켜져 있게 한다
+function isActive(pathname: string, href: string) {
+  return href === "/app" ? pathname === href : pathname.startsWith(href);
+}
+
+function NavIcon({
+  icon,
+  active,
+  className,
+}: {
+  icon: string;
+  active: boolean;
+  className: string;
+}) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={active ? 2.1 : 1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {ICONS[icon]}
+    </svg>
+  );
+}
+
+// 폰·패드 세로: 아래 메뉴. 넓은 화면(lg)에서는 숨기고 왼쪽 메뉴(SideNav)를 쓴다.
 export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="sticky bottom-0 z-30 grid grid-cols-4 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)]">
+    <nav className="sticky bottom-0 z-30 grid grid-cols-4 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
       {items.map(({ href, label, icon }) => {
-        // 설정 안쪽 화면(/app/settings/...)에서도 설정 탭이 켜져 있게 한다
-        const active = href === "/app" ? pathname === href : pathname.startsWith(href);
+        const active = isActive(pathname, href);
         return (
           <Link
             key={href}
@@ -66,22 +96,59 @@ export function BottomNav() {
               active ? "text-blue-700" : "text-slate-400"
             }`}
           >
-            <svg
-              aria-hidden
-              viewBox="0 0 24 24"
-              className="h-6 w-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={active ? 2.1 : 1.8}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              {ICONS[icon]}
-            </svg>
+            <NavIcon icon={icon} active={active} className="h-6 w-6" />
             {label}
           </Link>
         );
       })}
     </nav>
+  );
+}
+
+// 넓은 화면(lg, 1024px 이상)의 왼쪽 메뉴: 로고 + 메뉴 + 등록 버튼
+export function SideNav({ logo }: { logo: ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex">
+      <div className="px-2">{logo}</div>
+      <nav className="mt-8 space-y-1">
+        {items.map(({ href, label, icon }) => {
+          const active = isActive(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold ${
+                active
+                  ? "bg-blue-50 text-blue-700"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <NavIcon icon={icon} active={active} className="h-5 w-5" />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+      <Link
+        href="/app/new"
+        className="mt-6 flex h-12 items-center justify-center gap-1.5 rounded-xl bg-blue-700 text-[15px] font-bold text-white hover:bg-blue-800"
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.4}
+          strokeLinecap="round"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        궁금한 게시물 등록
+      </Link>
+    </aside>
   );
 }

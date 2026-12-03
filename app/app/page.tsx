@@ -18,11 +18,12 @@ export default function HomePage() {
   const today = toPublicCard(GAME_CARDS[dailyIndex(now(), GAME_CARDS.length)]);
 
   return (
-    <div className="pb-20">
+    <div data-panels className="pb-20 lg:pb-0">
       <NoticeBanner />
       {/* 섹션마다 흰 판, 사이는 회색 틈 (뉴스 앱처럼). 섹션 안 여백은 모두 같다 (docs/DESIGN.md "간격") */}
-      <SectionStack>
-        <section className="space-y-3">
+      {/* 넓은 화면: 왼쪽 큰 칸은 내 기록, 오른쪽 칸에 나머지를 쌓는다 */}
+      <SectionStack className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
+        <section className="space-y-3 lg:row-span-3">
           {/* 알림은 내 기록 소문에 대한 것이라 내 기록 제목 옆에 둔다 */}
           <div className="flex items-center justify-between gap-3">
             <h2 className="type-h2">내 기록</h2>
@@ -76,7 +77,7 @@ export default function HomePage() {
         </section>
       </SectionStack>
       {/* 앱 홈의 핵심 행동. 아래 메뉴 위 오른쪽에 떠 있어서 스크롤해도 보인다. */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-20 mx-auto flex max-w-md justify-end px-5">
+      <div className="pointer-events-none fixed inset-x-0 lg:hidden bottom-[calc(env(safe-area-inset-bottom)+80px)] z-20 mx-auto flex max-w-md justify-end px-5">
         <Link
           href="/app/new"
           aria-label="궁금한 게시물 등록하기"
