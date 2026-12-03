@@ -148,8 +148,8 @@ export function TitleCodex() {
               </span>
             </div>
             {note && <p className="mb-2 text-[12px] text-slate-400">{note}</p>}
-            {/* 넓은 화면에서는 2칸 격자. 펼친 칸 옆이 같이 늘어나지 않게 items-start */}
-            <ul className="grid gap-1.5 lg:grid-cols-2 lg:items-start">
+            {/* 넓은 화면에서는 2칸 격자. 같은 줄 칸은 높이를 맞춘다 (진행 막대가 있는 칸 기준) */}
+            <ul className="grid gap-1.5 lg:grid-cols-2">
               {entries.map((entry) => (
                 <CodexRow
                   key={entry.id}
@@ -210,7 +210,7 @@ function CodexRow({
   return (
     <li
       id={`title-${entry.id}`}
-      className={`scroll-mt-24 rounded-xl border transition-shadow ${
+      className={`flex scroll-mt-24 flex-col rounded-xl border transition-shadow ${
         flash ? "border-blue-300 shadow-[0_0_0_4px_rgba(49,130,246,0.18)]" : "border-slate-100"
       } ${entry.owned ? "bg-white" : "bg-slate-50"}`}
     >
@@ -221,7 +221,7 @@ function CodexRow({
         onPointerUp={endPress}
         onPointerLeave={endPress}
         onContextMenu={(event) => entry.hint && event.preventDefault()}
-        className="flex w-full items-center gap-3 px-3 py-2.5 text-left select-none"
+        className="flex w-full flex-1 items-center gap-3 px-3 py-2.5 text-left select-none"
       >
         <span className={entry.owned ? "" : "opacity-40 grayscale"}>
           <TitleEmblem tier={entry.tier} name={entry.name ?? undefined} size={34} />
