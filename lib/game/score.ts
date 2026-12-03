@@ -28,3 +28,13 @@ export function pickRound<T>(items: readonly T[], count: number, random: () => n
 export function indexesWhere(segments: Segment[], pick: (s: Segment) => boolean | undefined): number[] {
   return segments.flatMap((s, i) => (pick(s) ? [i] : []));
 }
+
+// 홈 "오늘의 문제": 한국 날짜가 같으면 같은 문제, 날이 바뀌면 다음 문제
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function dailyIndex(date: Date, count: number): number {
+  if (count <= 0) return 0;
+  const day = Math.floor((date.getTime() + KST_OFFSET_MS) / DAY_MS);
+  return ((day % count) + count) % count;
+}

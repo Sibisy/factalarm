@@ -3,11 +3,21 @@ import { ClaimCard } from "@/components/claim-card";
 import { MyClaims } from "@/components/my-claims";
 import { NoticeBanner } from "@/components/notice-banner";
 import { PushPrompt } from "@/components/push-prompt";
+import { HomeSchool } from "@/components/home-school";
+import { now } from "@/lib/clock";
+import { GAME_CARDS, toPublicCard } from "@/lib/game/cards";
+import { dailyIndex } from "@/lib/game/score";
 import { SAMPLE_CLAIMS } from "@/lib/sample-claims";
+
+// 오늘의 문제가 날마다 바뀌어야 해서 요청마다 새로 그린다
+export const dynamic = "force-dynamic";
 
 const STEPS = ["게시물 링크를 등록하면", "며칠마다 뉴스를 다시 찾고", "기사가 바뀌면 알려줘요"];
 
 export default function HomePage() {
+  // 문장만 보낸다 (정답은 서버에만)
+  const today = toPublicCard(GAME_CARDS[dailyIndex(now(), GAME_CARDS.length)]);
+
   return (
     <div className="space-y-8">
       <NoticeBanner />
@@ -38,17 +48,21 @@ export default function HomePage() {
         </Link>
       </section>
 
-      <Link
-        href="/game"
-        className="flex items-center justify-between gap-3 rounded-2xl bg-slate-900 px-5 py-4 text-white active:bg-slate-800"
-      >
-        <span>
-          <span className="block text-[12px] font-semibold text-slate-300">연습하기</span>
-          <span className="block text-[18px] font-bold">진실 혹은 거짓</span>
-          <span className="block text-[13px] text-slate-300">가짜 게시물을 알아보는 눈 키우기, 3문제</span>
-        </span>
-        <span aria-hidden className="text-[22px] font-bold">›</span>
-      </Link>
+      <section className="space-y-2">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-xl font-bold">오늘의 문제</h2>
+          <span className="text-[13px] text-slate-600">진실 혹은 거짓</span>
+        </div>
+        <Link href={`/game?first=${today.id}`} className="block rounded-2xl bg-slate-100 px-4 py-4 active:bg-slate-200">
+          <span className="block text-[12px] font-semibold text-slate-600">{today.from}에서 본 글</span>
+          <span className="mt-1.5 block text-[16px] leading-relaxed font-semibold text-slate-900">
+            {today.segments.join("")}
+          </span>
+          <span className="mt-3 block text-[14px] font-bold text-blue-700">진실일까, 거짓일까? 풀어 보기 ›</span>
+        </Link>
+      </section>
+
+      <HomeSchool />
 
       <PushPrompt />
 

@@ -41,7 +41,8 @@ const VERDICT_STYLE: Record<Verdict, { text: string; bg: string; ring: string }>
   거짓: { text: "text-red-600", bg: "bg-red-600", ring: "ring-red-600" },
 };
 
-export function TruthGame({ cards }: { cards: PublicCard[] }) {
+// first: 홈의 "오늘의 문제"에서 들어오면 그 문제를 첫 문제로 낸다 (처음 한 판만)
+export function TruthGame({ cards, first }: { cards: PublicCard[]; first?: string }) {
   // 문제는 시작 버튼을 누를 때 섞는다 (서버 화면과 브라우저 화면이 달라지지 않게)
   const [round, setRound] = useState<PublicCard[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -88,7 +89,12 @@ export function TruthGame({ cards }: { cards: PublicCard[] }) {
   }
 
   function restart() {
-    setRound(pickRound(cards, ROUND_SIZE));
+    const head = round === null ? cards.find((card) => card.id === first) : undefined;
+    setRound(
+      head
+        ? [head, ...pickRound(cards.filter((card) => card !== head), ROUND_SIZE - 1)]
+        : pickRound(cards, ROUND_SIZE),
+    );
     setIndex(0);
     setStage("pick");
     setVerdict(null);

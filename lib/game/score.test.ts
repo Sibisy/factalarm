@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GAME_CARDS } from "./cards";
-import { pickRound, proximity } from "./score";
+import { dailyIndex, pickRound, proximity } from "./score";
 
 const card = {
   truth: "거짓" as const,
@@ -65,5 +65,22 @@ describe("문제 목록", () => {
     const truths = GAME_CARDS.filter((c) => c.truth === "진실").length;
     expect(truths).toBeGreaterThanOrEqual(3);
     expect(GAME_CARDS.length - truths).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("dailyIndex", () => {
+  it("한국 날짜가 같으면 같은 문제", () => {
+    const morning = new Date("2026-12-03T00:30:00+09:00");
+    const night = new Date("2026-12-03T23:59:00+09:00");
+    expect(dailyIndex(morning, 10)).toBe(dailyIndex(night, 10));
+  });
+
+  it("다음 날은 다음 문제, 끝나면 처음으로", () => {
+    const today = dailyIndex(new Date("2026-12-03T12:00:00+09:00"), 10);
+    expect(dailyIndex(new Date("2026-12-04T12:00:00+09:00"), 10)).toBe((today + 1) % 10);
+  });
+
+  it("문제가 없으면 0", () => {
+    expect(dailyIndex(new Date(), 0)).toBe(0);
   });
 });
