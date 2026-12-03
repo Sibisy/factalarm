@@ -211,7 +211,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
 
   return (
     <div className="space-y-7">
-      {view.isSample && <Notice>실제로 있었던 소문과 실제 기사로 만든 예시예요.</Notice>}
+      {view.isSample && <Notice>시연용으로 지어낸 소문과 가상 기사로 만든 예시예요. 기사 링크는 실제 페이지가 없어요.</Notice>}
 
       <section className="space-y-2">
         <StageBadge stage={view.stage} />

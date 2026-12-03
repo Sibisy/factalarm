@@ -38,6 +38,18 @@ export default function HomePage() {
         </Link>
       </section>
 
+      <Link
+        href="/game"
+        className="flex items-center justify-between gap-3 rounded-2xl bg-slate-900 px-5 py-4 text-white active:bg-slate-800"
+      >
+        <span>
+          <span className="block text-[12px] font-semibold text-slate-400">연습하기</span>
+          <span className="block text-[18px] font-bold">진실 혹은 거짓</span>
+          <span className="block text-[13px] text-slate-300">가짜 게시물을 알아보는 눈 키우기, 3문제</span>
+        </span>
+        <span aria-hidden className="text-[22px] font-bold">›</span>
+      </Link>
+
       <PushPrompt />
 
       <section className="space-y-3">
@@ -48,7 +60,7 @@ export default function HomePage() {
       <section className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 className="text-xl font-bold">예시</h2>
-          <p className="text-[13px] text-slate-500">실제 기사로 만든 예시예요</p>
+          <p className="text-[13px] text-slate-500">가상 기사로 만든 예시예요</p>
         </div>
         <ul className="divide-y divide-slate-100">
           {SAMPLE_CLAIMS.map((claim) => (

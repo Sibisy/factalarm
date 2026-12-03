@@ -49,6 +49,8 @@ const EMPTY: TitleStats = {
   schoolTop5: false,
   schoolTop1Weeks: 0,
   acceptedDisputes: 0,
+  gamePlayed: 0,
+  gameReach: 0,
   bestRank: null,
 };
 
@@ -56,9 +58,9 @@ describe("칭호 목록", () => {
   it("등급별 개수가 문서와 같다", () => {
     const by = (tier: string) => TITLES.filter((t) => t.tier === tier).length;
     expect([by("bronze"), by("silver"), by("gold"), by("platinum"), by("diamond"), by("special")]).toEqual([
-      10, 13, 20, 17, 6, 3,
+      11, 14, 21, 17, 6, 3,
     ]);
-    expect(TITLES).toHaveLength(69);
+    expect(TITLES).toHaveLength(72);
   });
 
   it("아이디와 이름이 겹치지 않는다", () => {

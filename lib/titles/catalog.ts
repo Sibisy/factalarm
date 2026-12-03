@@ -46,6 +46,9 @@ export type TitleStats = {
   schoolTop5: boolean;
   schoolTop1Weeks: number;
   acceptedDisputes: number;
+  // 진실 혹은 거짓: 푼 문제 수, 도달한 문제 수 (서로 다른 문제만)
+  gamePlayed: number;
+  gameReach: number;
   // 랭킹은 아직 없다 (null이면 랭킹 칭호는 못 받음)
   bestRank: number | null;
 };
@@ -106,6 +109,7 @@ export const TITLES: TitleDef[] = [
   { id: "start", name: "시작", tier: "bronze", condition: "칭호 처음 달기", ...flag((s) => s.equippedEver) },
   { id: "invitation", name: "초대장", tier: "bronze", condition: "학교 초대 메시지 1번 공유하기", ...flag((s) => s.inviteShared) },
   { id: "fidget", name: "만지작", tier: "bronze", condition: "로고 10번 연속 누르기", hidden: true, hint: "그거 누르면 뭐 나와?", ...flag((s) => s.logoTap) },
+  { id: "trainee", name: "연습생", tier: "bronze", condition: "진실 혹은 거짓 1문제 풀기", ...count((s) => s.gamePlayed, 1) },
   { id: "fickle", name: "변덕쟁이", tier: "bronze", condition: "궁금해요를 눌렀다 취소하기 10번", hidden: true, hint: "궁금했다가, 아니었다가", ...count((s) => s.unfollows, 10) },
 
   // ───── 실버 ─────
@@ -121,6 +125,7 @@ export const TITLES: TitleDef[] = [
   { id: "owl", name: "올빼미", tier: "silver", condition: "밤 12시~새벽 5시에 소문 상세 화면 열기", hidden: true, hint: "다들 잠든 시간에…", ...flag((s) => s.owl) },
   { id: "sharer", name: "공유쟁이", tier: "silver", condition: "서로 다른 소문 카드 3개 공유하기 (링크 복사는 1번만)", ...count((s) => s.shares, 3) },
   { id: "lost", name: "길잃은자", tier: "silver", condition: "없는 페이지에 들어가기", hidden: true, hint: "여긴 어디지?", ...flag((s) => s.notFound) },
+  { id: "keen-eye", name: "눈썰미", tier: "silver", condition: "진실 혹은 거짓에서 서로 다른 문제 5개 도달하기", ...count((s) => s.gameReach, 5) },
   { id: "cinderella", name: "신데렐라", tier: "silver", condition: "자정 0시 0분에 앱 보고 있기", hidden: true, hint: "12시 종이 울리면", ...flag((s) => s.midnight) },
 
   // ───── 골드 ─────
@@ -147,6 +152,7 @@ export const TITLES: TitleDef[] = [
   { id: "sharp-eye", name: "날카로운눈", tier: "gold", condition: "이의 제기가 관리자에게 3번 받아들여지기", ...count((s) => s.acceptedDisputes, 3) },
   { id: "official", name: "공식발표", tier: "gold", condition: "내가 올린 소문에 공식 자료가 붙기", ...flag((s) => s.officialOnMine) },
   { id: "legend-member", name: "전설의일원", tier: "gold", condition: "학교 대항전 우승 학교에서 그 시즌에 활동하기", league: true },
+  { id: "detective", name: "명탐정", tier: "gold", condition: "진실 혹은 거짓 10문제 모두 도달하기", ...count((s) => s.gameReach, 10) },
   { id: "april-fool", name: "만우절", tier: "gold", condition: "4월 1일에 소문 올리기", hidden: true, hint: "오늘만큼은 거짓말도…", ...flag((s) => s.aprilFool) },
   { id: "hidden-picture", name: "숨은그림찾기", tier: "gold", condition: "앱 곳곳에 숨긴 문장 하나 눌러보기", hidden: true, hint: "작게 쓰인 글씨를 본 적 있어?", ...flag((s) => s.hintTap) },
   { id: "new-year", name: "새해첫소문", tier: "gold", condition: "1월 1일에 소문 올리기", hidden: true, hint: "새해 첫날, 첫 마디", ...flag((s) => s.newYear) },

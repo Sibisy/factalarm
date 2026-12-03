@@ -313,6 +313,8 @@ async function gatherStats(profileId: string): Promise<TitleStats> {
     schoolTop5,
     schoolTop1Weeks: top1Weeks.size,
     acceptedDisputes: disputesRes.count ?? 0,
+    gamePlayed: new Set(refs("game_play")).size,
+    gameReach: new Set(refs("game_reach")).size,
     bestRank,
   };
 }
