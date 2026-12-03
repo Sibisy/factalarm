@@ -11,6 +11,7 @@ const ERRORS = {
   wrong_credentials: "아이디나 비밀번호가 맞지 않아요.",
   already_has_account: "이미 로그인돼 있어요. 설정에서 로그아웃한 뒤 다시 해 주세요.",
   failed: "로그인이 안 됐어요. 조금 있다가 다시 해 주세요.",
+  signup_paused: "로그인이 안 됐어요. 조금 있다가 다시 해 주세요.", // 로그인에서는 나오지 않는다
 } as const;
 
 export function LoginForm() {

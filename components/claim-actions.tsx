@@ -5,6 +5,7 @@ import { followClaim, unfollowClaim } from "@/lib/claims";
 import { canJudge, type JudgmentInput } from "@/lib/judgment";
 import { saveJudgment } from "@/lib/judgment-client";
 import type { Stage } from "@/lib/stage-labels";
+import { BLOCK_MESSAGES, blockReasonOf } from "@/lib/write-guard";
 import { JudgmentSheet } from "./judgment";
 import {
   disputeSchema,
@@ -14,7 +15,9 @@ import {
 } from "@/lib/community";
 
 const EVIDENCE_MESSAGES: Record<Exclude<EvidenceResult, "checked">, string> = {
-  too_many: "기사는 하루에 5개까지 낼 수 있어요. 내일 또 내 주세요.",
+  too_many: BLOCK_MESSAGES.too_many,
+  blocked: BLOCK_MESSAGES.blocked,
+  paused: BLOCK_MESSAGES.paused,
   unreadable: "기사를 읽을 수 없는 주소예요. https로 시작하는 기사 링크를 넣어 주세요.",
   failed: "잘 안 됐어요. 조금 있다가 다시 해 주세요.",
 };
@@ -161,7 +164,8 @@ export function DisputeForm({ claimId }: { claimId: string }) {
       setSent(true);
     } catch (error) {
       console.error("이의 제기 실패", error);
-      setMessage("못 보냈어요. 조금 있다가 다시 해 주세요.");
+      const reason = blockReasonOf(error);
+      setMessage(reason ? BLOCK_MESSAGES[reason] : "못 보냈어요. 조금 있다가 다시 해 주세요.");
     }
   }
 

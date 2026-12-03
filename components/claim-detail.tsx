@@ -245,7 +245,8 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
 
       {!view.isSample && view.isFollowing && <JudgmentSection claimId={id} stage={view.stage} version={version} />}
 
-      {demoMode && view.isFollowing && <DemoPanel claimId={id} onChecked={reload} />}
+      {/* 누가 쓸 수 있는지는 서버가 정한다 (기본은 관리자만, 관리자 통제 메뉴에서 바꿈) */}
+      {demoMode && !view.isSample && <DemoPanel claimId={id} onChecked={reload} />}
 
       {view.correction && (
         <CorrectionCard

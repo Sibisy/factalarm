@@ -9,6 +9,7 @@ import { saveJudgment } from "@/lib/judgment-client";
 import { maskClaimText } from "@/lib/privacy-client";
 import { MASK_LABEL, type MaskFinding } from "@/lib/privacy-mask";
 import { findUrl } from "@/lib/url";
+import { BLOCK_MESSAGES, blockReasonOf } from "@/lib/write-guard";
 import { JudgmentSheet } from "./judgment";
 
 export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
@@ -64,7 +65,8 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
       router.push(`/claims/${claimId}`);
     } catch (error) {
       console.error("게시물 등록 실패", error);
-      setMessage("등록이 안 됐어요. 조금 있다가 다시 해 주세요.");
+      const reason = blockReasonOf(error);
+      setMessage(reason ? BLOCK_MESSAGES[reason] : "등록이 안 됐어요. 조금 있다가 다시 해 주세요.");
       setSubmitting(false);
       setJudging(null);
     }

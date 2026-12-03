@@ -10,6 +10,7 @@ export type AccountResult =
   | "username_taken"
   | "wrong_credentials"
   | "already_has_account"
+  | "signup_paused"
   | "failed";
 
 // 지금 이 폰이 로그인한 아이디. 로그인하지 않았으면 null.
@@ -81,7 +82,7 @@ async function post(path: string, body: unknown): Promise<AccountResult> {
     .object({ error: z.string() })
     .catch({ error: "failed" })
     .parse(await response.json().catch(() => null));
-  if (error === "username_taken" || error === "wrong_credentials" || error === "already_has_account") {
+  if (error === "username_taken" || error === "wrong_credentials" || error === "already_has_account" || error === "signup_paused") {
     return error;
   }
   return "failed";

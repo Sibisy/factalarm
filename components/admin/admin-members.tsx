@@ -7,7 +7,8 @@ import type { AdminMember } from "@/lib/admin-server";
 import { formatDate } from "@/lib/format";
 import { LockIcon } from "./admin-lock";
 import type { MemberFilter } from "./admin-nav";
-import { Loading, useAdminData } from "./use-admin-data";
+import { BlockButton } from "./block-button";
+import { adminPost, Loading, useAdminData } from "./use-admin-data";
 
 const ROLE_BADGE: Record<AdminRole, string> = {
   super: "bg-blue-700 text-white",
@@ -64,12 +65,44 @@ function RoleBadge({ role }: { role: AdminRole | null }) {
   return <span className={`rounded-md px-2 py-0.5 text-[12px] font-semibold ${ROLE_BADGE[role]}`}>{ROLE_LABEL[role]}</span>;
 }
 
+// 부적절한 닉네임 지우기 (일반 관리자 이상). 지우면 랭킹에 "익명의 팩트러"로 보인다.
+function ClearNicknameButton({
+  profileId,
+  canModerate,
+  onDone,
+}: {
+  profileId: string;
+  canModerate: boolean;
+  onDone: (message: string) => void;
+}) {
+  const [working, setWorking] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={!canModerate || working}
+      title={canModerate ? undefined : lockMessage("general")}
+      onClick={async () => {
+        setWorking(true);
+        const ok = await adminPost("/api/admin/users/nickname", { profileId }).catch(() => false);
+        setWorking(false);
+        onDone(ok ? "닉네임을 지웠어요. 랭킹에는 익명의 팩트러로 보여요." : "안 됐어요. 조금 있다가 다시 해 주세요.");
+      }}
+      className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+    >
+      {!canModerate && <LockIcon className="mr-1 h-3 w-3" />}
+      닉네임 지우기
+    </button>
+  );
+}
+
 export function AdminMembers({
   isSuper,
+  canModerate,
   filter,
   onClearFilter,
 }: {
   isSuper: boolean;
+  canModerate: boolean;
   filter?: MemberFilter;
   onClearFilter: () => void;
 }) {
@@ -118,7 +151,8 @@ export function AdminMembers({
                 <th className="px-3 py-2.5 font-semibold">가입일</th>
                 <th className="px-3 py-2.5 font-semibold">알림</th>
                 <th className="px-3 py-2.5 font-semibold">관리자</th>
-                <th className="px-4 py-2.5 text-right font-semibold">궁금해요</th>
+                <th className="px-3 py-2.5 text-right font-semibold">궁금해요</th>
+                <th className="px-4 py-2.5 font-semibold">관리</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -142,7 +176,32 @@ export function AdminMembers({
                       <RoleBadge role={member.role} />
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right">{member.follows}</td>
+                  <td className="px-3 py-3 text-right">{member.follows}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {member.nickname && (
+                        <ClearNicknameButton
+                          profileId={member.profileId}
+                          canModerate={canModerate}
+                          onDone={(text) => {
+                            setMessage(text);
+                            reload();
+                          }}
+                        />
+                      )}
+                      {!member.role && (
+                        <BlockButton
+                          target={{ profileId: member.profileId }}
+                          blocked={member.blocked}
+                          canModerate={canModerate}
+                          onDone={(text) => {
+                            setMessage(text);
+                            reload();
+                          }}
+                        />
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>

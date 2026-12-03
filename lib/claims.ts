@@ -7,6 +7,7 @@ import { correctionSchema } from "./correction";
 import { STAGES } from "./stage-labels";
 import { createClient } from "./supabase/client";
 import { isInstagramUrl, normalizeUrl } from "./url";
+import { assertCanWrite } from "./write-guard";
 
 const CLAIM_COLUMNS =
   "id, text, category, stage, created_at, last_checked_at, demo_time_offset_hours, correction, breakdown, post:posts(raw_url)";
@@ -232,6 +233,7 @@ async function findOrCreatePost(rawUrl: string): Promise<string> {
 
 export async function registerClaim({ url, text, category }: NewClaim): Promise<string> {
   const profile = await ensureProfile();
+  await assertCanWrite("claims");
   const supabase = createClient();
   const postId = await findOrCreatePost(url);
 

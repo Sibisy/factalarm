@@ -43,7 +43,7 @@ export async function findSchool(code: string, { includeHidden = false } = {}): 
 
 export type CreateResult =
   | { status: "created" | "existed"; school: School }
-  | { status: "too_many" | "invalid_name" | "invalid_code" | "code_taken" | "hidden_school" | "failed" };
+  | { status: "too_many" | "invalid_name" | "invalid_code" | "code_taken" | "hidden_school" | "blocked" | "paused" | "failed" };
 
 export async function createSchool(name: string, code: string): Promise<CreateResult> {
   await ensureProfile();
@@ -52,7 +52,7 @@ export async function createSchool(name: string, code: string): Promise<CreateRe
     p_code: normalizeSchoolCode(code),
   });
   if (error) {
-    for (const status of ["too_many", "invalid_name", "invalid_code", "code_taken", "hidden_school"] as const) {
+    for (const status of ["too_many", "invalid_name", "invalid_code", "code_taken", "hidden_school", "blocked", "paused"] as const) {
       if (error.message.includes(status)) return { status };
     }
     return { status: "failed" };

@@ -332,7 +332,12 @@ const memberRowSchema = z.object({
   username: z.string(),
   credential_user_id: z.string().uuid(),
   created_at: z.string(),
-  profile: z.object({ id: z.string().uuid(), nickname: z.string().nullable(), school_code: z.string().nullable() }),
+  profile: z.object({
+    id: z.string().uuid(),
+    nickname: z.string().nullable(),
+    school_code: z.string().nullable(),
+    blocked_at: z.string().nullable(),
+  }),
 });
 
 export type AdminMember = {
@@ -343,6 +348,7 @@ export type AdminMember = {
   joinedAt: string;
   follows: number;
   pushEnabled: boolean;
+  blocked: boolean; // 관리자가 차단함 (0019)
   // 관리자 단계 (관리자가 아니면 null)
   role: AdminRole | null;
 };
@@ -352,7 +358,7 @@ export async function listMembers(): Promise<AdminMember[]> {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("profile_accounts")
-    .select("username, credential_user_id, created_at, profile:profiles(id, nickname, school_code)")
+    .select("username, credential_user_id, created_at, profile:profiles(id, nickname, school_code, blocked_at)")
     .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw error;
@@ -391,6 +397,7 @@ export async function listMembers(): Promise<AdminMember[]> {
     joinedAt: created_at,
     follows: counts[profile.id] ?? 0,
     pushEnabled: pushUsers.has(profile.id),
+    blocked: profile.blocked_at !== null,
     role: roles.get(credential_user_id) ?? null,
   }));
 }

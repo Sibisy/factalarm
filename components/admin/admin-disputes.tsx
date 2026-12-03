@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { AdminDispute } from "@/lib/admin-server";
 import { formatDate } from "@/lib/format";
 import { getStageText } from "@/lib/stage-labels";
+import { BlockButton } from "./block-button";
 import { adminPost, Loading, useAdminData } from "./use-admin-data";
 
 const STATUS = {
@@ -19,10 +20,12 @@ const FILTERS = [
   { key: "all", label: "전체" },
 ] as const;
 
-export function AdminDisputes() {
+// canModerate: 보낸 사람 차단은 일반 관리자 이상
+export function AdminDisputes({ canModerate }: { canModerate: boolean }) {
   const { state, reload } = useAdminData<AdminDispute[]>("/api/admin/disputes");
   const [filter, setFilter] = useState<"open" | "all">("open");
   const [working, setWorking] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
   if (state.status !== "ready") return <Loading state={state} />;
   const disputes = state.data.filter((dispute) => filter === "all" || dispute.status !== "closed");
@@ -53,6 +56,12 @@ export function AdminDisputes() {
 
       {disputes.length === 0 && (
         <p className="rounded-xl bg-white px-4 py-3 text-[14px] text-slate-600">처리할 이의 제기가 없어요.</p>
+      )}
+
+      {message && (
+        <p role="status" className="rounded-xl bg-blue-50 px-4 py-2 text-[13px] text-blue-800">
+          {message}
+        </p>
       )}
 
       <ul className="grid gap-3 lg:grid-cols-2">
@@ -121,6 +130,17 @@ export function AdminDisputes() {
                   다시 열기
                 </button>
               )}
+            </div>
+            <div className="mt-2 flex justify-end">
+              <BlockButton
+                target={{ disputeId: dispute.id }}
+                label="보낸 사람 차단"
+                canModerate={canModerate}
+                onDone={(text) => {
+                  setMessage(text);
+                  reload();
+                }}
+              />
             </div>
           </li>
         ))}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const ACTIONS = [
   { label: "+1일", hours: 24 },
@@ -11,6 +11,21 @@ const ACTIONS = [
 export function DemoPanel({ claimId, onChecked }: { claimId: string; onChecked: () => void }) {
   const [running, setRunning] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [allowed, setAllowed] = useState(false);
+
+  // 쓸 수 있는 사람에게만 보여준다 (서버가 POST에서도 한 번 더 막는다)
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/claims/${claimId}/demo`, { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : { allowed: false }))
+      .then((data: { allowed?: boolean }) => {
+        if (active) setAllowed(data.allowed === true);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [claimId]);
 
   async function run(hours: number) {
     setRunning(true);
@@ -30,6 +45,8 @@ export function DemoPanel({ claimId, onChecked }: { claimId: string; onChecked: 
       setRunning(false);
     }
   }
+
+  if (!allowed) return null;
 
   return (
     <section className="rounded-2xl border-2 border-dashed border-purple-300 px-4 py-4">

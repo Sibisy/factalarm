@@ -62,6 +62,8 @@ export function SignupForm() {
     }
     if (result === "username_taken") {
       setChecked({ name, status: "taken" });
+    } else if (result === "signup_paused") {
+      setError("지금은 관리자가 회원가입을 잠시 멈춰 뒀어요. 가입 없이도 쓸 수 있어요.");
     } else if (result === "already_has_account") {
       setError("이미 로그인돼 있어요.");
     } else {

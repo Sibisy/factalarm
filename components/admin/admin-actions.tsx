@@ -25,9 +25,34 @@ export const ACTION_LABELS: Record<string, string> = {
   school_hide: "학교 숨김",
   school_show: "학교 다시 보이기",
   school_delete: "학교 지움",
+  user_block: "사용자 차단",
+  user_unblock: "사용자 차단 풀기",
+  nickname_clear: "닉네임 지움",
+  controls_change: "통제 설정 바꿈",
 };
 
 const STATUS_LABELS: Record<string, string> = { open: "새로 들어옴", reviewed: "확인함", closed: "처리 끝" };
+
+const PAUSE_NAMES: Record<string, string> = {
+  claims: "소문 등록",
+  schools: "학교 만들기",
+  disputes: "이의 제기",
+  evidence: "근거 기사",
+  signup: "회원가입",
+};
+
+// 통제 설정 기록을 "소문 등록 멈춤, 하루 제한 소문 등록 5"처럼 풀어 쓴다
+function describeControls(detail: Record<string, unknown>): string {
+  const parts: string[] = [];
+  for (const [key, value] of Object.entries((detail.pauses ?? {}) as Record<string, boolean>)) {
+    parts.push(`${PAUSE_NAMES[key] ?? key} ${value ? "멈춤" : "다시 켬"}`);
+  }
+  for (const [key, value] of Object.entries((detail.limits ?? {}) as Record<string, number>)) {
+    parts.push(`하루 제한 ${PAUSE_NAMES[key] ?? key} ${value}`);
+  }
+  if (detail.demoPanel) parts.push(`시연 패널 ${detail.demoPanel === "admins" ? "관리자만" : "모두"}`);
+  return parts.join(", ");
+}
 
 function describe({ action, target, detail, titleNames }: AdminAction): string | null {
   if (titleNames.length > 0) {
@@ -42,6 +67,8 @@ function describe({ action, target, detail, titleNames }: AdminAction): string |
   if (action === "school_rename" && typeof detail?.value === "string") return `${target} → ${detail.value}`;
   if (action === "school_delete" && typeof detail?.moved === "number") return `${target} · 학생 ${detail.moved}명 학교 없음`;
   if (action.startsWith("school_")) return target;
+  if (action === "user_block") return `${target?.slice(0, 8) ?? ""}${typeof detail?.reason === "string" ? ` · ${detail.reason}` : ""}`;
+  if (action === "controls_change" && detail) return describeControls(detail);
   return target ? `대상 ${target.slice(0, 8)}` : null;
 }
 

@@ -4,6 +4,7 @@ import { hashRecoveryCode, generateRecoveryCode } from "./recovery";
 import { STAGES } from "./stage-labels";
 import { createClient } from "./supabase/client";
 import { requestTitleCheck } from "./titles/client";
+import { assertCanWrite } from "./write-guard";
 
 const boardRowSchema = z.object({
   claim_id: z.string().uuid(),
@@ -79,6 +80,7 @@ export async function isFollowingClaim(claimId: string): Promise<boolean> {
 
 export async function submitDispute(claimId: string, reason: string, evidenceUrl: string) {
   const profile = await ensureProfile();
+  await assertCanWrite("disputes");
 
   const { error } = await createClient().from("disputes").insert({
     claim_id: claimId,
@@ -89,7 +91,7 @@ export async function submitDispute(claimId: string, reason: string, evidenceUrl
   if (error) throw error;
 }
 
-export type EvidenceResult = "checked" | "too_many" | "unreadable" | "failed";
+export type EvidenceResult = "checked" | "too_many" | "blocked" | "paused" | "unreadable" | "failed";
 
 export async function submitEvidence(claimId: string, url: string): Promise<EvidenceResult> {
   const response = await fetch(`/api/claims/${claimId}/evidence`, {
@@ -99,6 +101,10 @@ export async function submitEvidence(claimId: string, url: string): Promise<Evid
   });
   if (response.ok) return "checked";
   if (response.status === 429) return "too_many";
+  if (response.status === 403) {
+    const { error } = ((await response.json().catch(() => ({}))) ?? {}) as { error?: string };
+    if (error === "blocked" || error === "paused") return error;
+  }
   if (response.status === 422 || response.status === 400) return "unreadable";
   return "failed";
 }

@@ -11,6 +11,7 @@ import type { ClaimFilter } from "./admin-nav";
 import { adminPost, Loading, useAdminData } from "./use-admin-data";
 import { lockMessage } from "@/lib/admin-roles";
 import { LockIcon } from "./admin-lock";
+import { BlockButton } from "./block-button";
 
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
   CATEGORIES.map(({ value, label }) => [value, label]),
@@ -93,6 +94,15 @@ export function AdminClaims({
       >
         {working === claim.id ? "처리 중" : "다시 검색"}
       </button>
+      <BlockButton
+        target={{ claimId: claim.id }}
+        label="올린 사람 차단"
+        canModerate={canModerate}
+        onDone={(text) => {
+          setMessage(text);
+          reload();
+        }}
+      />
     </div>
   );
 
