@@ -50,8 +50,6 @@ export type TitleStats = {
   // 진실 혹은 거짓: 푼 문제 수, 도달한 문제 수 (서로 다른 문제만)
   gamePlayed: number;
   gameReach: number;
-  // 틀린 그림 찾기를 정답 보기 없이 다 찾은 서로 다른 소문 수
-  spotClears: number;
   // 내 판단 먼저 남기기: 남긴 판단 수, 결과와 같은 방향이었던 판단 수
   judgments: number;
   judgedSame: number;
@@ -132,7 +130,6 @@ export const TITLES: TitleDef[] = [
   { id: "owl", name: "올빼미", tier: "silver", condition: "밤 12시~새벽 5시에 소문 상세 화면 열기", hidden: true, hint: "다들 잠든 시간에…", ...flag((s) => s.owl) },
   { id: "sharer", name: "공유쟁이", tier: "silver", condition: "서로 다른 소문 카드 3개 공유하기 (링크 복사는 1번만)", ...count((s) => s.shares, 3) },
   { id: "lost", name: "길잃은자", tier: "silver", condition: "없는 페이지에 들어가기", hidden: true, hint: "여긴 어디지?", ...flag((s) => s.notFound) },
-  { id: "magnifier", name: "돋보기", tier: "silver", condition: "틀린 그림 찾기를 정답 보기 없이 다 찾기 (서로 다른 소문 5개)", ...count((s) => s.spotClears, 5) },
   { id: "keen-eye", name: "눈썰미", tier: "silver", condition: "진실 혹은 거짓에서 서로 다른 문제 5개 도달하기", ...count((s) => s.gameReach, 5) },
   { id: "cinderella", name: "신데렐라", tier: "silver", condition: "자정 0시 0분에 앱 보고 있기", hidden: true, hint: "12시 종이 울리면", ...flag((s) => s.midnight) },
 

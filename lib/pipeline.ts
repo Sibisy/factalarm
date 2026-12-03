@@ -119,7 +119,7 @@ async function updateCorrection({
 
   const reports = judged
     .filter((row) => ["refutes", "supports"].includes(classifyEvidence(toJudgment(row))))
-    .map(({ summary, article }) => ({ press: article.press ?? article.domain, text: summary ?? article.title }));
+    .map(({ summary, article }) => `${article.press ?? article.domain}: ${summary ?? article.title}`);
 
   try {
     return await writeCorrection(text, reports);

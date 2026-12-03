@@ -324,7 +324,6 @@ async function gatherStats(profileId: string): Promise<TitleStats> {
     acceptedDisputes: disputesRes.count ?? 0,
     gamePlayed: new Set(refs("game_play")).size,
     gameReach: new Set(refs("game_reach")).size,
-    spotClears: new Set(refs("spot_clear")).size,
     judgments: judgmentRows.length,
     judgedSame: countSameDirection(judgmentRows),
     bestRank,
