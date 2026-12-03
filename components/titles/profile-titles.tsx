@@ -85,7 +85,7 @@ export function ProfileTitles() {
 export function RepresentativeCard({ title }: { title: PublicTitle | null | undefined }) {
   return (
     <Link
-      href="/titles"
+      href="/app/titles"
       className="flex items-center gap-4 rounded-2xl bg-slate-900 px-4 py-4 text-white active:bg-slate-800"
     >
       {title === undefined ? (

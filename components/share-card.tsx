@@ -8,12 +8,12 @@ type Status = "idle" | "working" | "copied" | "failed";
 // 요약 카드 이미지를 보여주고, 폰 공유창으로 보내거나 저장한다.
 export function ShareCard({ claimId, version }: { claimId: string; version: number }) {
   const [status, setStatus] = useState<Status>("idle");
-  const imageUrl = `/claims/${claimId}/card?v=${version}`;
+  const imageUrl = `/app/claims/${claimId}/card?v=${version}`;
   const fileName = `팩트알림-${claimId.slice(0, 8)}.png`;
 
   async function share() {
     setStatus("working");
-    const pageUrl = `${location.origin}/claims/${claimId}`;
+    const pageUrl = `${location.origin}/app/claims/${claimId}`;
     try {
       const blob = await fetch(imageUrl).then((response) => response.blob());
       const file = new File([blob], fileName, { type: "image/png" });
@@ -44,7 +44,7 @@ export function ShareCard({ claimId, version }: { claimId: string; version: numb
 
   return (
     <section>
-      <h2 className="text-xl font-bold">요약 카드</h2>
+      <h2 className="type-h2">요약 카드</h2>
       <p className="mt-1 text-[14px] text-slate-600">친구한테 보내면 기사로 어떻게 나왔는지 바로 볼 수 있어요.</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

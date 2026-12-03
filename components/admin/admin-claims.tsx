@@ -173,7 +173,7 @@ export function AdminClaims({
                 {visible.map((claim) => (
                   <tr key={claim.id} className={claim.hidden ? "bg-slate-50 text-slate-400" : ""}>
                     <td className="max-w-xs px-4 py-3">
-                      <Link href={`/claims/${claim.id}`} className="line-clamp-2 font-semibold hover:underline">
+                      <Link href={`/app/claims/${claim.id}`} className="line-clamp-2 font-semibold hover:underline">
                         {claim.hidden && (
                           <span className="mr-1.5 rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-white">숨김</span>
                         )}
@@ -212,7 +212,7 @@ export function AdminClaims({
                     <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[12px] font-semibold text-amber-800">테스트</span>
                   )}
                 </div>
-                <Link href={`/claims/${claim.id}`} className="mt-2 block text-[15px] leading-snug font-semibold">
+                <Link href={`/app/claims/${claim.id}`} className="mt-2 block text-[15px] leading-snug font-semibold">
                   {claim.text}
                 </Link>
                 <p className="mt-1 text-[12px] text-slate-500">

@@ -66,7 +66,7 @@ export function MyDataView() {
       }
       window.dispatchEvent(new Event(ACCOUNT_CHANGED));
       refreshHeaderLabel();
-      router.replace("/");
+      router.replace("/app");
     } catch (error) {
       console.error("탈퇴 실패", error);
       setMessage("지우지 못했어요. 조금 있다가 다시 해 주세요.");
@@ -79,12 +79,12 @@ export function MyDataView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[22px] font-bold">내 정보</h1>
+        <h1 className="type-h1">내 정보</h1>
         <p className="mt-1 text-[14px] text-slate-600">팩트알림이 나에 대해 무엇을 저장하고, 누가 볼 수 있는지 정리했어요.</p>
       </div>
 
       <section className="rounded-2xl border border-slate-100 p-4">
-        <h2 className="text-[16px] font-bold">저장하는 것</h2>
+        <h2 className="type-h3">저장하는 것</h2>
         <ul className="mt-2 divide-y divide-slate-100">
           {STORED.map((item) => (
             <li key={item.label} className="py-2.5">
@@ -96,7 +96,7 @@ export function MyDataView() {
       </section>
 
       <section className="rounded-2xl bg-emerald-50 p-4">
-        <h2 className="text-[16px] font-bold text-emerald-900">저장하지 않는 것</h2>
+        <h2 className="type-h3 text-emerald-900">저장하지 않는 것</h2>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {NOT_STORED.map((item) => (
             <li key={item} className="rounded-lg bg-white px-2.5 py-1 text-[13px] font-medium text-emerald-800">
@@ -107,7 +107,7 @@ export function MyDataView() {
       </section>
 
       <section className="space-y-3 rounded-2xl border border-slate-100 p-4">
-        <h2 className="text-[16px] font-bold">누가 볼 수 있나요</h2>
+        <h2 className="type-h3">누가 볼 수 있나요</h2>
         <div>
           <p className="text-[14px] font-semibold text-slate-800">다른 학생</p>
           <p className="text-[13px] leading-5 text-slate-600">
@@ -123,7 +123,7 @@ export function MyDataView() {
       </section>
 
       <section className="rounded-2xl border border-slate-100 p-4">
-        <h2 className="text-[16px] font-bold">내 데이터 내려받기</h2>
+        <h2 className="type-h3">내 데이터 내려받기</h2>
         <p className="mt-1 text-[13px] text-slate-600">저장된 내 기록을 파일 하나(JSON)로 받아요.</p>
         <button
           type="button"
@@ -137,7 +137,7 @@ export function MyDataView() {
       <JudgmentReset />
 
       <section className="rounded-2xl border border-red-100 bg-red-50/40 p-4">
-        <h2 className="text-[16px] font-bold text-red-700">{leaveLabel}</h2>
+        <h2 className="type-h3 text-red-700">{leaveLabel}</h2>
         <ul className="mt-2 space-y-1 text-[13px] leading-5 text-slate-600">
           {hasAccount !== false && <li>· 아이디와 비밀번호가 지워져서 다시 로그인할 수 없어요.</li>}
           <li>· 닉네임, 학교, 칭호, 궁금해요, 내 판단, 활동 기록, 알림 설정이 지워져요.</li>

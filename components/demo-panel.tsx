@@ -50,7 +50,7 @@ export function DemoPanel({ claimId, onChecked }: { claimId: string; onChecked: 
 
   return (
     <section className="rounded-2xl border-2 border-dashed border-purple-300 px-4 py-4">
-      <h2 className="font-bold text-purple-800">시연 패널</h2>
+      <h2 className="type-h3 text-purple-800">시연 패널</h2>
       <div className="mt-3 grid grid-cols-3 gap-2">
         {ACTIONS.map(({ label, hours }) => (
           <button

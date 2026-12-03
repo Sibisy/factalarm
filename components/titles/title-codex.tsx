@@ -101,7 +101,7 @@ export function TitleCodex() {
       <section className="rounded-2xl bg-slate-900 p-4 text-white">
         <div className="flex items-end justify-between">
           <div>
-            <h1 className="text-[20px] font-bold">칭호 도감</h1>
+            <h1 className="type-h1">칭호 도감</h1>
             <p className="mt-0.5 text-[13px] text-slate-400">모은 칭호를 대표로 달 수 있어요</p>
           </div>
           <p className="text-[15px] font-bold">
@@ -142,7 +142,7 @@ export function TitleCodex() {
           <section key={tier}>
             <div className="mb-2 flex items-center gap-2">
               <TitleEmblem tier={tier} size={22} />
-              <h2 className="text-[16px] font-bold text-slate-900">{TIER_LABEL[tier]}</h2>
+              <h2 className="type-h2 text-slate-900">{TIER_LABEL[tier]}</h2>
               <span className="text-[13px] text-slate-400">
                 {have} / {entries.length}
               </span>

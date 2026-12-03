@@ -34,7 +34,7 @@ describe("초대 메시지", () => {
   it("학교 이름과 코드, 링크를 넣는다", () => {
     expect(inviteText({ name: "대신고", code: "DAESIN" })).toContain("대신고 친구들");
     expect(inviteText({ name: "대신고", code: "DAESIN" })).toContain("DAESIN");
-    expect(inviteUrl("https://factalarm.vercel.app", "DAESIN")).toBe("https://factalarm.vercel.app/join/DAESIN");
+    expect(inviteUrl("https://factalarm.vercel.app", "DAESIN")).toBe("https://factalarm.vercel.app/app/join/DAESIN");
   });
 
   it("이름이 없는 예전 코드도 문장이 어색하지 않다", () => {

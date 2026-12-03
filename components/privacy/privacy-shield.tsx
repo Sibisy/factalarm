@@ -162,7 +162,7 @@ function LockScreen({ type, onUnlocked }: { type: "pin" | "bio"; onUnlocked: () 
   return (
     <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-slate-950 px-8 text-white">
       <Image src="/icons/icon-192.png" alt="" width={56} height={56} className="rounded-2xl" />
-      <h1 className="mt-4 text-[20px] font-bold">팩트알림이 잠겨 있어요</h1>
+      <h1 className="type-h1 mt-4">팩트알림이 잠겨 있어요</h1>
 
       {mode === "password" ? (
         <form onSubmit={submitPassword} className="mt-6 w-full max-w-xs space-y-3">

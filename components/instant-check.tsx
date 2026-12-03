@@ -17,7 +17,7 @@ export function InstantCheck({
 
   return (
     <section className="rounded-2xl border border-slate-200 px-5 py-4">
-      <h2 className="text-[17px] font-bold">등록하자마자 확인한 것</h2>
+      <h2 className="type-h3">등록하자마자 확인한 것</h2>
       <p className="mt-1 text-[13px] text-slate-600">
         {parts.length > 1 ? `소문을 주장 ${parts.length}개로 나눠서, ` : ""}
         이미 나온 기사 {articleCount}건과 맞춰 봤어요.

@@ -33,7 +33,7 @@ export function TitlePreview() {
   return (
     <div className="space-y-4 pb-8">
       <div>
-        <h1 className="text-[22px] font-bold text-slate-900">칭호 디자인 미리보기</h1>
+        <h1 className="type-h1 text-slate-900">칭호 디자인 미리보기</h1>
         <p className="mt-1 text-[14px] text-slate-500">시안을 바꿔 가며 비교하고, &lsquo;알림 보기&rsquo;로 칭호를 얻을 때 모습을 확인해요.</p>
       </div>
 
@@ -107,13 +107,13 @@ export function TitlePreview() {
       </section>
 
       <section className="space-y-2 rounded-2xl bg-white p-4">
-        <h2 className="text-[16px] font-bold text-slate-900">프로필 대표 칭호</h2>
+        <h2 className="type-h2 text-slate-900">프로필 대표 칭호</h2>
         <RepresentativeCard title={{ ...SAMPLES[2], condition: SAMPLES[2].condition ?? "" }} />
         <RepresentativeCard title={null} />
       </section>
 
       <section className="space-y-2 rounded-2xl bg-white p-4">
-        <h2 className="text-[16px] font-bold text-slate-900">머리글에 달았을 때</h2>
+        <h2 className="type-h2 text-slate-900">머리글에 달았을 때</h2>
         <HeaderSample label="일반 사용자">
           <TitleBadges titles={[SAMPLES[3]]} look={look} />
         </HeaderSample>
@@ -126,7 +126,7 @@ export function TitlePreview() {
       </section>
 
       <section className="space-y-2 rounded-2xl bg-white p-4">
-        <h2 className="text-[16px] font-bold text-slate-900">숨은 칭호 (아직 못 땄을 때)</h2>
+        <h2 className="type-h2 text-slate-900">숨은 칭호 (아직 못 땄을 때)</h2>
         <div className="flex items-center gap-3 opacity-50 grayscale">
           <TitleEmblem tier="silver" look={look} size={44} />
           <div>

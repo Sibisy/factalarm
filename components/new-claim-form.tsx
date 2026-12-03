@@ -72,7 +72,7 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
       const claimId = await registerClaim(claim);
       // 판단 저장이 실패해도 등록은 그대로 진행한다 (이미 결과가 난 같은 소문이면 저장되지 않음)
       if (judgment) await saveJudgment(claimId, judgment).catch((error) => console.error("판단 저장 실패", error));
-      router.push(`/claims/${claimId}`);
+      router.push(`/app/claims/${claimId}`);
     } catch (error) {
       const reason = blockReasonOf(error);
       if (!reason) console.error("게시물 등록 실패", error);

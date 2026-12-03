@@ -73,7 +73,7 @@ export function AdminDisputes({ canModerate }: { canModerate: boolean }) {
               </span>
               <span className="text-[12px] text-slate-400">{formatDate(dispute.created_at)}</span>
             </div>
-            <Link href={`/claims/${dispute.claim.id}`} className="mt-2 block text-[15px] font-semibold">
+            <Link href={`/app/claims/${dispute.claim.id}`} className="mt-2 block text-[15px] font-semibold">
               {dispute.claim.text}
             </Link>
             <p className="text-[12px] text-slate-500">지금 단계 · {getStageText(dispute.claim.stage)}</p>

@@ -59,7 +59,7 @@ export function HeaderAccount() {
         )}
         {/* 이름표: 대표 칭호가 있으면 이름 위에 작은 줄로 보여준다 (가로 폭이 늘지 않게) */}
         <Link
-          href="/profile"
+          href="/app/profile"
           className={`flex min-w-0 max-w-[9.5rem] items-center gap-1.5 rounded-lg bg-blue-50 pr-1.5 pl-2 text-blue-700 outline-none focus-visible:ring-2 focus-visible:ring-blue-400 active:bg-blue-100 ${
             shown ? "py-0.5" : "py-1 pl-2.5"
           }`}
@@ -84,9 +84,9 @@ export function HeaderAccount() {
     );
   }
 
-  if (pathname === "/login" || pathname === "/signup") return null;
+  if (pathname === "/app/login" || pathname === "/app/signup") return null;
   return (
-    <Link href="/login" className="rounded-lg px-2.5 py-1.5 text-[14px] font-semibold text-slate-600 active:bg-slate-100">
+    <Link href="/app/login" className="rounded-lg px-2.5 py-1.5 text-[14px] font-semibold text-slate-600 active:bg-slate-100">
       로그인
     </Link>
   );

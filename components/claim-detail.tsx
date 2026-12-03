@@ -217,7 +217,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
       <section className="space-y-2">
         <StageBadge stage={view.stage} />
         {view.hasOpposing && <p className="text-[13px] text-slate-600">다른 보도도 있어요</p>}
-        <h1 className="text-[22px] leading-snug font-bold">
+        <h1 className="type-h1">
           <PrivateText>{view.text}</PrivateText>
         </h1>
         {!view.isSample && <p className="text-[14px] text-slate-600">{view.followers}명이 궁금해함</p>}
@@ -260,7 +260,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
 
       <section>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">기사</h2>
+          <h2 className="type-h2">기사</h2>
           {view.articles.length > 0 && (
             <button
               type="button"
@@ -304,7 +304,7 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
       <ShareCard claimId={id} version={version} />
 
       <section>
-        <h2 className="text-xl font-bold">타임라인</h2>
+        <h2 className="type-h2">타임라인</h2>
         <ol className="mt-3 space-y-4 border-l-2 border-slate-100 pl-4">
           {view.timeline.map(({ date, message }, index) => (
             <li key={`${index}-${date}`}>

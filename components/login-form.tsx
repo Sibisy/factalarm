@@ -34,7 +34,7 @@ export function LoginForm() {
     setError(null);
     const result = await logIn(username, password).catch(() => "failed" as const);
     if (result === "ok") {
-      router.replace("/");
+      router.replace("/app");
       router.refresh();
       return;
     }
@@ -47,7 +47,7 @@ export function LoginForm() {
 
   return (
     <div className="pt-4">
-      <h1 className="text-[26px] leading-snug font-bold">아이디로 로그인</h1>
+      <h1 className="type-h1">아이디로 로그인</h1>
       <p className="mt-2 text-[15px] text-slate-600">다른 폰에서도 내 기록을 그대로 볼 수 있어요</p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
@@ -84,7 +84,7 @@ export function LoginForm() {
 
       <p className="mt-6 text-center text-[14px] text-slate-600">
         아직 계정이 없나요?{" "}
-        <Link href="/signup" className="font-semibold text-blue-700">
+        <Link href="/app/signup" className="font-semibold text-blue-700">
           회원가입
         </Link>
       </p>

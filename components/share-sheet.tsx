@@ -18,8 +18,8 @@ export function ShareSheet({ sharedUrl }: { sharedUrl: string | null }) {
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40">
       <section className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white px-4 pt-5 pb-8">
         <div className="mb-5 flex items-center justify-between">
-          <h1 className="text-xl font-bold">게시물 등록</h1>
-          <Link href="/" className="px-2 py-1 font-semibold text-slate-600">
+          <h1 className="type-h1">게시물 등록</h1>
+          <Link href="/app" className="px-2 py-1 font-semibold text-slate-600">
             닫기
           </Link>
         </div>
@@ -69,7 +69,7 @@ function ExistingClaims({ post, onAddNew }: { post: ExistingPost; onAddNew: () =
     setFailed(false);
     try {
       await followClaim(claimId);
-      router.push(`/claims/${claimId}`);
+      router.push(`/app/claims/${claimId}`);
     } catch (error) {
       console.error("팔로우 실패", error);
       setFailed(true);

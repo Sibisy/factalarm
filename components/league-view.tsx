@@ -82,7 +82,7 @@ export function LeagueView() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[12px] font-semibold tracking-wider text-amber-300">SCHOOL LEAGUE</p>
-            <h1 className="mt-0.5 text-[22px] font-bold">{monthLabel(league.season)} 학교 대항전</h1>
+            <h1 className="type-h1 mt-0.5">{monthLabel(league.season)} 학교 대항전</h1>
           </div>
           <span className="shrink-0 rounded-lg bg-white/10 px-2.5 py-1 text-[13px] font-semibold">
             {days > 0 ? `${days}일 남음` : "오늘 끝나요"}
@@ -112,7 +112,7 @@ export function LeagueView() {
       ) : (
         <div className="rounded-2xl bg-slate-50 px-4 py-5 text-center">
           <p className="text-[15px] font-semibold text-slate-700">학교에 들어가면 같이 겨룰 수 있어요</p>
-          <Link href="/school" className="mt-3 inline-block rounded-xl bg-blue-700 px-4 py-2.5 text-[14px] font-bold text-white">
+          <Link href="/app/school" className="mt-3 inline-block rounded-xl bg-blue-700 px-4 py-2.5 text-[14px] font-bold text-white">
             학교 들어가기
           </Link>
         </div>

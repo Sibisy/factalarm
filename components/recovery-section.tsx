@@ -36,7 +36,7 @@ export function RecoverySection() {
     setMessage(null);
     try {
       if (await redeemRecoveryCode(input)) {
-        router.push("/");
+        router.push("/app");
         return;
       }
       setMessage("맞지 않거나 이미 사용한 코드예요.");
@@ -50,9 +50,9 @@ export function RecoverySection() {
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold">복구 코드</h2>
+        <h2 className="type-h2">기록 옮기기 (복구 코드)</h2>
         <p className="mt-1 text-sm text-slate-600">
-          폰을 바꿀 때 이 코드로 기록을 옮겨요. 코드는 한 번만 보여 주니까 꼭 적어 두고,
+          가입하지 않고 쓰는 중이라면, 폰을 바꿀 때 이 코드로 기록을 옮겨요. 코드는 한 번만 보여 주니까 꼭 적어 두고,
           다른 사람한테는 알려 주지 마세요.
         </p>
         {code ? (

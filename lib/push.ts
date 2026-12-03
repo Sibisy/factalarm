@@ -60,7 +60,7 @@ export async function sendPushToFollowers(
     JSON.stringify({
       title: "팩트알림",
       body: judged.has(userId) ? `${body} ${judgedNote}` : body,
-      url: `/claims/${claimId}`,
+      url: `/app/claims/${claimId}`,
     });
 
   const received = new Set<string>();

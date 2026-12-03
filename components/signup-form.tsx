@@ -92,7 +92,7 @@ export function SignupForm() {
 
   return (
     <div className="pt-4">
-      <h1 className="text-[26px] leading-snug font-bold">회원가입</h1>
+      <h1 className="type-h1">회원가입</h1>
       <p className="mt-2 text-[15px] text-slate-600">아이디와 비밀번호만 있으면 돼요</p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
@@ -150,7 +150,7 @@ export function SignupForm() {
 
       <p className="mt-6 text-center text-[14px] text-slate-600">
         이미 계정이 있나요?{" "}
-        <Link href="/login" className="font-semibold text-blue-700">
+        <Link href="/app/login" className="font-semibold text-blue-700">
           로그인
         </Link>
       </p>
@@ -168,14 +168,14 @@ export function SignupForm() {
 function Joined({ username }: { username: string }) {
   return (
     <div className="pt-4">
-      <h1 className="text-[26px] leading-snug font-bold">
+      <h1 className="type-h1">
         가입했어요
       </h1>
       <p className="mt-2 text-[15px] text-slate-600">
         이제 다른 폰에서도 {username} 아이디로 로그인하면 기록을 그대로 볼 수 있어요.
       </p>
       <Link
-        href="/"
+        href="/app"
         className="mt-8 flex h-14 items-center justify-center rounded-2xl bg-blue-700 text-[17px] font-semibold text-white"
       >
         홈으로

@@ -5,6 +5,7 @@ import { listMyClaims, type Claim } from "@/lib/claims";
 import { getRefutedPercent } from "@/lib/stats";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { ClaimCard } from "./claim-card";
+import { SkeletonList } from "./skeleton";
 
 type State =
   | { status: "loading" }
@@ -27,7 +28,7 @@ export function MyClaims() {
   if (!isSupabaseConfigured) {
     return <Notice>Supabase 키가 아직 설정되지 않았어요.</Notice>;
   }
-  if (state.status === "loading") return <Notice>불러오는 중</Notice>;
+  if (state.status === "loading") return <SkeletonList />;
   if (state.status === "error") {
     return <Notice>불러오지 못했어요. 조금 있다가 다시 열어 주세요.</Notice>;
   }
@@ -44,9 +45,11 @@ export function MyClaims() {
 
   return (
     <div className="space-y-3">
+      {/* 정보는 상자 없이 숫자만 크게 (행동을 부르는 상자와 구분) */}
       {refutedPercent !== null && (
-        <p className="rounded-xl bg-blue-50 px-4 py-3 text-[15px] font-semibold text-blue-900">
-          내가 의심한 게시물 중 {refutedPercent}%가 반박됐어요
+        <p className="flex items-baseline gap-2">
+          <span className="text-[28px] leading-none font-extrabold text-slate-900 tabular-nums">{refutedPercent}%</span>
+          <span className="text-[13px] text-slate-600">내가 의심한 게시물 중 반박된 비율</span>
         </p>
       )}
       <ul className="divide-y divide-slate-100">

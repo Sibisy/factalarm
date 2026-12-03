@@ -22,7 +22,13 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  const { data } = await supabase.auth.getUser();
+  // 앱을 써 본 사람(세션이 있음)은 소개 페이지를 건너뛰고 바로 앱으로 간다
+  if (request.nextUrl.pathname === "/" && data.user) {
+    const redirect = NextResponse.redirect(new URL("/app", request.url));
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  }
   return response;
 }
 

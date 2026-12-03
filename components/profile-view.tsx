@@ -31,7 +31,7 @@ export function ProfileView() {
     setFailed(false);
     const result = await logOut().catch(() => "failed" as const);
     if (result === "ok") {
-      router.replace("/");
+      router.replace("/app");
       router.refresh();
       return;
     }
@@ -44,17 +44,17 @@ export function ProfileView() {
   if (!account) {
     return (
       <div className="pt-4">
-        <h1 className="text-[26px] leading-snug font-bold">로그인이 필요해요</h1>
+        <h1 className="type-h1">로그인이 필요해요</h1>
         <p className="mt-2 text-[15px] text-slate-600">로그인하면 내 프로필과 기록을 볼 수 있어요</p>
         <div className="mt-8 flex gap-2">
           <Link
-            href="/login"
+            href="/app/login"
             className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-blue-700 text-[17px] font-semibold text-white"
           >
             로그인
           </Link>
           <Link
-            href="/signup"
+            href="/app/signup"
             className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-slate-100 text-[17px] font-semibold text-slate-700"
           >
             회원가입
@@ -74,7 +74,7 @@ export function ProfileView() {
           {(account.nickname || account.username).slice(0, 1).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <h1 className="truncate text-[22px] font-bold">{account.nickname || account.username}님</h1>
+          <h1 className="type-h1 truncate">{account.nickname || account.username}님</h1>
           <p className="truncate text-[14px] text-slate-600">
             아이디 {account.username} · {formatDate(account.joinedAt)} 가입
           </p>
@@ -84,7 +84,7 @@ export function ProfileView() {
       <ProfileTitles />
 
       <section className="grid grid-cols-2 gap-2">
-        <Link href="/" className="rounded-2xl bg-slate-100 px-4 py-4 active:bg-slate-200">
+        <Link href="/app" className="rounded-2xl bg-slate-100 px-4 py-4 active:bg-slate-200">
           <p className="text-[13px] text-slate-600">궁금해한 소문</p>
           <p className="mt-1 text-[24px] font-bold">{account.followCount}</p>
         </Link>
@@ -97,13 +97,13 @@ export function ProfileView() {
       <SchoolSection />
 
       <section>
-        <h2 className="mb-3 text-xl font-bold">프로필 수정</h2>
+        <h2 className="type-h2 mb-3">프로필 수정</h2>
         <ProfileForm />
       </section>
 
       <section className="space-y-2 border-t border-slate-100 pt-6">
         <Link
-          href="/settings"
+          href="/app/settings"
           className="flex h-12 items-center justify-between rounded-xl px-1 text-[15px] font-semibold text-slate-700"
         >
           알림·복구 코드 설정

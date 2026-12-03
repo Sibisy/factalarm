@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SkeletonBar } from "../skeleton";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { getUsername } from "@/lib/account";
 import {
@@ -78,8 +79,6 @@ export function PrivacySettings() {
 
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-bold">사생활 보호</h2>
-
       <div className="flex items-start justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3.5">
         <div className="min-w-0">
           <p className="text-[15px] font-semibold text-slate-800">소문 가리기</p>
@@ -112,10 +111,12 @@ export function PrivacySettings() {
           )}
         </div>
 
-        {hasAccount === false ? (
+        {hasAccount === undefined ? (
+          <SkeletonBar className="mt-3 h-11 w-full rounded-xl" />
+        ) : hasAccount === false ? (
           <p className="mt-3 text-[13px] leading-5 text-slate-600">
             앱 잠금은 회원가입한 사람만 쓸 수 있어요. PIN을 잊었을 때 로그인 비밀번호로 풀어야 하거든요.{" "}
-            <Link href="/signup" className="font-semibold text-blue-700">
+            <Link href="/app/signup" className="font-semibold text-blue-700">
               회원가입
             </Link>
           </p>

@@ -4,14 +4,14 @@
   "description": "의심 가는 게시물을 등록하면 정정·반박 보도가 나올 때 알려주는 앱",
   "lang": "ko",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f8fafc",
   "theme_color": "#2563eb",
   "share_target": {
-    "action": "/share",
+    "action": "/app/share",
     "method": "GET",
     "params": { "title": "title", "text": "text", "url": "url" }
   },

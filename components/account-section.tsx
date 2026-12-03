@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getUsername, logOut } from "@/lib/account";
+import { SkeletonCard } from "./skeleton";
 
 // 설정 화면 맨 위: 로그인 상태와 로그인·회원가입·로그아웃
 export function AccountSection() {
@@ -31,7 +32,7 @@ export function AccountSection() {
     setWorking(false);
   }
 
-  if (username === undefined) return <section className="h-28 rounded-2xl bg-slate-100" />;
+  if (username === undefined) return <SkeletonCard lines={1} button />;
 
   if (!username) {
     return (
@@ -42,13 +43,13 @@ export function AccountSection() {
         </p>
         <div className="mt-4 flex gap-2">
           <Link
-            href="/login"
+            href="/app/login"
             className="flex h-12 flex-1 items-center justify-center rounded-xl bg-blue-700 text-[15px] font-semibold text-white"
           >
             로그인
           </Link>
           <Link
-            href="/signup"
+            href="/app/signup"
             className="flex h-12 flex-1 items-center justify-center rounded-xl bg-white text-[15px] font-semibold text-slate-700"
           >
             회원가입
@@ -62,7 +63,7 @@ export function AccountSection() {
     <section className="flex items-center justify-between gap-3 rounded-2xl bg-slate-100 px-5 py-4">
       <div>
         <p className="text-[13px] text-slate-600">로그인한 아이디</p>
-        <Link href="/profile" className="text-[17px] font-bold">
+        <Link href="/app/profile" className="text-[17px] font-bold">
           {username}님 <span className="text-slate-500">›</span>
         </Link>
         {failed && <p className="mt-1 text-[13px] text-red-500">로그아웃이 안 됐어요.</p>}

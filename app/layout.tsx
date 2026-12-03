@@ -14,7 +14,7 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-// 학생 앱 화면은 app/(app)/layout.tsx, 관리자 화면은 app/admin/layout.tsx가 틀을 만든다.
+// 소개 페이지는 app/page.tsx(/), 학생 앱은 app/app/layout.tsx(/app), 관리자는 app/admin/layout.tsx가 틀을 만든다.
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // 앱 잠금 스크립트가 그리기 전에 html에 class를 붙여서 서버 HTML과 달라도 괜찮다고 알린다
@@ -27,6 +27,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               "try{var p=JSON.parse(localStorage.getItem('factalarm:privacy')||'{}');if(p.lock&&!sessionStorage.getItem('factalarm:unlocked-at'))document.documentElement.classList.add('fa-locked')}catch(e){}",
           }}
         />
+        {/* 폰트 서버에 미리 연결해서, 새 글자 묶음을 처음 받을 때 덜 기다리게 한다 */}
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"

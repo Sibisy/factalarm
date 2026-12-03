@@ -114,7 +114,7 @@ export function TruthGame({ cards, first }: { cards: PublicCard[]; first?: strin
     <div className="space-y-5">
       <header className="space-y-3">
         <div className="flex items-baseline justify-between">
-          <h1 className="text-[24px] font-bold">진실 혹은 거짓</h1>
+          <h1 className="type-h1">진실 혹은 거짓</h1>
           <span className="text-[14px] font-semibold text-slate-600">
             {index + 1} / {round.length}
           </span>
@@ -199,7 +199,7 @@ export function TruthGame({ cards, first }: { cards: PublicCard[]; first?: strin
 function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="space-y-5">
-      <h1 className="text-[24px] font-bold">진실 혹은 거짓</h1>
+      <h1 className="type-h1">진실 혹은 거짓</h1>
       <p className="text-[15px] leading-relaxed text-slate-600">
         SNS에서 볼 법한 게시물 {ROUND_SIZE}개가 나와요. 모두 연습용으로 지어낸 글이에요.
       </p>
@@ -392,7 +392,7 @@ function Summary({ round, answers, onRestart }: { round: PublicCard[]; answers: 
   const count = (level: Level) => answers.filter((a) => a.reveal.level === level).length;
   return (
     <div className="space-y-5">
-      <h1 className="text-[24px] font-bold">오늘의 진실 근접도</h1>
+      <h1 className="type-h1">오늘의 진실 근접도</h1>
       <div className="grid grid-cols-3 gap-2">
         {([2, 1, 0] as const).map((level) => (
           <div key={level} className="rounded-2xl bg-slate-50 p-3 text-center">
@@ -420,7 +420,7 @@ function Summary({ round, answers, onRestart }: { round: PublicCard[]; answers: 
       <button type="button" onClick={onRestart} className="h-14 w-full rounded-2xl bg-blue-700 text-[17px] font-semibold text-white">
         새 카드로 다시
       </button>
-      <Link href="/titles" className="block text-center text-[14px] text-slate-600">
+      <Link href="/app/titles" className="block text-center text-[14px] text-slate-600">
         칭호 도감 보기
       </Link>
     </div>

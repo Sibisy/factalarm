@@ -93,7 +93,7 @@ export function RankingView() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-[22px] font-bold">랭킹</h1>
+        <h1 className="type-h1">랭킹</h1>
         <p className="mt-1 text-[13px] text-slate-500">
           소문을 많이 올린 순서예요. 하루 5개까지만 세고, 어떤 소문을 올렸는지는 아무에게도 안 보여요.
         </p>
@@ -138,7 +138,7 @@ export function RankingView() {
             <div className="rounded-2xl bg-slate-50 px-4 py-6 text-center">
               <p className="text-[15px] font-semibold text-slate-700">아직 학교에 안 들어갔어요</p>
               <Link
-                href="/school"
+                href="/app/school"
                 className="mt-3 inline-block rounded-xl bg-blue-600 px-4 py-2.5 text-[14px] font-bold text-white"
               >
                 학교 들어가기

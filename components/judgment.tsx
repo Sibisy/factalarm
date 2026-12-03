@@ -51,7 +51,7 @@ export function JudgmentSheet({
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" role="dialog" aria-modal="true" aria-label={title}>
       <div className="w-full max-w-md space-y-5 rounded-t-3xl bg-white px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div>
-          <h2 className="text-[20px] font-bold">{title}</h2>
+          <h2 className="type-h2">{title}</h2>
           <p className="mt-1 text-[14px] text-slate-600">결과가 나오면 내 생각과 비교해 줄게요. 10초면 돼요.</p>
         </div>
 
@@ -217,7 +217,7 @@ export function JudgmentSection({ claimId, stage, version }: { claimId: string; 
   if (comparison.outcome === "pending") {
     return (
       <section className="space-y-2 rounded-2xl bg-slate-50 p-4">
-        <h2 className="text-[16px] font-bold">내 판단</h2>
+        <h2 className="type-h3">내 판단</h2>
         {mine}
         {judgment.signals.length > 0 && <SignalTags list={judgment.signals} tone="mine" />}
         <p className="text-[13px] text-slate-600">결과가 나오면 내 생각과 비교해 줄게요.</p>
@@ -283,7 +283,7 @@ export function JudgmentReset() {
 
   return (
     <section className="rounded-2xl border border-slate-100 p-4">
-      <h2 className="text-[16px] font-bold">내 판단 기록 지우기</h2>
+      <h2 className="type-h3">내 판단 기록 지우기</h2>
       <p className="mt-1 text-[13px] text-slate-600">
         결과 보기 전에 남긴 내 판단과 대조 기록을 모두 지워요. 이미 받은 칭호는 그대로 있어요.
       </p>

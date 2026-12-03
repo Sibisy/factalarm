@@ -65,7 +65,7 @@ export function TitleWatcher() {
     <TitleToast
       key={`${current.id}-${key}`}
       title={current}
-      href={`/titles#title-${current.id}`}
+      href={`/app/titles#title-${current.id}`}
       onDone={() => {
         setQueue((q) => q.slice(1));
         setKey((k) => k + 1);

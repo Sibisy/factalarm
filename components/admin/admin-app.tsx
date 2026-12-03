@@ -169,7 +169,7 @@ export function AdminApp() {
           </div>
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             <Link
-              href="/"
+              href="/app"
               className="rounded-lg bg-white/5 py-2 text-center text-[12px] font-semibold text-slate-300 hover:bg-white/10"
             >
               앱 보기
@@ -395,7 +395,7 @@ function AdminLogin({ onLoggedIn }: { onLoggedIn: (me: Me) => void }) {
         <p className="mt-6 text-[12px] leading-relaxed break-keep text-slate-400">
           관리자로 들어가면 이 브라우저는 관리자 계정으로 로그인돼요. 관리는 컴퓨터에서 하는 걸 추천해요.
         </p>
-        <Link href="/" className="mt-4 block text-center text-[13px] font-semibold text-slate-500">
+        <Link href="/app" className="mt-4 block text-center text-[13px] font-semibold text-slate-500">
           앱으로 돌아가기
         </Link>
       </div>

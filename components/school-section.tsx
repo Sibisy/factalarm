@@ -15,6 +15,7 @@ import {
   type ShareResult,
 } from "@/lib/schools";
 import { BLOCK_MESSAGES } from "@/lib/write-guard";
+import { SkeletonCard } from "./skeleton";
 import { SecretLine } from "./titles/secret-line";
 
 const SHARE_MESSAGES: Record<ShareResult, string | null> = {
@@ -58,7 +59,7 @@ export function SchoolSection({ onChanged }: { onChanged?: (school: School | nul
     setMessage("학교에서 나왔어요.");
   }
 
-  if (school === undefined) return <div className="h-32 animate-pulse rounded-2xl bg-slate-100" />;
+  if (school === undefined) return <SkeletonCard lines={1} button />;
 
   if (school && !choosing) {
     return (

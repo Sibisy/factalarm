@@ -21,9 +21,9 @@ export function JoinSchool({ school, inviter = null }: { school: School | null; 
   if (!school) {
     return (
       <div className="pt-6 text-center">
-        <h1 className="text-[22px] font-bold">없는 학교 코드예요</h1>
+        <h1 className="type-h1">없는 학교 코드예요</h1>
         <p className="mt-2 text-[15px] text-slate-600">초대한 친구에게 코드를 다시 물어봐 주세요.</p>
-        <Link href="/school" className="mt-8 inline-block font-semibold text-blue-700">
+        <Link href="/app/school" className="mt-8 inline-block font-semibold text-blue-700">
           우리 학교 화면으로 가기
         </Link>
       </div>
@@ -36,7 +36,7 @@ export function JoinSchool({ school, inviter = null }: { school: School | null; 
     setFailed(false);
     const joined = await joinSchool(school.code, inviter).catch(() => null);
     if (joined) {
-      router.replace("/school");
+      router.replace("/app/school");
       return;
     }
     setFailed(true);
@@ -52,7 +52,7 @@ export function JoinSchool({ school, inviter = null }: { school: School | null; 
         <div aria-hidden className="absolute -top-16 -right-10 h-48 w-48 rounded-full bg-blue-700/40 blur-3xl" />
         <div className="relative">
           <p className="text-[14px] font-semibold text-blue-300">친구가 초대했어요</p>
-          <h1 className="mt-2 text-[26px] leading-snug font-bold">
+          <h1 className="type-h1 mt-2">
             {school.name}
             <br />
             팩트알림에 들어오세요
@@ -71,7 +71,7 @@ export function JoinSchool({ school, inviter = null }: { school: School | null; 
           <>
             <p className="text-center text-[15px] text-slate-600">이미 {school.name}에 들어와 있어요.</p>
             <Link
-              href="/school"
+              href="/app/school"
               className="flex h-14 items-center justify-center rounded-2xl bg-blue-700 text-[17px] font-semibold text-white"
             >
               우리 학교 보러 가기
@@ -95,7 +95,7 @@ export function JoinSchool({ school, inviter = null }: { school: School | null; 
             {failed && <p className="text-center text-[13px] text-red-500">들어가지 못했어요. 다시 해 주세요.</p>}
           </>
         )}
-        <Link href="/" className="block text-center text-[14px] font-medium text-slate-600">
+        <Link href="/app" className="block text-center text-[14px] font-medium text-slate-600">
           팩트알림이 뭔지 먼저 볼래요
         </Link>
       </div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 export function LeagueLink() {
   return (
     <Link
-      href="/league"
+      href="/app/league"
       className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 px-4 py-3.5 text-white active:opacity-90"
     >
       <span>
