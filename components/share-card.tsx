@@ -6,14 +6,21 @@ import { logActivity } from "@/lib/titles/client";
 type Status = "idle" | "working" | "copied" | "failed";
 
 // 요약 카드 이미지를 보여주고, 폰 공유창으로 보내거나 저장한다.
-export function ShareCard({ claimId, version }: { claimId: string; version: number }) {
+export function ShareCard({
+  claimId,
+  version,
+}: {
+  claimId: string;
+  version: number;
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [open, setOpen] = useState(false);
 
   // 크게 본 카드는 Esc로도 닫는다
   useEffect(() => {
     if (!open) return;
-    const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    const close = (event: KeyboardEvent) =>
+      event.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [open]);
@@ -28,7 +35,11 @@ export function ShareCard({ claimId, version }: { claimId: string; version: numb
       const file = new File([blob], fileName, { type: "image/png" });
 
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: "팩트알림", url: pageUrl });
+        await navigator.share({
+          files: [file],
+          title: "팩트알림",
+          url: pageUrl,
+        });
         logActivity("share_claim", claimId);
         setStatus("idle");
       } else if (navigator.share) {
@@ -54,8 +65,41 @@ export function ShareCard({ claimId, version }: { claimId: string; version: numb
   return (
     <section>
       <h2 className="type-h2">요약 카드</h2>
-      {/* 썸네일 + 설명 + 버튼을 한 줄에. 썸네일을 누르면 크게 본다 */}
-      <div className="mt-3 flex items-center gap-4">
+
+      {/* 폰: 카드 이미지를 크게 보여주고 아래에 버튼 */}
+      <div className="lg:hidden">
+        <p className="mt-1 text-[14px] text-slate-600">
+          친구한테 보내면 기사로 어떻게 나왔는지 바로 볼 수 있어요.
+        </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageUrl}
+          alt="소문과 기사 요약 카드"
+          width={1080}
+          height={1080}
+          className="mt-3 aspect-square w-full rounded-2xl border border-slate-200 bg-slate-50"
+        />
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            onClick={share}
+            disabled={status === "working"}
+            className="h-12 flex-1 rounded-xl bg-blue-700 text-[15px] font-semibold text-white active:bg-blue-800 disabled:opacity-50"
+          >
+            카드 공유하기
+          </button>
+          <a
+            href={imageUrl}
+            download={fileName}
+            className="flex h-12 flex-1 items-center justify-center rounded-xl bg-slate-100 text-[15px] font-semibold text-slate-700"
+          >
+            이미지 저장
+          </a>
+        </div>
+      </div>
+
+      {/* 넓은 화면: 썸네일 + 설명 + 버튼을 한 줄에. 썸네일을 누르면 크게 본다 */}
+      <div className="mt-3 hidden items-center gap-4 lg:flex">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -63,10 +107,18 @@ export function ShareCard({ claimId, version }: { claimId: string; version: numb
           className="shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 active:opacity-80"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imageUrl} alt="" width={96} height={96} className="h-24 w-24 object-cover" />
+          <img
+            src={imageUrl}
+            alt=""
+            width={96}
+            height={96}
+            className="h-24 w-24 object-cover"
+          />
         </button>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] text-slate-600">친구한테 보내면 기사로 어떻게 나왔는지 바로 볼 수 있어요.</p>
+          <p className="text-[14px] text-slate-600">
+            친구한테 보내면 기사로 어떻게 나왔는지 바로 볼 수 있어요.
+          </p>
           <div className="mt-2.5 flex gap-2">
             <button
               type="button"
@@ -86,9 +138,13 @@ export function ShareCard({ claimId, version }: { claimId: string; version: numb
           </div>
         </div>
       </div>
-      {status === "copied" && <p className="mt-2 text-[13px] text-slate-600">링크를 복사했어요.</p>}
+      {status === "copied" && (
+        <p className="mt-2 text-[13px] text-slate-600">링크를 복사했어요.</p>
+      )}
       {status === "failed" && (
-        <p className="mt-2 text-[13px] text-slate-600">공유가 안 됐어요. 이미지 저장으로 보내 주세요.</p>
+        <p className="mt-2 text-[13px] text-slate-600">
+          공유가 안 됐어요. 이미지 저장으로 보내 주세요.
+        </p>
       )}
       {open && (
         <div

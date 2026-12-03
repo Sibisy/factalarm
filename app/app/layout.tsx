@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { BottomNav, SideNav } from "@/components/bottom-nav";
 import { HeaderAccount } from "@/components/header-account";
+import { HeaderBack } from "@/components/header-back";
 import { PrivacyShield } from "@/components/privacy/privacy-shield";
 import { LogoLink } from "@/components/titles/logo-link";
 import { TitleWatcher } from "@/components/titles/title-watcher";
@@ -13,9 +14,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <SideNav logo={<LogoLink />} />
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 bg-white/95 px-5 backdrop-blur lg:border-b lg:border-slate-200 lg:px-8">
-            <div className="lg:invisible">
-              <LogoLink />
-            </div>
+            {/* 탭 첫 화면은 로고, 나머지 화면은 이전 버튼 */}
+            <HeaderBack logo={<LogoLink />} />
             <div className="flex min-w-0 items-center justify-end gap-1.5">
               {process.env.DEMO_MODE === "true" && (
                 <span className="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold whitespace-nowrap text-slate-600">

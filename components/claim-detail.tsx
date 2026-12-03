@@ -342,15 +342,13 @@ export function ClaimDetail({
                 기사 {view.articles.length}건 · 독립 출처 {clusters.length}곳
               </p>
               <ul className="mt-3 space-y-3">
-                {(showAllArticles
-                  ? clusters
-                  : clusters.slice(0, FIRST_COUNT)
-                ).map(([first, ...others]) => (
+                {clusters.map(([first, ...others], index) => (
                   <ArticleGroup
                     key={`${first.press}-${first.date}`}
                     first={first}
                     others={others}
                     pressName={pressName}
+                    foldOnWide={!showAllArticles && index >= FIRST_COUNT}
                   />
                 ))}
               </ul>
@@ -400,15 +398,19 @@ export function ClaimDetail({
           <ShareCard claimId={id} version={version} />
         </div>
 
-        {/* 최근 것부터 FIRST_COUNT개만 보이고 나머지는 펼쳐서 본다 */}
+        {/* 넓은 화면에서만 최근 것부터 FIRST_COUNT개 보이고 나머지는 펼쳐서 본다. 폰은 전부 보인다 */}
         <section className="order-9">
           <h2 className="type-h2">타임라인</h2>
           <ol className="mt-3 space-y-4 border-l-2 border-slate-100 pl-4">
-            {(showAllTimeline
-              ? view.timeline
-              : view.timeline.slice(-FIRST_COUNT)
-            ).map(({ date, message }, index) => (
-              <li key={`${index}-${date}`}>
+            {view.timeline.map(({ date, message }, index) => (
+              <li
+                key={`${index}-${date}`}
+                className={
+                  !showAllTimeline && index < view.timeline.length - FIRST_COUNT
+                    ? "lg:hidden"
+                    : undefined
+                }
+              >
                 <p className="text-[13px] text-slate-600">{formatDate(date)}</p>
                 <p>{message}</p>
               </li>
@@ -439,7 +441,7 @@ export function ClaimDetail({
   );
 }
 
-// 처음에 보여줄 개수 (기사 출처, 타임라인). 스크롤을 줄이려고 나머지는 접어 둔다.
+// 넓은 화면에서 처음에 보여줄 개수 (기사 출처, 타임라인). 폰에서는 접지 않는다.
 const FIRST_COUNT = 3;
 
 function MoreButton({
@@ -453,7 +455,7 @@ function MoreButton({
     <button
       type="button"
       onClick={onClick}
-      className="mt-3 h-10 w-full rounded-xl bg-slate-100 text-[14px] font-semibold text-slate-700 active:bg-slate-200"
+      className="mt-3 hidden h-10 w-full lg:block rounded-xl bg-slate-100 text-[14px] font-semibold text-slate-700 active:bg-slate-200"
     >
       {children}
     </button>
@@ -535,13 +537,18 @@ function ArticleGroup({
   first,
   others,
   pressName,
+  foldOnWide = false,
 }: {
+  // 넓은 화면에서 처음 몇 곳만 보일 때 접힌 쪽 (폰은 늘 보인다)
+  foldOnWide?: boolean;
   first: ArticleView;
   others: ArticleView[];
   pressName: (press: string) => string;
 }) {
   return (
-    <li className="rounded-2xl bg-slate-50 px-4 py-4">
+    <li
+      className={`rounded-2xl bg-slate-50 px-4 py-4 ${foldOnWide ? "lg:hidden" : ""}`}
+    >
       <ArticleItem article={first} pressName={pressName} />
       {others.length > 0 && (
         <details className="mt-3 border-t border-slate-200 pt-3">
