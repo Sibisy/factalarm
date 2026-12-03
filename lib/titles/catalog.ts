@@ -210,7 +210,7 @@ export const TITLES: TitleDef[] = [
     id: "codex-master",
     name: "도감의주인",
     tier: "diamond",
-    condition: "브론즈~플래티넘 칭호 전부 모으기 (대항전 칭호는 빼고)",
+    condition: "대항전 칭호 제외 브론즈~플래티넘 칭호 전부 모으기",
     check: (_s, owned) => {
       const [have, all] = ownsAll(owned, BRONZE_TO_PLATINUM);
       return have === all;
