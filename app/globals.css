@@ -129,6 +129,18 @@ h2 {
 }
 .title-toast[data-leaving="true"] { animation: title-toast-out 320ms ease-in both; }
 
+/* 숨은 칭호: "숨겨진 칭호 해방" 카드가 왼쪽으로 쓸려 나가고 원래 알림이 들어옴 (지연은 style로 줌) */
+@keyframes title-cover-out {
+  from { transform: translateX(0); }
+  to { transform: translateX(-105%); }
+}
+.title-hidden-cover { animation: title-cover-out 480ms cubic-bezier(0.7, 0, 0.3, 1) both; }
+@keyframes title-content-in {
+  from { opacity: 0; transform: translateX(32px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.title-hidden-content { animation: title-content-in 480ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+
 /* 실버 이상: 빛이 한 번 지나감 */
 @keyframes title-shine {
   from { transform: translateX(-120%) skewX(-20deg); }
@@ -226,4 +238,5 @@ h2 {
   .title-shine, .title-sparkle, .title-edge, .title-glint, .title-ring, .title-ring-big, .title-rays { animation: none; }
   .title-emblem-rise, .title-name-reveal, .title-fade-up { animation-duration: 1ms; }
   .title-toast, .title-toast[data-leaving="true"] { animation-duration: 1ms; }
+  .title-hidden-cover, .title-hidden-content { animation-duration: 1ms; }
 }

@@ -127,6 +127,18 @@ export function TitlePreview() {
             <p className="mt-1 text-[12.5px] text-slate-500">???</p>
           </div>
         </div>
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {SAMPLES.filter((t) => t.tier !== "diamond" && t.tier !== "special").map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setToast({ key: Date.now(), title: { ...t, hidden: true } })}
+              className="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[13px] font-semibold text-white active:bg-slate-700"
+            >
+              숨은 {TIER_LABEL[t.tier]} 알림 보기
+            </button>
+          ))}
+        </div>
       </section>
 
       {toast && (

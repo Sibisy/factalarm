@@ -3,7 +3,7 @@ import { TitleEmblem, type EmblemLook } from "./title-emblem";
 
 export { TitleEmblem, type EmblemLook };
 
-export type TitleView = { id: string; name: string; tier: TitleTier; condition?: string };
+export type TitleView = { id: string; name: string; tier: TitleTier; condition?: string; hidden?: true };
 
 // 등급 강조색 (알림 글씨, 가장자리 빛)
 export const TIER_ACCENT: Record<TitleTier, string> = {

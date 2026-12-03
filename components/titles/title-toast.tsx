@@ -26,6 +26,9 @@ const TOAST_GLINTS = [
   { x: -4, y: 32, size: 8, delay: 1050 },
 ];
 
+// 숨은 칭호: 먼저 "숨겨진 칭호 해방" 카드를 보여주고, 이만큼 뒤에 왼쪽으로 쓸어내며 원래 알림을 보여준다
+const HIDDEN_INTRO = 1400;
+
 // 새 칭호 알림. 다이아·마스터는 화면 가운데 연출, 나머지는 위에서 내려오는 알림.
 // 누르면 칭호 도감의 그 칭호로 간다.
 export function TitleToast(props: { title: TitleView; href: string; onDone: () => void; look?: EmblemLook }) {
@@ -49,10 +52,11 @@ function TopToast({
   const duration = TOAST_DURATION[title.tier];
   const accent = TIER_ACCENT[title.tier];
   const rings = title.tier === "platinum";
+  const intro = title.hidden ? HIDDEN_INTRO : 0;
 
   useEffect(() => {
-    const leave = setTimeout(() => setLeaving(true), duration);
-    const done = setTimeout(onDone, duration + 320);
+    const leave = setTimeout(() => setLeaving(true), duration + intro);
+    const done = setTimeout(onDone, duration + intro + 320);
     return () => {
       clearTimeout(leave);
       clearTimeout(done);
@@ -66,7 +70,7 @@ function TopToast({
       {fx.edgeGlow && (
         <div
           className="title-edge pointer-events-none fixed inset-0 z-40"
-          style={{ boxShadow: `inset 0 0 48px 6px ${accent}55` }}
+          style={{ boxShadow: `inset 0 0 48px 6px ${accent}55`, animationDelay: `${200 + intro}ms` }}
         />
       )}
       <Link
@@ -76,17 +80,37 @@ function TopToast({
         role="status"
         className="title-toast fixed top-3 left-1/2 z-50 flex w-[min(92vw,380px)] items-center gap-3 overflow-hidden rounded-2xl bg-white p-3 shadow-[0_10px_30px_rgba(0,0,0,0.18)] ring-1 ring-black/5"
       >
+        {title.hidden && (
+          <span
+            className="title-hidden-cover absolute inset-0 z-10 flex items-center gap-3 bg-slate-900 p-3"
+            style={{ animationDelay: `${intro}ms` }}
+            aria-hidden
+          >
+            <span className="relative shrink-0 opacity-60 grayscale">
+              <TitleEmblem tier={title.tier} look={look} size={40} />
+              <span className="absolute inset-0 flex items-center justify-center text-[18px] font-black text-white">?</span>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[11px] leading-4 font-semibold text-white/50">숨은 칭호</span>
+              <span className="block text-[15px] leading-6 font-bold text-white">숨겨진 칭호가 해방됐어요</span>
+            </span>
+          </span>
+        )}
+        <span
+          className={`flex min-w-0 flex-1 items-center gap-3 ${title.hidden ? "title-hidden-content" : ""}`}
+          style={title.hidden ? { animationDelay: `${intro}ms` } : undefined}
+        >
         <span className="relative shrink-0">
           {rings &&
             [0, 1].map((i) => (
               <span
                 key={i}
                 className="title-ring pointer-events-none absolute inset-0 rounded-full border-2"
-                style={{ borderColor: accent, animationDelay: `${250 + i * 350}ms` }}
+                style={{ borderColor: accent, animationDelay: `${250 + intro + i * 350}ms` }}
               />
             ))}
           <TitleEmblem tier={title.tier} name={title.name} look={look} size={40} />
-          {fx.sparkles && TOAST_GLINTS.map((g, i) => <Glint key={i} {...g} color={accent} />)}
+          {fx.sparkles && TOAST_GLINTS.map((g, i) => <Glint key={i} {...g} delay={g.delay + intro} color={accent} />)}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] leading-4 font-semibold" style={{ color: accent }}>
@@ -100,10 +124,11 @@ function TopToast({
         <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-slate-300" aria-hidden>
           <path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
+        </span>
         {fx.shine && (
           <span
             className="title-shine pointer-events-none absolute inset-y-0 left-0 w-1/3"
-            style={{ background: `linear-gradient(90deg, transparent, ${accent}2e, transparent)` }}
+            style={{ background: `linear-gradient(90deg, transparent, ${accent}2e, transparent)`, animationDelay: `${350 + intro}ms` }}
           />
         )}
       </Link>

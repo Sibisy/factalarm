@@ -16,7 +16,13 @@ function announceEquipped(title: PublicTitle | null) {
 }
 
 const tierSchema = z.enum(["bronze", "silver", "gold", "platinum", "diamond", "special", "admin"]);
-const publicTitleSchema = z.object({ id: z.string(), name: z.string(), tier: tierSchema, condition: z.string() });
+const publicTitleSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  tier: tierSchema,
+  condition: z.string(),
+  hidden: z.literal(true).optional(),
+});
 export type PublicTitle = z.infer<typeof publicTitleSchema>;
 
 const entrySchema = z.object({
