@@ -299,3 +299,27 @@ h2 {
   line-height: 1.4;
   font-weight: 600;
 }
+
+/* ───────── 섹션 판 (SectionStack, docs/DESIGN.md "간격"·"넓은 화면") ─────────
+   바로 아래 자식 하나가 흰 판 하나. .panel-group은 폰에서는 없는 것처럼(contents) 되어
+   안의 자식이 각각 판이 되고, 넓은 화면에서는 판 여러 개를 세로로 묶는 칸이 된다. */
+.section-stack > :not(.panel-group),
+.section-stack > .panel-group > * {
+  background-color: #fff;
+  padding: 1.5rem 1.25rem;
+}
+.section-stack > .panel-group {
+  display: contents;
+}
+@media (width >= 64rem) {
+  .section-stack > :not(.panel-group),
+  .section-stack > .panel-group > * {
+    border-radius: 1rem;
+    padding-inline: 1.75rem;
+  }
+  .section-stack > .panel-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
