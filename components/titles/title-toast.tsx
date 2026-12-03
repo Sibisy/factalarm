@@ -28,6 +28,8 @@ const TOAST_GLINTS = [
 
 // 숨은 칭호: 먼저 "숨겨진 칭호 해방" 카드를 보여주고, 이만큼 뒤에 왼쪽으로 쓸어내며 원래 알림을 보여준다
 const HIDDEN_INTRO = 1400;
+// 쓸려 나가는 모양: "wave"는 물결치며 밀려감, "line"은 일자로 쭉 (되돌리려면 "line")
+const HIDDEN_SWEEP: "wave" | "line" = "wave";
 
 // 새 칭호 알림. 다이아·마스터는 화면 가운데 연출, 나머지는 위에서 내려오는 알림.
 // 누르면 칭호 도감의 그 칭호로 간다.
@@ -80,9 +82,17 @@ function TopToast({
         role="status"
         className="title-toast fixed top-3 left-1/2 z-50 flex w-[min(92vw,380px)] items-center gap-3 overflow-hidden rounded-2xl bg-white p-3 shadow-[0_10px_30px_rgba(0,0,0,0.18)] ring-1 ring-black/5"
       >
+        {title.hidden && HIDDEN_SWEEP === "wave" && (
+          // 뒤에 조금 밝은 물결이 한 겹 더 따라가서 파도가 겹쳐 밀려가는 느낌
+          <span
+            className="title-wave absolute inset-0 z-10 bg-slate-600"
+            style={{ animationDelay: `${intro + 110}ms` }}
+            aria-hidden
+          />
+        )}
         {title.hidden && (
           <span
-            className="title-hidden-cover absolute inset-0 z-10 flex items-center gap-3 bg-slate-900 p-3"
+            className={`${HIDDEN_SWEEP === "wave" ? "title-wave" : "title-hidden-cover"} absolute inset-0 z-10 flex items-center gap-3 bg-slate-900 p-3`}
             style={{ animationDelay: `${intro}ms` }}
             aria-hidden
           >
