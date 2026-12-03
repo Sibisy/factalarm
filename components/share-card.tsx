@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { logActivity } from "@/lib/titles/client";
 
 type Status = "idle" | "working" | "copied" | "failed";
@@ -8,6 +8,15 @@ type Status = "idle" | "working" | "copied" | "failed";
 // 요약 카드 이미지를 보여주고, 폰 공유창으로 보내거나 저장한다.
 export function ShareCard({ claimId, version }: { claimId: string; version: number }) {
   const [status, setStatus] = useState<Status>("idle");
+  const [open, setOpen] = useState(false);
+
+  // 크게 본 카드는 Esc로도 닫는다
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
   const imageUrl = `/app/claims/${claimId}/card?v=${version}`;
   const fileName = `팩트알림-${claimId.slice(0, 8)}.png`;
 
@@ -45,35 +54,59 @@ export function ShareCard({ claimId, version }: { claimId: string; version: numb
   return (
     <section>
       <h2 className="type-h2">요약 카드</h2>
-      <p className="mt-1 text-[14px] text-slate-600">친구한테 보내면 기사로 어떻게 나왔는지 바로 볼 수 있어요.</p>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={imageUrl}
-        alt="소문과 기사 요약 카드"
-        width={1080}
-        height={1080}
-        className="mt-3 aspect-square w-full rounded-2xl border border-slate-200 bg-slate-50"
-      />
-      <div className="mt-3 flex gap-2">
+      {/* 썸네일 + 설명 + 버튼을 한 줄에. 썸네일을 누르면 크게 본다 */}
+      <div className="mt-3 flex items-center gap-4">
         <button
           type="button"
-          onClick={share}
-          disabled={status === "working"}
-          className="h-12 flex-1 rounded-xl bg-blue-700 text-[15px] font-semibold text-white active:bg-blue-800 disabled:opacity-50"
+          onClick={() => setOpen(true)}
+          aria-label="요약 카드 크게 보기"
+          className="shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 active:opacity-80"
         >
-          카드 공유하기
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={imageUrl} alt="" width={96} height={96} className="h-24 w-24 object-cover" />
         </button>
-        <a
-          href={imageUrl}
-          download={fileName}
-          className="flex h-12 flex-1 items-center justify-center rounded-xl bg-slate-100 text-[15px] font-semibold text-slate-700"
-        >
-          이미지 저장
-        </a>
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] text-slate-600">친구한테 보내면 기사로 어떻게 나왔는지 바로 볼 수 있어요.</p>
+          <div className="mt-2.5 flex gap-2">
+            <button
+              type="button"
+              onClick={share}
+              disabled={status === "working"}
+              className="h-10 rounded-lg bg-blue-700 px-4 text-[14px] font-semibold text-white active:bg-blue-800 disabled:opacity-50"
+            >
+              공유하기
+            </button>
+            <a
+              href={imageUrl}
+              download={fileName}
+              className="flex h-10 items-center rounded-lg bg-slate-100 px-4 text-[14px] font-semibold text-slate-700"
+            >
+              저장
+            </a>
+          </div>
+        </div>
       </div>
       {status === "copied" && <p className="mt-2 text-[13px] text-slate-600">링크를 복사했어요.</p>}
       {status === "failed" && (
         <p className="mt-2 text-[13px] text-slate-600">공유가 안 됐어요. 이미지 저장으로 보내 주세요.</p>
+      )}
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="요약 카드"
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-5"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imageUrl}
+            alt="소문과 기사 요약 카드"
+            width={1080}
+            height={1080}
+            className="aspect-square w-full max-w-md rounded-2xl bg-white"
+          />
+        </div>
       )}
     </section>
   );
