@@ -225,7 +225,6 @@ function LockScreen({ type, onUnlocked }: { type: "pin" | "bio"; onUnlocked: () 
               <span key={i} className={`h-3.5 w-3.5 rounded-full ${i < pin.length ? "bg-white" : "bg-white/20"}`} />
             ))}
           </div>
-          <p className="mt-3 hidden text-center text-[12px] text-slate-500 md:block">키보드 숫자 키로도 넣을 수 있어요</p>
           <div className="mt-8 grid grid-cols-3 gap-3">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((key, i) =>
               key === "" ? (
