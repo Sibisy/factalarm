@@ -3,7 +3,8 @@
 import type { AdminAction } from "@/lib/admin-server";
 import { Loading, useAdminData } from "./use-admin-data";
 
-const LABELS: Record<string, string> = {
+// 관리자 홈의 최근 활동도 이 문구를 같이 쓴다
+export const ACTION_LABELS: Record<string, string> = {
   claim_hide: "소문 숨김",
   claim_show: "소문 다시 보이기",
   claim_mark_test: "테스트로 표시",
@@ -13,11 +14,21 @@ const LABELS: Record<string, string> = {
   notice: "공지 변경",
   stats_since: "통계 기준일 변경",
   export_claims: "소문 목록 내려받기",
+  title_grant: "칭호 주기",
+  title_revoke: "칭호 빼앗기",
+  title_reset: "칭호 초기화",
+  admin_role_set: "관리자 임명",
+  admin_role_clear: "관리자 해제",
 };
 
 const STATUS_LABELS: Record<string, string> = { open: "새로 들어옴", reviewed: "확인함", closed: "처리 끝" };
 
-function describe({ action, target, detail }: AdminAction): string | null {
+function describe({ action, target, detail, titleNames }: AdminAction): string | null {
+  if (titleNames.length > 0) {
+    // 칭호 관리에서 여러 명에게 한 기록만 사람 수가 있다 (회원별 기록의 count는 칭호 개수)
+    const count = Array.isArray(detail?.profileIds) ? ` · ${detail.profileIds.length}명` : "";
+    return `${titleNames.join(", ")}${count}`;
+  }
   if (action === "dispute_status" && typeof detail?.status === "string") return STATUS_LABELS[detail.status] ?? null;
   if (action === "notice") return typeof detail?.value === "string" && detail.value ? detail.value : "공지 내림";
   if (action === "stats_since" && typeof detail?.value === "string") return detail.value.slice(0, 10);
@@ -58,7 +69,7 @@ export function AdminActions() {
             <tr key={row.id}>
               <td className="px-4 py-3 whitespace-nowrap text-slate-500">{formatTime(row.created_at)}</td>
               <td className="px-3 py-3 font-semibold">{row.adminName ?? "알 수 없음"}</td>
-              <td className="px-3 py-3 whitespace-nowrap">{LABELS[row.action] ?? row.action}</td>
+              <td className="px-3 py-3 whitespace-nowrap">{ACTION_LABELS[row.action] ?? row.action}</td>
               <td className="max-w-xs truncate px-4 py-3 text-slate-600">{describe(row) ?? ""}</td>
             </tr>
           ))}

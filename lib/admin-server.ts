@@ -6,6 +6,7 @@ import { countBy, dailyCounts, topEntries } from "./admin-stats";
 import { STAGES } from "./stage-labels";
 import { createAdminClient } from "./supabase/admin";
 import { createUserClient } from "./supabase/server";
+import { TITLE_BY_ID } from "./titles/catalog";
 
 // 관리자 화면용 서버 코드. 모든 함수는 requireAdmin을 통과한 요청에서만 부른다.
 
@@ -202,7 +203,15 @@ const actionRowSchema = z.object({
   admin_user_id: z.string().nullable(),
 });
 
-export type AdminAction = z.infer<typeof actionRowSchema> & { adminName: string | null };
+// titleNames: 칭호를 주고 뺏은 기록이면 칭호 이름 (칭호 목록은 서버에만 있어서 여기서 붙인다)
+export type AdminAction = z.infer<typeof actionRowSchema> & { adminName: string | null; titleNames: string[] };
+
+// 칭호 기록의 대상은 칭호 ID(칭호 관리)이거나, 프로필 ID + detail.titleIds(회원별 관리)다
+function titleNamesOf({ action, target, detail }: z.infer<typeof actionRowSchema>): string[] {
+  if (!action.startsWith("title_")) return [];
+  const ids = target && TITLE_BY_ID.has(target) ? [target] : Array.isArray(detail?.titleIds) ? detail.titleIds : [];
+  return ids.map((id) => (typeof id === "string" ? (TITLE_BY_ID.get(id)?.name ?? id) : "")).filter(Boolean);
+}
 
 export async function listAdminActions(): Promise<AdminAction[]> {
   const admin = createAdminClient();
@@ -223,7 +232,11 @@ export async function listAdminActions(): Promise<AdminAction[]> {
       .in("credential_user_id", ids);
     for (const { username, credential_user_id } of accounts ?? []) names.set(credential_user_id, username);
   }
-  return rows.map((row) => ({ ...row, adminName: row.admin_user_id ? (names.get(row.admin_user_id) ?? null) : null }));
+  return rows.map((row) => ({
+    ...row,
+    adminName: row.admin_user_id ? (names.get(row.admin_user_id) ?? null) : null,
+    titleNames: titleNamesOf(row),
+  }));
 }
 
 const disputeRowSchema = z.object({

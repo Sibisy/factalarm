@@ -6,20 +6,9 @@ import { toKstDate } from "@/lib/admin-stats";
 import { formatDate } from "@/lib/format";
 import { StageBadge } from "../stage-badge";
 import type { Navigate } from "./admin-nav";
+import { ACTION_LABELS } from "./admin-actions";
 import { Panel } from "./admin-stats";
 import { useAdminData } from "./use-admin-data";
-
-const ACTION_LABELS: Record<string, string> = {
-  claim_hide: "소문 숨김",
-  claim_show: "소문 다시 보이기",
-  claim_mark_test: "테스트로 표시",
-  claim_unmark_test: "테스트 표시 해제",
-  claim_recheck: "다시 검색",
-  dispute_status: "이의 제기 처리",
-  notice: "공지 변경",
-  stats_since: "통계 기준일 변경",
-  export_claims: "소문 목록 내려받기",
-};
 
 function todayLabel(): string {
   return new Date().toLocaleDateString("ko-KR", {

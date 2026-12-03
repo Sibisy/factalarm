@@ -90,6 +90,8 @@ export function LeagueView() {
         </div>
         <p className="mt-2 text-[13px] leading-5 text-slate-500">
           인원, 제보, 관심, 참여율 4부문 등수를 더해서 합이 가장 작은 학교가 우승해요.
+          <br />
+          회원가입한 친구만 세요.
         </p>
         {league.last && (
           <p className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-[13px] text-slate-300">
