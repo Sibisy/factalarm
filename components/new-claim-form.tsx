@@ -4,9 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { CATEGORIES, type Category } from "@/lib/categories";
 import { newClaimSchema, registerClaim, type NewClaim } from "@/lib/claims";
+import type { JudgmentInput } from "@/lib/judgment";
+import { saveJudgment } from "@/lib/judgment-client";
 import { maskClaimText } from "@/lib/privacy-client";
 import { MASK_LABEL, type MaskFinding } from "@/lib/privacy-mask";
 import { findUrl } from "@/lib/url";
+import { JudgmentSheet } from "./judgment";
 
 export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
   const router = useRouter();
@@ -18,6 +21,7 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
   const [checking, setChecking] = useState(false);
   // 개인정보를 가렸으면 올리기 전에 보여주고 확인받는다
   const [pending, setPending] = useState<{ claim: NewClaim; findings: MaskFinding[] } | null>(null);
+  const [judging, setJudging] = useState<NewClaim | null>(null);
 
   function chooseCategory(value: Category, template: string) {
     setCategory(value);
@@ -49,15 +53,24 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
     await submit(parsed.data);
   }
 
+  // 등록하면 바로 첫 확인 결과가 나오므로, 등록 전에 내 판단을 먼저 받는다
   async function submit(claim: NewClaim) {
+    setSubmitting(false);
+    setJudging(claim);
+  }
+
+  async function register(claim: NewClaim, judgment: JudgmentInput | null) {
     setSubmitting(true);
     try {
       const claimId = await registerClaim(claim);
+      // 판단 저장이 실패해도 등록은 그대로 진행한다 (이미 결과가 난 같은 소문이면 저장되지 않음)
+      if (judgment) await saveJudgment(claimId, judgment).catch((error) => console.error("판단 저장 실패", error));
       router.push(`/claims/${claimId}`);
     } catch (error) {
       console.error("게시물 등록 실패", error);
       setMessage("등록이 안 됐어요. 조금 있다가 다시 해 주세요.");
       setSubmitting(false);
+      setJudging(null);
     }
   }
 
@@ -133,6 +146,8 @@ export function NewClaimForm({ sharedUrl }: { sharedUrl?: string }) {
           {checking ? "개인정보 확인하는 중" : submitting ? "등록하는 중" : "알림 받기"}
         </button>
       )}
+
+      {judging && <JudgmentSheet working={submitting} onDone={(judgment) => register(judging, judgment)} />}
     </form>
   );
 }

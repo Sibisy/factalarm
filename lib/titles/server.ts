@@ -18,6 +18,8 @@ import {
 } from "./stats";
 import { toPublic, type PublicTitle } from "./public";
 import { myGlobalRank } from "./ranking";
+import { countSameDirection } from "../judgment";
+import { judgmentStatsRows } from "../judgment-server";
 import type { TitleTier } from "./tiers";
 
 export class TitleError extends Error {
@@ -268,6 +270,12 @@ async function gatherStats(profileId: string): Promise<TitleStats> {
   }
   const bestRank = rankMarks.top1 ? 1 : rankMarks.top3 ? 3 : rankMarks.top10 ? 10 : null;
 
+  // 내 판단 (표가 아직 없으면 0으로 센다: 0017 마이그레이션 전에도 칭호 확인이 멈추지 않게)
+  const judgmentRows = await judgmentStatsRows(profileId).catch((error) => {
+    console.error("판단 기록을 못 읽음", error);
+    return [];
+  });
+
   const createdTimes = counted.map((c) => c.created_at);
   return {
     hasAccount: accountRes.data !== null,
@@ -315,6 +323,8 @@ async function gatherStats(profileId: string): Promise<TitleStats> {
     acceptedDisputes: disputesRes.count ?? 0,
     gamePlayed: new Set(refs("game_play")).size,
     gameReach: new Set(refs("game_reach")).size,
+    judgments: judgmentRows.length,
+    judgedSame: countSameDirection(judgmentRows),
     bestRank,
   };
 }

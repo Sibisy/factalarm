@@ -8,7 +8,8 @@ import { correctionSchema, type Correction } from "./correction";
 import { getNewsProvider } from "./news";
 import { NaverNewsProvider } from "./news/naver";
 import type { NewsArticle, SearchContext } from "./news/types";
-import { getCheckNotification, WEEK_NOTICE_MESSAGE } from "./notifications";
+import { hasResult } from "./judgment";
+import { getCheckNotification, JUDGED_NOTE, WEEK_NOTICE_MESSAGE } from "./notifications";
 import { sendPushToFollowers } from "./push";
 import { getAgeInDays, getNextCheckAt, planDueChecks, shouldSendWeekNotice } from "./schedule";
 import {
@@ -395,7 +396,8 @@ export async function checkClaim(
 
   for (const message of messages) {
     const activity = message === WEEK_NOTICE_MESSAGE ? undefined : "result_push";
-    await sendPushToFollowers(claimId, message, activity).catch((error) => {
+    const judgedNote = activity && hasResult(stage) ? JUDGED_NOTE : undefined;
+    await sendPushToFollowers(claimId, message, activity, judgedNote).catch((error) => {
       console.error("푸시 알림 실패", error);
     });
   }

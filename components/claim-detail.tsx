@@ -39,6 +39,7 @@ import { logActivity } from "@/lib/titles/client";
 import { CorrectionCard, type CorrectionSource } from "./correction-card";
 import { DemoPanel } from "./demo-panel";
 import { InstantCheck } from "./instant-check";
+import { JudgmentSection } from "./judgment";
 import { ShareCard } from "./share-card";
 import { StageBadge } from "./stage-badge";
 
@@ -240,7 +241,9 @@ export function ClaimDetail({ id, demoMode }: { id: string; demoMode: boolean })
         lastCheckedAt={view.lastCheckedAt}
       />
 
-      {!view.isSample && !view.isFollowing && <FollowButton claimId={id} onFollowed={reload} />}
+      {!view.isSample && !view.isFollowing && <FollowButton claimId={id} stage={view.stage} onFollowed={reload} />}
+
+      {!view.isSample && view.isFollowing && <JudgmentSection claimId={id} stage={view.stage} version={version} />}
 
       {demoMode && view.isFollowing && <DemoPanel claimId={id} onChecked={reload} />}
 

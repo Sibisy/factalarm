@@ -7,7 +7,7 @@ import { TITLE_BY_ID } from "./titles/catalog";
 // 내가 가진 기록을 한 파일로 모은다. 다른 사람 정보(누가 궁금해했는지 등)는 넣지 않는다.
 export async function exportMyData(profileId: string) {
   const admin = createAdminClient();
-  const [profile, account, claims, follows, disputes, titles, events] = await Promise.all([
+  const [profile, account, claims, follows, disputes, titles, events, judgments] = await Promise.all([
     admin.from("profiles").select("nickname, school_code, created_at, profile_public, title_main").eq("id", profileId).single(),
     admin.from("profile_accounts").select("username, created_at").eq("profile_id", profileId).maybeSingle(),
     admin.from("claims").select("id, text, category, stage, created_at, post:posts(raw_url)").eq("created_by", profileId),
@@ -15,8 +15,9 @@ export async function exportMyData(profileId: string) {
     admin.from("disputes").select("reason, evidence_url, status, created_at, claim:claims(id, text)").eq("user_id", profileId),
     admin.from("user_titles").select("title_id, earned_at").eq("profile_id", profileId),
     admin.from("activity_events").select("kind, created_at").eq("profile_id", profileId),
+    admin.from("claim_judgments").select("verdict, signals, created_at, claim:claims(id, text)").eq("profile_id", profileId),
   ]);
-  for (const res of [profile, account, claims, follows, disputes, titles, events]) if (res.error) throw res.error;
+  for (const res of [profile, account, claims, follows, disputes, titles, events, judgments]) if (res.error) throw res.error;
 
   const p = profile.data as { nickname: string | null; school_code: string | null; created_at: string; profile_public: boolean; title_main: string | null };
   const eventCounts: Record<string, number> = {};
@@ -36,6 +37,8 @@ export async function exportMyData(profileId: string) {
     claims: claims.data ?? [],
     follows: follows.data ?? [],
     disputes: disputes.data ?? [],
+    // 내 판단 먼저 남기기 (verdict: true 사실 같아, false 가짜 같아, unsure 모르겠어)
+    judgments: judgments.data ?? [],
     titles: ((titles.data ?? []) as { title_id: string; earned_at: string }[]).map((t) => ({
       title: TITLE_BY_ID.get(t.title_id)?.name ?? t.title_id,
       earnedAt: t.earned_at,

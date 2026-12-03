@@ -49,6 +49,9 @@ export type TitleStats = {
   // 진실 혹은 거짓: 푼 문제 수, 도달한 문제 수 (서로 다른 문제만)
   gamePlayed: number;
   gameReach: number;
+  // 내 판단 먼저 남기기: 남긴 판단 수, 결과와 같은 방향이었던 판단 수
+  judgments: number;
+  judgedSame: number;
   // 랭킹은 아직 없다 (null이면 랭킹 칭호는 못 받음)
   bestRank: number | null;
 };
@@ -110,6 +113,7 @@ export const TITLES: TitleDef[] = [
   { id: "invitation", name: "초대장", tier: "bronze", condition: "학교 초대 메시지 1번 공유하기", ...flag((s) => s.inviteShared) },
   { id: "fidget", name: "만지작", tier: "bronze", condition: "로고 10번 연속 누르기", hidden: true, hint: "그거 누르면 뭐 나와?", ...flag((s) => s.logoTap) },
   { id: "trainee", name: "연습생", tier: "bronze", condition: "진실 혹은 거짓 1문제 풀기", ...count((s) => s.gamePlayed, 1) },
+  { id: "intuition", name: "직감", tier: "bronze", condition: "결과가 나오기 전에 내 판단 처음 남기기", ...count((s) => s.judgments, 1) },
   { id: "fickle", name: "변덕쟁이", tier: "bronze", condition: "궁금해요를 눌렀다 취소하기 10번", hidden: true, hint: "궁금했다가, 아니었다가", ...count((s) => s.unfollows, 10) },
 
   // ───── 실버 ─────
@@ -153,6 +157,7 @@ export const TITLES: TitleDef[] = [
   { id: "official", name: "공식발표", tier: "gold", condition: "내가 올린 소문에 공식 자료가 붙기", ...flag((s) => s.officialOnMine) },
   { id: "legend-member", name: "전설의일원", tier: "gold", condition: "학교 대항전 우승 학교에서 그 시즌에 활동하기", league: true },
   { id: "detective", name: "명탐정", tier: "gold", condition: "진실 혹은 거짓 10문제 모두 도달하기", ...count((s) => s.gameReach, 10) },
+  { id: "tweezers", name: "족집게", tier: "gold", condition: "결과와 같은 방향으로 판단하기 10번", ...count((s) => s.judgedSame, 10) },
   { id: "april-fool", name: "만우절", tier: "gold", condition: "4월 1일에 소문 올리기", hidden: true, hint: "오늘만큼은 거짓말도…", ...flag((s) => s.aprilFool) },
   { id: "hidden-picture", name: "숨은그림찾기", tier: "gold", condition: "앱 곳곳에 숨긴 문장 하나 눌러보기", hidden: true, hint: "작게 쓰인 글씨를 본 적 있어?", ...flag((s) => s.hintTap) },
   { id: "new-year", name: "새해첫소문", tier: "gold", condition: "1월 1일에 소문 올리기", hidden: true, hint: "새해 첫날, 첫 마디", ...flag((s) => s.newYear) },

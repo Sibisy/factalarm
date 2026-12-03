@@ -3,6 +3,9 @@ import { getStageText, type Stage } from "./stage-labels";
 
 export const WEEK_NOTICE_MESSAGE = "일주일 지났는데 아직 확인된 게 없어요. 계속 찾아볼게요.";
 
+// 결과가 나왔을 때, 내 판단을 남긴 사람에게만 덧붙인다 (docs/JUDGMENT.md)
+export const JUDGED_NOTE = "내 판단과 비교해 보세요.";
+
 const REVERSAL_MESSAGE = "전이랑 반대되는 기사가 나왔어요.";
 const CORRECTION_MESSAGE = "등록한 소문에 정정보도가 나왔어요.";
 

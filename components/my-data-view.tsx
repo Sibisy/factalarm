@@ -6,6 +6,7 @@ import { ACCOUNT_CHANGED, getUsername } from "@/lib/account";
 import { refreshHeaderLabel } from "@/lib/account-store";
 import { clearProfileCache, ensureProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
+import { JudgmentReset } from "./judgment";
 
 const STORED = [
   { label: "아이디", note: "회원가입했을 때만. 비밀번호는 암호로 바꿔서 보관해서 우리도 못 봐요." },
@@ -13,6 +14,7 @@ const STORED = [
   { label: "학교 코드", note: "학교에 들어갔을 때만" },
   { label: "올린 소문", note: "게시물 링크와 한 문장. 개인정보는 올리기 전에 가려요." },
   { label: "궁금해요 누른 소문", note: "알림을 보내려고" },
+  { label: "내 판단", note: "결과 보기 전에 남긴 내 생각과 고른 수상한 점. 다른 학생에게는 안 보여요." },
   { label: "칭호와 활동 기록", note: "접속한 날, 공유한 횟수처럼 칭호 조건을 세는 기록" },
   { label: "알림 받을 주소", note: "알림을 켰을 때만. 폰 번호가 아니라 브라우저 알림 주소예요." },
   { label: "이의 제기", note: "내가 적은 내용과 근거 링크" },
@@ -132,11 +134,13 @@ export function MyDataView() {
         </button>
       </section>
 
+      <JudgmentReset />
+
       <section className="rounded-2xl border border-red-100 bg-red-50/40 p-4">
         <h2 className="text-[16px] font-bold text-red-700">{leaveLabel}</h2>
         <ul className="mt-2 space-y-1 text-[13px] leading-5 text-slate-600">
           {hasAccount !== false && <li>· 아이디와 비밀번호가 지워져서 다시 로그인할 수 없어요.</li>}
-          <li>· 닉네임, 학교, 칭호, 궁금해요, 활동 기록, 알림 설정이 지워져요.</li>
+          <li>· 닉네임, 학교, 칭호, 궁금해요, 내 판단, 활동 기록, 알림 설정이 지워져요.</li>
           <li>· 내가 올린 소문은 다른 친구들이 궁금해하고 있어서 남아요. 대신 올린 사람 정보가 지워져요.</li>
           <li>· 지우면 되돌릴 수 없어요.</li>
         </ul>

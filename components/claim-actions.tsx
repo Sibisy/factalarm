@@ -2,6 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { followClaim, unfollowClaim } from "@/lib/claims";
+import { canJudge, type JudgmentInput } from "@/lib/judgment";
+import { saveJudgment } from "@/lib/judgment-client";
+import type { Stage } from "@/lib/stage-labels";
+import { JudgmentSheet } from "./judgment";
 import {
   disputeSchema,
   submitDispute,
@@ -15,19 +19,35 @@ const EVIDENCE_MESSAGES: Record<Exclude<EvidenceResult, "checked">, string> = {
   failed: "잘 안 됐어요. 조금 있다가 다시 해 주세요.",
 };
 
-export function FollowButton({ claimId, onFollowed }: { claimId: string; onFollowed: () => void }) {
+// 궁금해요를 누르면, 아직 결과가 안 난 소문이면 내 판단 창을 먼저 띄운다
+export function FollowButton({ claimId, stage, onFollowed }: { claimId: string; stage: Stage; onFollowed: () => void }) {
   const [working, setWorking] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   async function handleClick() {
     setWorking(true);
     try {
       await followClaim(claimId);
+      if (canJudge(stage)) {
+        setSheet(true);
+        return;
+      }
       onFollowed();
     } catch (error) {
       console.error("팔로우 실패", error);
       setWorking(false);
     }
   }
+
+  async function judged(input: JudgmentInput | null) {
+    setSaving(true);
+    if (input) await saveJudgment(claimId, input).catch((error) => console.error("판단 저장 실패", error));
+    setSheet(false);
+    onFollowed();
+  }
+
+  if (sheet) return <JudgmentSheet working={saving} onDone={judged} />;
 
   return (
     <button

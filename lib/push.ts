@@ -2,6 +2,7 @@ import "server-only";
 import webpush from "web-push";
 import { logServerActivity } from "./titles/server";
 import { z } from "zod";
+import { judgedProfileIds } from "./judgment-server";
 import { createAdminClient } from "./supabase/admin";
 
 const GONE_STATUS_CODES = [404, 410];
@@ -24,7 +25,13 @@ function configurePush(): boolean {
 
 // 알림 실패가 추적을 멈추면 안 되므로 오류는 기록만 한다.
 // activity를 주면 알림을 받은 사람에게 활동 기록을 남긴다 (칭호 방송부: 판정 결과 알림)
-export async function sendPushToFollowers(claimId: string, body: string, activity?: string): Promise<void> {
+// judgedNote를 주면 이 소문에 내 판단을 남긴 사람에게만 그 문장을 덧붙인다
+export async function sendPushToFollowers(
+  claimId: string,
+  body: string,
+  activity?: string,
+  judgedNote?: string,
+): Promise<void> {
   if (!configurePush()) {
     console.error("푸시 설정이 없어 알림을 보내지 않았습니다");
     return;
@@ -43,13 +50,24 @@ export async function sendPushToFollowers(claimId: string, body: string, activit
     .in("user_id", followers.map(({ user_id }) => user_id));
   if (error) throw error;
 
-  const payload = JSON.stringify({ title: "팩트알림", body, url: `/claims/${claimId}` });
+  const judged = judgedNote
+    ? await judgedProfileIds(claimId).catch((judgedError) => {
+        console.error("판단 남긴 사람을 못 읽음", judgedError);
+        return new Set<string>();
+      })
+    : new Set<string>();
+  const payloadFor = (userId: string) =>
+    JSON.stringify({
+      title: "팩트알림",
+      body: judged.has(userId) ? `${body} ${judgedNote}` : body,
+      url: `/claims/${claimId}`,
+    });
 
   const received = new Set<string>();
   await Promise.all(
     z.array(subscriptionSchema.extend({ user_id: z.string() })).parse(data).map(async ({ id, user_id, endpoint, keys }) => {
       try {
-        await webpush.sendNotification({ endpoint, keys }, payload);
+        await webpush.sendNotification({ endpoint, keys }, payloadFor(user_id));
         received.add(user_id);
       } catch (sendError) {
         if (sendError instanceof webpush.WebPushError && GONE_STATUS_CODES.includes(sendError.statusCode)) {
