@@ -51,7 +51,10 @@ const items = [
 
 // 설정 안쪽 화면(/app/settings/...)에서도 설정 탭이 켜져 있게 한다
 function isActive(pathname: string, href: string) {
-  return href === "/app" ? pathname === href : pathname.startsWith(href);
+  if (href === "/app") return pathname === href;
+  // 내 정보(/app/my-data)는 설정 메뉴 안에 있다
+  if (href === "/app/settings" && pathname.startsWith("/app/my-data")) return true;
+  return pathname.startsWith(href);
 }
 
 function NavIcon({
