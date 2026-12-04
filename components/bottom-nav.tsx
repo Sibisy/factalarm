@@ -53,7 +53,8 @@ const items = [
 function isActive(pathname: string, href: string) {
   if (href === "/app") return pathname === href;
   // 내 정보(/app/my-data)는 설정 메뉴 안에 있다
-  if (href === "/app/settings" && pathname.startsWith("/app/my-data")) return true;
+  if (href === "/app/settings" && pathname.startsWith("/app/my-data"))
+    return true;
   return pathname.startsWith(href);
 }
 
@@ -70,7 +71,7 @@ function NavIcon({
     <svg
       aria-hidden
       viewBox="0 0 24 24"
-      className={className}
+      className={`fa-navicon fa-navicon-${icon} ${className}`}
       fill="none"
       stroke="currentColor"
       strokeWidth={active ? 2.1 : 1.8}
@@ -100,7 +101,7 @@ export function BottomNav() {
             }`}
           >
             <NavIcon icon={icon} active={active} className="h-6 w-6" />
-            {label}
+            <span className={`fa-navlabel-${icon}`}>{label}</span>
           </Link>
         );
       })}
@@ -114,7 +115,7 @@ export function SideNav({ logo }: { logo: ReactNode }) {
 
   return (
     <aside className="fa-nav sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-5 @5xl:flex">
-      <div className="px-2">{logo}</div>
+      <div className="fa-logo-side px-2">{logo}</div>
       <nav className="mt-8 space-y-1">
         {items.map(({ href, label, icon }) => {
           const active = isActive(pathname, href);
@@ -130,19 +131,19 @@ export function SideNav({ logo }: { logo: ReactNode }) {
               }`}
             >
               <NavIcon icon={icon} active={active} className="h-5 w-5" />
-              {label}
+              <span className={`fa-navlabel-${icon}`}>{label}</span>
             </Link>
           );
         })}
       </nav>
       <Link
         href="/app/new"
-        className="mt-6 flex h-12 items-center justify-center gap-1.5 rounded-xl bg-blue-700 text-[15px] font-bold text-white hover:bg-blue-800"
+        className="fa-register mt-6 flex h-12 items-center justify-center gap-1.5 rounded-xl bg-blue-700 text-[15px] font-bold text-white hover:bg-blue-800"
       >
         <svg
           aria-hidden
           viewBox="0 0 24 24"
-          className="h-5 w-5"
+          className="fa-register-plus h-5 w-5"
           fill="none"
           stroke="currentColor"
           strokeWidth={2.4}

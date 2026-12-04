@@ -4,11 +4,20 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
 // 아래 메뉴(탭) 첫 화면. 여기서는 로고를, 나머지 화면에서는 "이전" 버튼을 머리글 왼쪽에 둔다.
-const TAB_ROOTS = new Set(["/app", "/app/school", "/app/ranking", "/app/settings"]);
+const TAB_ROOTS = new Set([
+  "/app",
+  "/app/school",
+  "/app/ranking",
+  "/app/settings",
+]);
 
 // 앱 안에서 온 기록이 없을 때(링크로 바로 들어왔거나 새로고침) 갈 곳
 function parentOf(pathname: string): string {
-  if (pathname.startsWith("/app/settings/") || pathname.startsWith("/app/my-data")) return "/app/settings";
+  if (
+    pathname.startsWith("/app/settings/") ||
+    pathname.startsWith("/app/my-data")
+  )
+    return "/app/settings";
   if (pathname.startsWith("/app/league")) return "/app/ranking";
   if (pathname.startsWith("/app/titles")) return "/app/profile";
   if (pathname.startsWith("/app/join")) return "/app/school";
@@ -25,7 +34,8 @@ export function HeaderBack({ logo }: { logo: ReactNode }) {
     moves.current += 1;
   }, [pathname]);
 
-  if (TAB_ROOTS.has(pathname)) return <div className="@5xl:invisible">{logo}</div>;
+  if (TAB_ROOTS.has(pathname))
+    return <div className="fa-logo-head @5xl:invisible">{logo}</div>;
 
   function goBack() {
     if (moves.current > 0) router.back();

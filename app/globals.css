@@ -5,7 +5,9 @@
  * 흰 바탕, 연회색 상자, 파란 강조색 하나만 쓴다.
  */
 @theme {
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Noto Sans KR", sans-serif;
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, system-ui, "Noto Sans KR",
+    sans-serif;
 
   --color-blue-50: #e8f3ff;
   --color-blue-100: #c9e2ff;
@@ -60,201 +62,527 @@ h2 {
 /* ───────── 칭호 등급 디자인 (docs/TITLES.md) ───────── */
 
 /* 칭호 뱃지. 시안 A(facet): 평평한 색, 시안 B(sticker): 두꺼운 외곽선 */
-.tchip-facet { border: 0; }
-.tchip-facet-bronze { background: #fbeee3; color: #8a4c22; }
-.tchip-facet-silver { background: #eef1f5; color: #4a5563; }
-.tchip-facet-gold { background: #fff3c4; color: #855a00; }
-.tchip-facet-platinum { background: #d9f7f3; color: #0f6f78; }
-.tchip-facet-diamond { background: #2a1f66; color: #e3dbff; }
-.tchip-facet-special { background: #111111; color: #f5c542; }
-.tchip-facet-admin { background: #1a2a55; color: #ffffff; }
+.tchip-facet {
+  border: 0;
+}
+.tchip-facet-bronze {
+  background: #fbeee3;
+  color: #8a4c22;
+}
+.tchip-facet-silver {
+  background: #eef1f5;
+  color: #4a5563;
+}
+.tchip-facet-gold {
+  background: #fff3c4;
+  color: #855a00;
+}
+.tchip-facet-platinum {
+  background: #d9f7f3;
+  color: #0f6f78;
+}
+.tchip-facet-diamond {
+  background: #2a1f66;
+  color: #e3dbff;
+}
+.tchip-facet-special {
+  background: #111111;
+  color: #f5c542;
+}
+.tchip-facet-admin {
+  background: #1a2a55;
+  color: #ffffff;
+}
 
-.tchip-sticker { border: 1.5px solid #1f2430; box-shadow: 0 2px 0 #1f2430; color: #1f2430; }
-.tchip-sticker-bronze { background: #f2b88a; }
-.tchip-sticker-silver { background: #e3e8ee; }
-.tchip-sticker-gold { background: #ffd75e; }
-.tchip-sticker-platinum { background: #8de6dc; }
-.tchip-sticker-diamond { background: #c4b2ff; }
-.tchip-sticker-special { background: #1b1d24; color: #ffc93c; }
-.tchip-sticker-admin { background: #2a4178; color: #ffffff; }
+.tchip-sticker {
+  border: 1.5px solid #1f2430;
+  box-shadow: 0 2px 0 #1f2430;
+  color: #1f2430;
+}
+.tchip-sticker-bronze {
+  background: #f2b88a;
+}
+.tchip-sticker-silver {
+  background: #e3e8ee;
+}
+.tchip-sticker-gold {
+  background: #ffd75e;
+}
+.tchip-sticker-platinum {
+  background: #8de6dc;
+}
+.tchip-sticker-diamond {
+  background: #c4b2ff;
+}
+.tchip-sticker-special {
+  background: #1b1d24;
+  color: #ffc93c;
+}
+.tchip-sticker-admin {
+  background: #2a4178;
+  color: #ffffff;
+}
 
 /* 뱃지 위로 빛이 가끔 지나감 */
-.tchip-shine { position: relative; overflow: hidden; --sweep: 3.8s; }
-.tchip-shine-slow { --sweep: 5s; }
-.tchip-shine-fast { --sweep: 2.8s; }
+.tchip-shine {
+  position: relative;
+  overflow: hidden;
+  --sweep: 3.8s;
+}
+.tchip-shine-slow {
+  --sweep: 5s;
+}
+.tchip-shine-fast {
+  --sweep: 2.8s;
+}
 .tchip-shine::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.6) 50%, transparent 70%);
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.6) 50%,
+    transparent 70%
+  );
   transform: translateX(-130%);
   animation: tchip-sweep var(--sweep) ease-in-out infinite;
 }
 .tchip-facet-diamond.tchip-shine::after,
 .tchip-facet-special.tchip-shine::after,
 .tchip-facet-admin.tchip-shine::after {
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 236, 170, 0.35) 50%, transparent 70%);
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 236, 170, 0.35) 50%,
+    transparent 70%
+  );
 }
 @keyframes tchip-sweep {
-  0%, 60% { transform: translateX(-130%); }
-  90%, 100% { transform: translateX(130%); }
+  0%,
+  60% {
+    transform: translateX(-130%);
+  }
+  90%,
+  100% {
+    transform: translateX(130%);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tchip-shine::after { animation: none; display: none; }
+  .tchip-shine::after {
+    animation: none;
+    display: none;
+  }
 }
 
 @keyframes tier-flow {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
 }
 @keyframes tier-flow-border {
-  0% { background-position: 0 0, 0% 50%; }
-  100% { background-position: 0 0, 200% 50%; }
+  0% {
+    background-position:
+      0 0,
+      0% 50%;
+  }
+  100% {
+    background-position:
+      0 0,
+      200% 50%;
+  }
 }
 
 /* 새 칭호 알림 */
 @keyframes title-toast-in {
-  0% { transform: translate(-50%, -130%); }
-  70% { transform: translate(-50%, 6%); }
-  100% { transform: translate(-50%, 0); }
+  0% {
+    transform: translate(-50%, -130%);
+  }
+  70% {
+    transform: translate(-50%, 6%);
+  }
+  100% {
+    transform: translate(-50%, 0);
+  }
 }
 @keyframes title-toast-out {
-  from { transform: translate(-50%, 0); opacity: 1; }
-  to { transform: translate(-50%, -130%); opacity: 0; }
+  from {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -130%);
+    opacity: 0;
+  }
 }
 .title-toast {
   transform: translate(-50%, 0);
   animation: title-toast-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
-.title-toast[data-leaving="true"] { animation: title-toast-out 320ms ease-in both; }
+.title-toast[data-leaving="true"] {
+  animation: title-toast-out 320ms ease-in both;
+}
 
 /* 숨은 칭호: "숨겨진 칭호 해방" 카드가 왼쪽으로 쓸려 나가고 원래 알림이 들어옴 (지연은 style로 줌) */
 @keyframes title-cover-out {
-  from { transform: translateX(0); }
-  to { transform: translateX(-105%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-105%);
+  }
 }
-.title-hidden-cover { animation: title-cover-out 480ms cubic-bezier(0.7, 0, 0.3, 1) both; }
+.title-hidden-cover {
+  animation: title-cover-out 480ms cubic-bezier(0.7, 0, 0.3, 1) both;
+}
 /* 물결형: 오른쪽 끝이 들쭉날쭉한 물결이고, 밀려가면서 물결 모양도 계속 바뀐다 */
 @keyframes title-wave-out {
   0% {
-    clip-path: polygon(0 0, 118% 0, 124% 12.5%, 116% 25%, 126% 37.5%, 120% 50%, 115% 62.5%, 125% 75%, 119% 87.5%, 122% 100%, 0 100%);
+    clip-path: polygon(
+      0 0,
+      118% 0,
+      124% 12.5%,
+      116% 25%,
+      126% 37.5%,
+      120% 50%,
+      115% 62.5%,
+      125% 75%,
+      119% 87.5%,
+      122% 100%,
+      0 100%
+    );
   }
   30% {
-    clip-path: polygon(0 0, 82% 0, 72% 12.5%, 86% 25%, 75% 37.5%, 90% 50%, 79% 62.5%, 70% 75%, 84% 87.5%, 77% 100%, 0 100%);
+    clip-path: polygon(
+      0 0,
+      82% 0,
+      72% 12.5%,
+      86% 25%,
+      75% 37.5%,
+      90% 50%,
+      79% 62.5%,
+      70% 75%,
+      84% 87.5%,
+      77% 100%,
+      0 100%
+    );
   }
   60% {
-    clip-path: polygon(0 0, 36% 0, 48% 12.5%, 38% 25%, 52% 37.5%, 41% 50%, 33% 62.5%, 47% 75%, 39% 87.5%, 45% 100%, 0 100%);
+    clip-path: polygon(
+      0 0,
+      36% 0,
+      48% 12.5%,
+      38% 25%,
+      52% 37.5%,
+      41% 50%,
+      33% 62.5%,
+      47% 75%,
+      39% 87.5%,
+      45% 100%,
+      0 100%
+    );
   }
   100% {
-    clip-path: polygon(0 0, -34% 0, -22% 12.5%, -30% 25%, -18% 37.5%, -28% 50%, -36% 62.5%, -24% 75%, -32% 87.5%, -26% 100%, 0 100%);
+    clip-path: polygon(
+      0 0,
+      -34% 0,
+      -22% 12.5%,
+      -30% 25%,
+      -18% 37.5%,
+      -28% 50%,
+      -36% 62.5%,
+      -24% 75%,
+      -32% 87.5%,
+      -26% 100%,
+      0 100%
+    );
   }
 }
-.title-wave { animation: title-wave-out 700ms cubic-bezier(0.55, 0, 0.35, 1) both; }
-@keyframes title-content-in {
-  from { opacity: 0; transform: translateX(32px); }
-  to { opacity: 1; transform: translateX(0); }
+.title-wave {
+  animation: title-wave-out 700ms cubic-bezier(0.55, 0, 0.35, 1) both;
 }
-.title-hidden-content { animation: title-content-in 480ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes title-content-in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.title-hidden-content {
+  animation: title-content-in 480ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
 
 /* 실버 이상: 빛이 한 번 지나감 */
 @keyframes title-shine {
-  from { transform: translateX(-120%) skewX(-20deg); }
-  to { transform: translateX(320%) skewX(-20deg); }
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-20deg);
+  }
 }
-.title-shine { animation: title-shine 1100ms 350ms ease-out both; }
+.title-shine {
+  animation: title-shine 1100ms 350ms ease-out both;
+}
 
 /* 골드 이상: 반짝이 가루 */
 @keyframes title-sparkle {
-  0% { opacity: 0; transform: translateY(4px) scale(0.4); }
-  30% { opacity: 1; transform: translateY(-6px) scale(1); }
-  100% { opacity: 0; transform: translateY(-18px) scale(0.6); }
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.6);
+  }
 }
-.title-sparkle { animation: title-sparkle 1400ms ease-out both; }
+.title-sparkle {
+  animation: title-sparkle 1400ms ease-out both;
+}
 
 /* 플래티넘 이상: 화면 가장자리가 잠깐 빛남 */
 @keyframes title-edge {
-  0%, 100% { opacity: 0; }
-  30% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
 }
-.title-edge { animation: title-edge 1600ms 200ms ease-out both; }
+.title-edge {
+  animation: title-edge 1600ms 200ms ease-out both;
+}
 
 /* 특별: 화면이 잠깐 어두워짐 */
 @keyframes title-dim {
-  0% { opacity: 0; }
-  15%, 75% { opacity: 1; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
-.title-dim { animation: title-dim var(--dim-duration, 5s) ease both; }
+.title-dim {
+  animation: title-dim var(--dim-duration, 5s) ease both;
+}
 
 /* 별빛: 커졌다가 돌면서 사라짐 */
 @keyframes title-glint {
-  0% { opacity: 0; transform: scale(0) rotate(0deg); }
-  35% { opacity: 1; transform: scale(1) rotate(45deg); }
-  100% { opacity: 0; transform: scale(0.2) rotate(120deg); }
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(120deg);
+  }
 }
-.title-glint { opacity: 0; animation: title-glint 1100ms ease-out both; }
+.title-glint {
+  opacity: 0;
+  animation: title-glint 1100ms ease-out both;
+}
 
 /* 플래티넘: 메달에서 퍼지는 작은 빛 고리 */
 @keyframes title-ring {
-  0% { opacity: 0.9; transform: scale(0.7); }
-  100% { opacity: 0; transform: scale(2.1); }
+  0% {
+    opacity: 0.9;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
 }
-.title-ring { opacity: 0; animation: title-ring 1100ms ease-out both; }
+.title-ring {
+  opacity: 0;
+  animation: title-ring 1100ms ease-out both;
+}
 
 /* 다이아·마스터 가운데 연출 */
-@keyframes title-reveal-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes title-reveal-out { from { opacity: 1; } to { opacity: 0; transform: scale(1.03); } }
-.title-reveal { animation: title-reveal-in 500ms ease-out both; }
-.title-reveal[data-leaving="true"] { animation: title-reveal-out 1000ms ease-in both; }
+@keyframes title-reveal-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes title-reveal-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+.title-reveal {
+  animation: title-reveal-in 500ms ease-out both;
+}
+.title-reveal[data-leaving="true"] {
+  animation: title-reveal-out 1000ms ease-in both;
+}
 
-@keyframes title-rays-spin { to { transform: rotate(360deg); } }
-@keyframes title-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes title-rays-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes title-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .title-rays {
   opacity: 0;
-  animation: title-fade-in 1600ms 400ms ease-out forwards, title-rays-spin 24s linear infinite;
+  animation:
+    title-fade-in 1600ms 400ms ease-out forwards,
+    title-rays-spin 24s linear infinite;
 }
 @keyframes title-halo {
-  0%, 100% { opacity: 0.55; transform: scale(0.95); }
-  50% { opacity: 0.9; transform: scale(1.08); }
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
 }
-.title-halo { animation: title-halo 3.2s ease-in-out infinite; }
+.title-halo {
+  animation: title-halo 3.2s ease-in-out infinite;
+}
 
 @keyframes title-ring-big {
-  0% { opacity: 0; transform: scale(0.5); }
-  15% { opacity: 0.85; }
-  100% { opacity: 0; transform: scale(2.4); }
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  15% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
 }
-.title-ring-big { opacity: 0; animation: title-ring-big 1800ms ease-out both; }
+.title-ring-big {
+  opacity: 0;
+  animation: title-ring-big 1800ms ease-out both;
+}
 
 @keyframes title-emblem-rise {
-  0% { opacity: 0; transform: translateY(18px) scale(0.6); filter: blur(8px) brightness(2); }
-  60% { opacity: 1; transform: translateY(-4px) scale(1.08); filter: blur(0) brightness(1.4); }
-  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0) brightness(1); }
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.6);
+    filter: blur(8px) brightness(2);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.08);
+    filter: blur(0) brightness(1.4);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0) brightness(1);
+  }
 }
 @keyframes title-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
 }
-.title-emblem-rise { animation: title-emblem-rise 1100ms 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both, title-float 3.6s 1.4s ease-in-out infinite; }
+.title-emblem-rise {
+  animation:
+    title-emblem-rise 1100ms 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    title-float 3.6s 1.4s ease-in-out infinite;
+}
 
 @keyframes title-name-reveal {
-  from { opacity: 0; letter-spacing: 0.45em; filter: blur(6px); }
-  to { opacity: 1; letter-spacing: 0.02em; filter: blur(0); }
+  from {
+    opacity: 0;
+    letter-spacing: 0.45em;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.02em;
+    filter: blur(0);
+  }
 }
-.title-name-reveal { opacity: 0; animation: title-name-reveal 1300ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.title-name-reveal {
+  opacity: 0;
+  animation: title-name-reveal 1300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 
 @keyframes title-fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.title-fade-up { opacity: 0; animation: title-fade-up 800ms ease-out both; }
+.title-fade-up {
+  opacity: 0;
+  animation: title-fade-up 800ms ease-out both;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .title-shine, .title-sparkle, .title-edge, .title-glint, .title-ring, .title-ring-big, .title-rays { animation: none; }
-  .title-emblem-rise, .title-name-reveal, .title-fade-up { animation-duration: 1ms; }
-  .title-toast, .title-toast[data-leaving="true"] { animation-duration: 1ms; }
-  .title-hidden-cover, .title-hidden-content, .title-wave { animation-duration: 1ms; }
+  .title-shine,
+  .title-sparkle,
+  .title-edge,
+  .title-glint,
+  .title-ring,
+  .title-ring-big,
+  .title-rays {
+    animation: none;
+  }
+  .title-emblem-rise,
+  .title-name-reveal,
+  .title-fade-up {
+    animation-duration: 1ms;
+  }
+  .title-toast,
+  .title-toast[data-leaving="true"] {
+    animation-duration: 1ms;
+  }
+  .title-hidden-cover,
+  .title-hidden-content,
+  .title-wave {
+    animation-duration: 1ms;
+  }
 }
 
 /*
@@ -340,8 +668,53 @@ h2 {
 .fa-frame nav.fa-nav {
   view-transition-name: fa-bottomnav;
 }
-.fa-frame .fa-fab {
-  view-transition-name: fa-fab;
+/* 양쪽에 같은 것이 있으면 이어서 날아간다: 메뉴 아이콘·이름, 로고, 등록 버튼(왼쪽 메뉴 ↔ 둥근 등록 버튼) */
+.fa-frame .fa-navicon-records {
+  view-transition-name: fa-navicon-records;
+}
+.fa-frame .fa-navicon-school {
+  view-transition-name: fa-navicon-school;
+}
+.fa-frame .fa-navicon-ranking {
+  view-transition-name: fa-navicon-ranking;
+}
+.fa-frame .fa-navicon-settings {
+  view-transition-name: fa-navicon-settings;
+}
+.fa-frame .fa-navlabel-records {
+  view-transition-name: fa-navlabel-records;
+}
+.fa-frame .fa-navlabel-school {
+  view-transition-name: fa-navlabel-school;
+}
+.fa-frame .fa-navlabel-ranking {
+  view-transition-name: fa-navlabel-ranking;
+}
+.fa-frame .fa-navlabel-settings {
+  view-transition-name: fa-navlabel-settings;
+}
+.fa-frame .fa-navicon,
+.fa-frame .fa-register-plus {
+  view-transition-class: fa-icon;
+}
+/* 메뉴 이름은 새로 나타나는 왼쪽 메뉴 판에 가리지 않게 위에 둔다 */
+.fa-frame [class*="fa-navlabel-"] {
+  view-transition-class: fa-label;
+}
+.fa-frame .fa-register {
+  view-transition-name: fa-register;
+}
+.fa-frame .fa-register-plus {
+  view-transition-name: fa-register-plus;
+}
+.fa-frame .fa-logo-side {
+  view-transition-name: fa-logo;
+}
+/* 넓은 화면의 머리글 로고는 숨겨져 있으므로 폰 배치일 때만 이름을 준다 (이름이 겹치면 전환이 안 됨) */
+@container (width < 64rem) {
+  .fa-logo-head {
+    view-transition-name: fa-logo;
+  }
 }
 .fa-view-toggle {
   view-transition-name: fa-view-toggle;
@@ -406,11 +779,20 @@ h2 {
 ::view-transition-new(fa-bottomnav) {
   animation: fa-slide-in-up 0.8s cubic-bezier(0.25, 1, 0.3, 1) 0.3s both;
 }
-::view-transition-new(fa-fab) {
-  animation: fa-slide-in-up 0.8s cubic-bezier(0.25, 1, 0.3, 1) 0.4s both;
+/* 아이콘은 크기도 부드럽게 바뀌고(늘여도 그림이라 괜찮다), 움직이는 내내 천천히 겹쳐 바뀐다 */
+::view-transition-old(*.fa-icon),
+::view-transition-new(*.fa-icon) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation-duration: 1.1s;
 }
-::view-transition-old(fa-fab) {
-  animation: fa-slide-out-down 0.4s ease-in both;
+/* 이어지는 것들이 판·메뉴 위로 날아가게 */
+::view-transition-group(*.fa-icon),
+::view-transition-group(*.fa-label),
+::view-transition-group(fa-register),
+::view-transition-group(fa-logo) {
+  z-index: 10;
 }
 ::view-transition-old(fa-bottomnav) {
   animation: fa-slide-out-down 0.45s ease-in both;

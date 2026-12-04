@@ -82,16 +82,16 @@ export default function HomePage() {
         </div>
       </SectionStack>
       {/* 앱 홈의 핵심 행동. 아래 메뉴 위 오른쪽에 떠 있어서 스크롤해도 보인다. */}
-      <div className="fa-fab pointer-events-none fixed inset-x-0 @5xl:hidden bottom-[calc(env(safe-area-inset-bottom)+80px)] z-20 mx-auto flex max-w-md justify-end px-5">
+      <div className="pointer-events-none fixed inset-x-0 @5xl:hidden bottom-[calc(env(safe-area-inset-bottom)+80px)] z-20 mx-auto flex max-w-md justify-end px-5">
         <Link
           href="/app/new"
           aria-label="궁금한 게시물 등록하기"
-          className="pointer-events-auto flex h-14 items-center gap-1.5 rounded-full bg-blue-700 pr-5 pl-4 text-[16px] font-bold text-white shadow-[0_4px_12px_rgba(25,74,166,0.18)] active:bg-blue-800"
+          className="fa-register pointer-events-auto flex h-14 items-center gap-1.5 rounded-full bg-blue-700 pr-5 pl-4 text-[16px] font-bold text-white shadow-[0_4px_12px_rgba(25,74,166,0.18)] active:bg-blue-800"
         >
           <svg
             aria-hidden
             viewBox="0 0 24 24"
-            className="h-6 w-6"
+            className="fa-register-plus h-6 w-6"
             fill="none"
             stroke="currentColor"
             strokeWidth={2.4}
