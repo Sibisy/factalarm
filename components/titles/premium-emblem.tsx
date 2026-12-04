@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { AdminMark } from "./admin-mark";
 import type { TitleTier } from "@/lib/titles/tiers";
 
 // 고급스러운 시안 세 가지 (같은 육각 보석 모양)
@@ -105,17 +106,6 @@ function GlossGem({ id, tier }: { id: string; tier: TitleTier }) {
   );
 }
 
-function AdminPips({ rank }: { rank: 1 | 2 | 3 }) {
-  const xs = rank === 3 ? [24, 32, 40] : rank === 2 ? [28, 36] : [32];
-  return (
-    <>
-      {xs.map((x) => (
-        <path key={x} d={poly([x, 1.5], [x + 2.6, 4.5], [x, 7.5], [x - 2.6, 4.5])} fill="#e9c46a" stroke="#8a6420" strokeWidth="0.7" />
-      ))}
-    </>
-  );
-}
-
 export function PremiumEmblem({
   tier,
   variant,
@@ -174,7 +164,7 @@ export function PremiumEmblem({
   return (
     <>
       <g transform="translate(32 36) scale(0.84) translate(-32 -32)">{body}</g>
-      <AdminPips rank={adminRank ?? 3} />
+      <AdminMark rank={adminRank ?? 3} fill="#e9c46a" stroke="#8a6420" strokeWidth={0.7} />
     </>
   );
 }

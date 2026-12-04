@@ -1,11 +1,12 @@
 import type { TitleTier } from "@/lib/titles/tiers";
+import { AdminMark } from "./admin-mark";
 import { PremiumEmblem } from "./premium-emblem";
 import { ShapeGemBody } from "./shape-gem";
 
 // 등급 메달 (SVG). 두 가지 시안:
 // - facet(보석): 모든 등급이 같은 정육각형 보석. 등급은 색으로 구분한다 (마스터는 새벽하늘 + 앤틱 골드).
 // - sticker(스티커): 두꺼운 외곽선 + 평평한 색 + 가운데 팩트 체크.
-// 관리자는 남색 보석 + 금 테두리, 위 금 점 개수로 단계 (최고 3, 일반 2, 서브 1).
+// 관리자는 남색 보석 + 금 테두리, 위 금색 표시로 단계 (서브 점 · 일반 작대기 · 최고 별).
 
 // gloss, rim, dark는 고급 시안 (premium-emblem.tsx)
 export type EmblemLook = "facet" | "sticker" | "gloss" | "rim" | "dark";
@@ -172,25 +173,14 @@ function StickerEmblem({ tier }: { tier: Tier }) {
 }
 
 // ───────── 관리자 (두 시안 공통, 외곽선만 다름) ─────────
-// 관리자: 사파이어 정육각형 보석, 위 금 점 개수로 단계
+// 관리자: 사파이어 정육각형 보석, 위 금색 표시 하나로 단계 (서브 점, 일반 작대기, 최고 별)
 function AdminFacet({ rank }: { rank: 1 | 2 | 3 }) {
-  const xs = rank === 3 ? [23, 32, 41] : rank === 2 ? [27.5, 36.5] : [32];
   return (
     <>
       <g transform="translate(32 36) scale(0.84) translate(-32 -32)">
         <ShapeGemBody tier="admin" shape="hexagon" />
       </g>
-      {xs.map((x) => (
-        <circle
-          key={x}
-          cx={x}
-          cy="4.5"
-          r="3"
-          fill="#f5c542"
-          stroke="#8a6410"
-          strokeWidth="1"
-        />
-      ))}
+      <AdminMark rank={rank} />
     </>
   );
 }
