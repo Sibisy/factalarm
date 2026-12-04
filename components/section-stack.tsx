@@ -13,7 +13,7 @@ export function SectionStack({
 }) {
   return (
     <div
-      className={`section-stack -mx-5 flex flex-col gap-2 bg-slate-100 lg:mx-0 lg:gap-4 lg:bg-transparent ${className}`}
+      className={`section-stack -mx-5 flex flex-col gap-2 bg-slate-100 @5xl:mx-0 @5xl:gap-4 @5xl:bg-transparent ${className}`}
     >
       {children}
     </div>

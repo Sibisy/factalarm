@@ -87,7 +87,7 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="sticky bottom-0 z-30 grid grid-cols-4 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav className="fa-nav sticky bottom-0 z-30 grid grid-cols-4 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)] @5xl:hidden">
       {items.map(({ href, label, icon }) => {
         const active = isActive(pathname, href);
         return (
@@ -113,7 +113,7 @@ export function SideNav({ logo }: { logo: ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex">
+    <aside className="fa-nav sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-5 @5xl:flex">
       <div className="px-2">{logo}</div>
       <nav className="mt-8 space-y-1">
         {items.map(({ href, label, icon }) => {

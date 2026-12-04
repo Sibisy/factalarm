@@ -67,7 +67,7 @@ export function ShareCard({
       <h2 className="type-h2">요약 카드</h2>
 
       {/* 폰: 카드 이미지를 크게 보여주고 아래에 버튼 */}
-      <div className="lg:hidden">
+      <div className="@5xl:hidden">
         <p className="mt-1 text-[14px] text-slate-600">
           친구한테 보내면 기사로 어떻게 나왔는지 바로 볼 수 있어요.
         </p>
@@ -99,7 +99,7 @@ export function ShareCard({
       </div>
 
       {/* 넓은 화면: 썸네일 + 설명 + 버튼을 한 줄에. 썸네일을 누르면 크게 본다 */}
-      <div className="mt-3 hidden items-center gap-4 lg:flex">
+      <div className="mt-3 hidden items-center gap-4 @5xl:flex">
         <button
           type="button"
           onClick={() => setOpen(true)}

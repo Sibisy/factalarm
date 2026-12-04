@@ -18,12 +18,12 @@ export default function HomePage() {
   const today = toPublicCard(GAME_CARDS[dailyIndex(now(), GAME_CARDS.length)]);
 
   return (
-    <div data-panels className="pb-20 lg:pb-0">
+    <div data-panels className="pb-20 @5xl:pb-0">
       <NoticeBanner />
       {/* 섹션마다 흰 판, 사이는 회색 틈 (뉴스 앱처럼). 섹션 안 여백은 모두 같다 (docs/DESIGN.md "간격") */}
-      <SectionStack className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
+      <SectionStack className="@5xl:grid @5xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] @5xl:items-start">
         {/* 폰에서는 order 순서(내 기록 > 오늘의 문제 > 우리 학교 > 예시), 넓은 화면에서는 왼쪽(내 기록·예시)과 오른쪽(문제·학교) 칸 */}
-        <div className="panel-group lg:col-start-1 lg:row-start-1">
+        <div className="panel-group @5xl:col-start-1 @5xl:row-start-1">
           <section className="order-1 space-y-3">
             {/* 알림은 내 기록 소문에 대한 것이라 내 기록 제목 옆에 둔다 */}
             <div className="flex items-center justify-between gap-3">
@@ -54,7 +54,7 @@ export default function HomePage() {
             </ul>
           </section>
         </div>
-        <div className="panel-group lg:col-start-2 lg:row-start-1">
+        <div className="panel-group @5xl:col-start-2 @5xl:row-start-1">
           <section className="order-2 space-y-3">
             <div className="flex items-baseline justify-between">
               <h2 className="type-h2">오늘의 문제</h2>
@@ -82,7 +82,7 @@ export default function HomePage() {
         </div>
       </SectionStack>
       {/* 앱 홈의 핵심 행동. 아래 메뉴 위 오른쪽에 떠 있어서 스크롤해도 보인다. */}
-      <div className="pointer-events-none fixed inset-x-0 lg:hidden bottom-[calc(env(safe-area-inset-bottom)+80px)] z-20 mx-auto flex max-w-md justify-end px-5">
+      <div className="pointer-events-none fixed inset-x-0 @5xl:hidden bottom-[calc(env(safe-area-inset-bottom)+80px)] z-20 mx-auto flex max-w-md justify-end px-5">
         <Link
           href="/app/new"
           aria-label="궁금한 게시물 등록하기"

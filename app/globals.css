@@ -311,7 +311,8 @@ h2 {
 .section-stack > .panel-group {
   display: contents;
 }
-@media (width >= 64rem) {
+/* 넓은 배치는 창이 아니라 앱 틀(@container, ViewFrame) 너비로 정한다 */
+@container (width >= 64rem) {
   .section-stack > :not(.panel-group),
   .section-stack > .panel-group > * {
     border-radius: 1rem;
@@ -321,5 +322,53 @@ h2 {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+}
+
+/* ───────── 컴퓨터 ↔ 폰 비율 모핑 (ViewFrame, docs/DESIGN.md "비율 바꾸기") ─────────
+   같은 이름이 붙은 것끼리 이전 자리·크기에서 새 자리·크기로 날아간다 (PPT 모핑처럼). */
+.fa-frame {
+  view-transition-name: fa-frame;
+}
+.fa-frame header {
+  view-transition-name: fa-header;
+}
+.fa-frame .fa-nav {
+  view-transition-name: fa-nav;
+}
+.fa-view-toggle {
+  view-transition-name: fa-view-toggle;
+}
+.fa-frame .section-stack > :not(.panel-group),
+.fa-frame .section-stack > .panel-group > *,
+.fa-frame main > div > :not([data-panels]) > *,
+.fa-frame main > div > :not([data-panels]) > .contents > *,
+.fa-frame main h1 {
+  view-transition-name: match-element;
+}
+::view-transition-group(*) {
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+::view-transition-old(root) {
+  animation: fa-morph-fade-out 0.35s ease both;
+}
+::view-transition-new(root) {
+  animation: fa-morph-fade-in 0.5s ease 0.15s both;
+}
+@keyframes fa-morph-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fa-morph-fade-in {
+  from {
+    opacity: 0;
   }
 }

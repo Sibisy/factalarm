@@ -254,9 +254,9 @@ export function ClaimDetail({
   return (
     // 폰: 한 줄로 order 순서대로. 넓은 화면(lg): 왼쪽은 소문·기사, 오른쪽은 추적·판단·공유 (docs/DESIGN.md "넓은 화면")
     // 왼쪽·오른쪽 묶음은 폰에서 display: contents라 없는 것처럼 되고, 자식의 order로 순서를 맞춘다.
-    <div className="flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
+    <div className="flex flex-col gap-7 @5xl:grid @5xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @5xl:items-start @5xl:gap-x-10">
       {view.isSample && (
-        <div className="order-first lg:col-span-2">
+        <div className="order-first @5xl:col-span-2">
           <Notice>
             시연용으로 지어낸 소문과 가상 기사로 만든 예시예요. 기사 링크는 실제
             페이지가 없어요.
@@ -264,7 +264,7 @@ export function ClaimDetail({
         </div>
       )}
 
-      <div className="contents lg:flex lg:flex-col lg:gap-7">
+      <div className="contents @5xl:flex @5xl:flex-col @5xl:gap-7">
         <section className="order-1 space-y-2">
           <StageBadge stage={view.stage} />
           {view.hasOpposing && (
@@ -362,7 +362,7 @@ export function ClaimDetail({
         </section>
       </div>
 
-      <div className="contents lg:flex lg:flex-col lg:gap-7">
+      <div className="contents @5xl:flex @5xl:flex-col @5xl:gap-7">
         <div className="order-3 empty:hidden">
           <TrackingSummary
             day={trackingDay}
@@ -407,7 +407,7 @@ export function ClaimDetail({
                 key={`${index}-${date}`}
                 className={
                   !showAllTimeline && index < view.timeline.length - FIRST_COUNT
-                    ? "lg:hidden"
+                    ? "@5xl:hidden"
                     : undefined
                 }
               >
@@ -455,7 +455,7 @@ function MoreButton({
     <button
       type="button"
       onClick={onClick}
-      className="mt-3 hidden h-10 w-full lg:block rounded-xl bg-slate-100 text-[14px] font-semibold text-slate-700 active:bg-slate-200"
+      className="mt-3 hidden h-10 w-full @5xl:block rounded-xl bg-slate-100 text-[14px] font-semibold text-slate-700 active:bg-slate-200"
     >
       {children}
     </button>
@@ -547,7 +547,7 @@ function ArticleGroup({
 }) {
   return (
     <li
-      className={`rounded-2xl bg-slate-50 px-4 py-4 ${foldOnWide ? "lg:hidden" : ""}`}
+      className={`rounded-2xl bg-slate-50 px-4 py-4 ${foldOnWide ? "@5xl:hidden" : ""}`}
     >
       <ArticleItem article={first} pressName={pressName} />
       {others.length > 0 && (

@@ -107,8 +107,8 @@ export function RankingView() {
 
   return (
     // 폰: order 순서대로 한 줄. 넓은 화면(lg): 왼쪽은 탭·순위, 오른쪽은 내 등수·대항전 (docs/DESIGN.md "넓은 화면")
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
-      <div className="lg:col-span-2">
+    <div className="flex flex-col gap-4 @5xl:grid @5xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @5xl:items-start @5xl:gap-x-10">
+      <div className="@5xl:col-span-2">
         <h1 className="type-h1">랭킹</h1>
         <p className="mt-1 text-[13px] text-slate-500">
           소문을 많이 올린 순서예요. 하루 5개까지만 세고, 어떤 소문을 올렸는지는
@@ -116,7 +116,7 @@ export function RankingView() {
         </p>
       </div>
 
-      <div className="contents lg:flex lg:flex-col lg:gap-4">
+      <div className="contents @5xl:flex @5xl:flex-col @5xl:gap-4">
         <div className="order-1 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
           {(
             [
@@ -224,7 +224,7 @@ export function RankingView() {
         )}
       </div>
 
-      <div className="contents lg:flex lg:flex-col lg:gap-4">
+      <div className="contents @5xl:flex @5xl:flex-col @5xl:gap-4">
         {ranking && (
           <div className="order-3">
             <MyStatus

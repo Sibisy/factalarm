@@ -9,12 +9,12 @@ import {
 export default function SettingsPage() {
   return (
     <>
-      <div className="space-y-7 lg:hidden">
+      <div className="space-y-7 @5xl:hidden">
         <h1 className="type-h1">설정</h1>
         <SettingsMenu />
         <AdminLoginLink />
       </div>
-      <div className="hidden lg:block">
+      <div className="hidden @5xl:block">
         <AccountSettingsPage />
       </div>
     </>

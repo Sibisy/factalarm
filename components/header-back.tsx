@@ -25,7 +25,7 @@ export function HeaderBack({ logo }: { logo: ReactNode }) {
     moves.current += 1;
   }, [pathname]);
 
-  if (TAB_ROOTS.has(pathname)) return <div className="lg:invisible">{logo}</div>;
+  if (TAB_ROOTS.has(pathname)) return <div className="@5xl:invisible">{logo}</div>;
 
   function goBack() {
     if (moves.current > 0) router.back();

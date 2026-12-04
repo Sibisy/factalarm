@@ -68,14 +68,14 @@ export function SchoolBoard() {
 
   return (
     // 넓은 화면: 왼쪽 큰 칸은 게시물 목록, 오른쪽 칸은 학교 카드와 TOP 5. 폰에서는 학교 카드부터 차례로.
-    <SectionStack className="lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
-      <div className="panel-group lg:col-start-2 lg:row-start-1">
+    <SectionStack className="@5xl:grid @5xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] @5xl:items-start">
+      <div className="panel-group @5xl:col-start-2 @5xl:row-start-1">
         <div>
           <SchoolSection onChanged={reload} />
         </div>
         <WeeklyTop rows={state.top} />
       </div>
-      <div className="panel-group lg:col-start-1 lg:row-start-1">
+      <div className="panel-group @5xl:col-start-1 @5xl:row-start-1">
         <BoardSection title="많이 궁금해한 게시물" rows={state.rows} />
         {recent.length > 0 && (
           <BoardSection title="최근 단계가 바뀐 게시물" rows={recent} showDate />

@@ -78,7 +78,7 @@ export function SettingsMenu() {
             <Link
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3.5 px-4 py-3.5 active:bg-slate-100 ${active ? "lg:bg-blue-50" : ""}`}
+              className={`flex items-center gap-3.5 px-4 py-3.5 active:bg-slate-100 ${active ? "@5xl:bg-blue-50" : ""}`}
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700">
                 <svg
@@ -96,7 +96,7 @@ export function SettingsMenu() {
               </span>
               <span className="min-w-0 flex-1">
                 <span
-                  className={`block text-[16px] font-semibold ${active ? "lg:text-blue-700" : ""} text-slate-900`}
+                  className={`block text-[16px] font-semibold ${active ? "@5xl:text-blue-700" : ""} text-slate-900`}
                 >
                   {label}
                 </span>
@@ -107,7 +107,7 @@ export function SettingsMenu() {
               <svg
                 aria-hidden
                 viewBox="0 0 24 24"
-                className="h-5 w-5 shrink-0 text-slate-300 lg:hidden"
+                className="h-5 w-5 shrink-0 text-slate-300 @5xl:hidden"
               >
                 <path
                   d="M9 6l6 6-6 6"
@@ -142,8 +142,8 @@ export function AdminLoginLink() {
 // 넓은 화면(lg): 왼쪽에 설정 메뉴, 오른쪽에 고른 화면. 폰에서는 내용만 보인다.
 export function SettingsFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-10">
-      <aside className="hidden space-y-6 lg:sticky lg:top-20 lg:block">
+    <div className="@5xl:grid @5xl:grid-cols-[280px_minmax(0,1fr)] @5xl:items-start @5xl:gap-10">
+      <aside className="hidden space-y-6 @5xl:sticky @5xl:top-20 @5xl:block">
         <h1 className="type-h1">설정</h1>
         <SettingsMenu />
         <AdminLoginLink />
