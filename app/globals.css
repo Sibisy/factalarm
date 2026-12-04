@@ -358,7 +358,8 @@ h2 {
   animation-timing-function: cubic-bezier(0.25, 1, 0.3, 1);
 }
 /* 판 크기가 바뀌어도 글자를 늘이거나 자르지 않는다: 원래 크기 그대로 왼쪽 위에 붙여 움직인다.
-   양쪽에 다 있는 판은 새 모습만 보여주며 자리·크기를 옮긴다 (예전 글자와 겹쳐 보이지 않게).
+   양쪽에 다 있는 판은 움직이기 시작할 때 짧게(0.35초) 예전→새 모습으로 겹쳐 바뀐다.
+   한 번에 바꾸면 첫 순간에 내용이 뚝 바뀌어 끊겨 보인다.
    한쪽에만 있는 것(:only-child)은 천천히 사라지거나 나타난다. */
 ::view-transition-old(*),
 ::view-transition-new(*) {
@@ -367,14 +368,12 @@ h2 {
   object-fit: none;
 }
 ::view-transition-old(*) {
-  animation: none;
-  opacity: 0;
+  animation: fa-fade-out 0.35s ease-out both;
 }
 ::view-transition-new(*) {
-  animation: none;
+  animation: fa-fade-in 0.35s ease-out both;
 }
 ::view-transition-old(*):only-child {
-  opacity: 1;
   animation: fa-fade-out 0.45s ease both;
 }
 ::view-transition-new(*):only-child {
@@ -402,7 +401,6 @@ h2 {
   animation: fa-slide-in-left 0.9s cubic-bezier(0.25, 1, 0.3, 1) 0.15s both;
 }
 ::view-transition-old(fa-sidenav) {
-  opacity: 1;
   animation: fa-slide-out-left 0.5s ease-in both;
 }
 ::view-transition-new(fa-bottomnav) {
@@ -412,11 +410,9 @@ h2 {
   animation: fa-slide-in-up 0.8s cubic-bezier(0.25, 1, 0.3, 1) 0.4s both;
 }
 ::view-transition-old(fa-fab) {
-  opacity: 1;
   animation: fa-slide-out-down 0.4s ease-in both;
 }
 ::view-transition-old(fa-bottomnav) {
-  opacity: 1;
   animation: fa-slide-out-down 0.45s ease-in both;
 }
 @keyframes fa-slide-in-left {
