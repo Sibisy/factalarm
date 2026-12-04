@@ -1,5 +1,5 @@
 import type { TitleTier } from "@/lib/titles/tiers";
-import { AdminMark } from "./admin-mark";
+import { ADMIN_GEM_TRANSFORM, AdminMark } from "./admin-mark";
 import { PremiumEmblem } from "./premium-emblem";
 import { ShapeGemBody } from "./shape-gem";
 
@@ -177,7 +177,7 @@ function StickerEmblem({ tier }: { tier: Tier }) {
 function AdminFacet({ rank }: { rank: 1 | 2 | 3 }) {
   return (
     <>
-      <g transform="translate(32 36) scale(0.84) translate(-32 -32)">
+      <g transform={ADMIN_GEM_TRANSFORM}>
         <ShapeGemBody tier="admin" shape="hexagon" />
       </g>
       <AdminMark rank={rank} />

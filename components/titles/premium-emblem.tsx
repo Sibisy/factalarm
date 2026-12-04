@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { AdminMark } from "./admin-mark";
+import { ADMIN_GEM_TRANSFORM, AdminMark } from "./admin-mark";
 import type { TitleTier } from "@/lib/titles/tiers";
 
 // 고급스러운 시안 세 가지 (같은 육각 보석 모양)
@@ -163,7 +163,7 @@ export function PremiumEmblem({
   if (!admin) return body;
   return (
     <>
-      <g transform="translate(32 36) scale(0.84) translate(-32 -32)">{body}</g>
+      <g transform={ADMIN_GEM_TRANSFORM}>{body}</g>
       <AdminMark rank={adminRank ?? 3} fill="#e9c46a" stroke="#8a6420" strokeWidth={0.7} />
     </>
   );
