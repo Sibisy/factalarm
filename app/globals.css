@@ -340,6 +340,9 @@ h2 {
 .fa-frame nav.fa-nav {
   view-transition-name: fa-bottomnav;
 }
+.fa-frame .fa-fab {
+  view-transition-name: fa-fab;
+}
 .fa-view-toggle {
   view-transition-name: fa-view-toggle;
 }
@@ -351,47 +354,70 @@ h2 {
   view-transition-name: match-element;
 }
 ::view-transition-group(*) {
-  animation-duration: 0.75s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: 1.1s;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.3, 1);
 }
-/* 판 크기가 바뀌어도 글자를 늘이지 않는다: 원래 크기 그대로 왼쪽 위에 두고, 판 밖은 잘라낸다 */
-::view-transition-image-pair(*) {
-  overflow: hidden;
-}
+/* 판 크기가 바뀌어도 글자를 늘이거나 자르지 않는다: 원래 크기 그대로 왼쪽 위에 붙여 움직인다.
+   양쪽에 다 있는 판은 새 모습만 보여주며 자리·크기를 옮긴다 (예전 글자와 겹쳐 보이지 않게).
+   한쪽에만 있는 것(:only-child)은 천천히 사라지거나 나타난다. */
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  height: 100%;
-  width: 100%;
+  width: auto;
+  height: auto;
   object-fit: none;
-  object-position: top left;
 }
-::view-transition-old(root) {
-  animation: fa-morph-fade-out 0.35s ease both;
+::view-transition-old(*) {
+  animation: none;
+  opacity: 0;
 }
-::view-transition-new(root) {
-  animation: fa-morph-fade-in 0.5s ease 0.15s both;
+::view-transition-new(*) {
+  animation: none;
 }
-@keyframes fa-morph-fade-out {
+::view-transition-old(*):only-child {
+  opacity: 1;
+  animation: fa-fade-out 0.45s ease both;
+}
+::view-transition-new(*):only-child {
+  animation: fa-fade-in 0.6s ease 0.35s both;
+}
+@keyframes fa-fade-out {
   to {
     opacity: 0;
   }
 }
-@keyframes fa-morph-fade-in {
+@keyframes fa-fade-in {
   from {
     opacity: 0;
   }
 }
+/* 바탕은 바로 바뀐다. 바탕까지 서서히 바꾸면 화면 전체가 뿌옇게 보인다 */
+::view-transition-old(root) {
+  animation: none;
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
 ::view-transition-new(fa-sidenav) {
-  animation: fa-slide-in-left 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation: fa-slide-in-left 0.9s cubic-bezier(0.25, 1, 0.3, 1) 0.15s both;
 }
 ::view-transition-old(fa-sidenav) {
-  animation: fa-slide-out-left 0.35s ease-in both;
+  opacity: 1;
+  animation: fa-slide-out-left 0.5s ease-in both;
 }
 ::view-transition-new(fa-bottomnav) {
-  animation: fa-slide-in-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  animation: fa-slide-in-up 0.8s cubic-bezier(0.25, 1, 0.3, 1) 0.3s both;
+}
+::view-transition-new(fa-fab) {
+  animation: fa-slide-in-up 0.8s cubic-bezier(0.25, 1, 0.3, 1) 0.4s both;
+}
+::view-transition-old(fa-fab) {
+  opacity: 1;
+  animation: fa-slide-out-down 0.4s ease-in both;
 }
 ::view-transition-old(fa-bottomnav) {
-  animation: fa-slide-out-down 0.3s ease-in both;
+  opacity: 1;
+  animation: fa-slide-out-down 0.45s ease-in both;
 }
 @keyframes fa-slide-in-left {
   from {

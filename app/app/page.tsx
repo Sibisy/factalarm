@@ -82,7 +82,7 @@ export default function HomePage() {
         </div>
       </SectionStack>
       {/* 앱 홈의 핵심 행동. 아래 메뉴 위 오른쪽에 떠 있어서 스크롤해도 보인다. */}
-      <div className="pointer-events-none fixed inset-x-0 @5xl:hidden bottom-[calc(env(safe-area-inset-bottom)+80px)] z-20 mx-auto flex max-w-md justify-end px-5">
+      <div className="fa-fab pointer-events-none fixed inset-x-0 @5xl:hidden bottom-[calc(env(safe-area-inset-bottom)+80px)] z-20 mx-auto flex max-w-md justify-end px-5">
         <Link
           href="/app/new"
           aria-label="궁금한 게시물 등록하기"
