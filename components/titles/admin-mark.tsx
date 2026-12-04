@@ -14,11 +14,11 @@ export function AdminMark({
   const paint = { fill, stroke, strokeWidth, strokeLinejoin: "round" as const };
   if (rank === 1) return <circle cx="32" cy="4.5" r="3" {...paint} />;
   if (rank === 2) return <rect x="21" y="2.5" width="22" height="4" rx="1.5" {...paint} />;
-  // 별: 꼭짓점 5개, 가운데 (32, 6.4)
+  // 별: 꼭짓점 5개, 가운데 (32, 8.2). 작게 볼 때도 점과 구분되게 크게, 보석 위에 살짝 얹힌다
   const points = Array.from({ length: 10 }, (_, i) => {
-    const r = i % 2 === 0 ? 6.2 : 2.6;
+    const r = i % 2 === 0 ? 8 : 3.3;
     const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    return `${(32 + r * Math.cos(a)).toFixed(2)},${(6.4 + r * Math.sin(a)).toFixed(2)}`;
+    return `${(32 + r * Math.cos(a)).toFixed(2)},${(8.2 + r * Math.sin(a)).toFixed(2)}`;
   }).join(" ");
   return <polygon points={points} {...paint} />;
 }
