@@ -333,8 +333,12 @@ h2 {
 .fa-frame header {
   view-transition-name: fa-header;
 }
-.fa-frame .fa-nav {
-  view-transition-name: fa-nav;
+/* 메뉴는 모양이 너무 달라서 늘이지 않고, 왼쪽 메뉴는 옆에서·아래 메뉴는 아래에서 미끄러져 들어온다 */
+.fa-frame aside.fa-nav {
+  view-transition-name: fa-sidenav;
+}
+.fa-frame nav.fa-nav {
+  view-transition-name: fa-bottomnav;
 }
 .fa-view-toggle {
   view-transition-name: fa-view-toggle;
@@ -350,10 +354,15 @@ h2 {
   animation-duration: 0.75s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* 판 크기가 바뀌어도 글자를 늘이지 않는다: 원래 크기 그대로 왼쪽 위에 두고, 판 밖은 잘라낸다 */
+::view-transition-image-pair(*) {
+  overflow: hidden;
+}
 ::view-transition-old(*),
 ::view-transition-new(*) {
   height: 100%;
-  object-fit: cover;
+  width: 100%;
+  object-fit: none;
   object-position: top left;
 }
 ::view-transition-old(root) {
@@ -369,6 +378,42 @@ h2 {
 }
 @keyframes fa-morph-fade-in {
   from {
+    opacity: 0;
+  }
+}
+::view-transition-new(fa-sidenav) {
+  animation: fa-slide-in-left 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+::view-transition-old(fa-sidenav) {
+  animation: fa-slide-out-left 0.35s ease-in both;
+}
+::view-transition-new(fa-bottomnav) {
+  animation: fa-slide-in-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+::view-transition-old(fa-bottomnav) {
+  animation: fa-slide-out-down 0.3s ease-in both;
+}
+@keyframes fa-slide-in-left {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+@keyframes fa-slide-out-left {
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+@keyframes fa-slide-in-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+@keyframes fa-slide-out-down {
+  to {
+    transform: translateY(100%);
     opacity: 0;
   }
 }
