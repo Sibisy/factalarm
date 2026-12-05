@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import { AdminClaimDetailPanel } from "./admin-claim-detail";
 import type { AdminAction, AdminClaim, AdminStats } from "@/lib/admin-server";
 import { toKstDate } from "@/lib/admin-stats";
 import { formatDate } from "@/lib/format";
@@ -29,6 +30,7 @@ export function AdminHome({ username, onNavigate }: { username: string | null; o
   const claims = useAdminData<AdminClaim[]>("/api/admin/claims?q=").state;
   const actions = useAdminData<AdminAction[]>("/api/admin/actions").state;
   const settings = useAdminData<{ notice: string }>("/api/admin/settings").state;
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const today = toKstDate(new Date());
   const todayClaims = claims.status === "ready" ? claims.data.filter((c) => !c.is_test && toKstDate(c.created_at) === today).length : null;
@@ -147,9 +149,9 @@ export function AdminHome({ username, onNavigate }: { username: string | null; o
               {claims.data.slice(0, 5).map((claim) => (
                 <li key={claim.id} className="flex items-center gap-3 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <Link href={`/app/claims/${claim.id}`} className="block truncate text-[14px] font-semibold hover:underline">
+                    <button type="button" onClick={() => setOpenId(claim.id)} className="block w-full truncate text-left text-[14px] font-semibold hover:underline">
                       {claim.text}
-                    </Link>
+                    </button>
                     <p className="text-[12px] text-slate-500">
                       {formatDate(claim.created_at)}
                       {claim.is_test && " · 테스트"}
@@ -209,6 +211,7 @@ export function AdminHome({ username, onNavigate }: { username: string | null; o
           </button>
         </Panel>
       </div>
+      {openId && <AdminClaimDetailPanel claimId={openId} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

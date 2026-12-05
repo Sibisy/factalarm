@@ -57,7 +57,7 @@ export function ViewFrame({ children }: { children: ReactNode }) {
       <button
         type="button"
         onClick={toggle}
-        className="fa-view-toggle fixed right-6 bottom-6 z-40 hidden h-11 items-center gap-2 rounded-full bg-slate-900 pr-4 pl-3.5 text-[14px] font-semibold text-white shadow-lg hover:bg-slate-800 lg:flex"
+        className="fa-view-toggle fixed right-6 bottom-6 z-30 hidden h-11 items-center gap-2 rounded-full bg-slate-900 pr-4 pl-3.5 text-[14px] font-semibold text-white shadow-lg hover:bg-slate-800 lg:flex"
       >
         <svg
           aria-hidden

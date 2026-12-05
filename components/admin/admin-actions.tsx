@@ -90,27 +90,41 @@ export function AdminActions() {
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-      <table className="w-full min-w-[34rem] text-left text-[13px]">
-        <thead className="bg-slate-50 text-[12px] text-slate-500">
-          <tr>
-            <th className="px-4 py-2.5 font-semibold">언제</th>
-            <th className="px-3 py-2.5 font-semibold">누가</th>
-            <th className="px-3 py-2.5 font-semibold">무엇을</th>
-            <th className="px-4 py-2.5 font-semibold">내용</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {state.data.map((row) => (
-            <tr key={row.id}>
-              <td className="px-4 py-3 whitespace-nowrap text-slate-500">{formatTime(row.created_at)}</td>
-              <td className="px-3 py-3 font-semibold">{row.adminName ?? "알 수 없음"}</td>
-              <td className="px-3 py-3 whitespace-nowrap">{ACTION_LABELS[row.action] ?? row.action}</td>
-              <td className="max-w-xs truncate px-4 py-3 text-slate-600">{describe(row) ?? ""}</td>
+    <>
+      {/* 폰: 표가 옆으로 잘리지 않게 한 줄씩 */}
+      <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white md:hidden">
+        {state.data.map((row) => (
+          <li key={row.id} className="px-4 py-3">
+            <p className="text-[12px] text-slate-500">
+              {formatTime(row.created_at)} · <b className="text-slate-700">{row.adminName ?? "알 수 없음"}</b>
+            </p>
+            <p className="mt-0.5 text-[14px] font-semibold">{ACTION_LABELS[row.action] ?? row.action}</p>
+            {describe(row) && <p className="mt-0.5 text-[13px] break-all text-slate-600">{describe(row)}</p>}
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white md:block">
+        <table className="w-full min-w-[34rem] text-left text-[13px]">
+          <thead className="bg-slate-50 text-[12px] text-slate-500">
+            <tr>
+              <th className="px-4 py-2.5 font-semibold">언제</th>
+              <th className="px-3 py-2.5 font-semibold">누가</th>
+              <th className="px-3 py-2.5 font-semibold">무엇을</th>
+              <th className="px-4 py-2.5 font-semibold">내용</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {state.data.map((row) => (
+              <tr key={row.id}>
+                <td className="px-4 py-3 whitespace-nowrap text-slate-500">{formatTime(row.created_at)}</td>
+                <td className="px-3 py-3 font-semibold">{row.adminName ?? "알 수 없음"}</td>
+                <td className="px-3 py-3 whitespace-nowrap">{ACTION_LABELS[row.action] ?? row.action}</td>
+                <td className="max-w-xs truncate px-4 py-3 text-slate-600">{describe(row) ?? ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }

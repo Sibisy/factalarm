@@ -454,3 +454,62 @@ export async function setMemberRole(actor: AdminUser, profileId: string, role: A
   }
   return "ok";
 }
+
+// 관리자 화면 안에서 소문 하나를 자세히 본다 (숨긴 소문도 보인다). 기사 본문은 없고 제목·짧은 요약·링크만.
+const claimDetailSchema = z.object({
+  id: z.string().uuid(),
+  text: z.string(),
+  stage: z.enum(STAGES),
+  category: z.string(),
+  created_at: z.string(),
+  last_checked_at: z.string().nullable(),
+  hidden: z.boolean(),
+  is_test: z.boolean(),
+  post: z.object({ raw_url: z.string() }).nullable(),
+});
+const claimDetailArticleSchema = z.object({
+  relation: z.enum(["refutes", "supports", "unrelated", "mentions_only"]),
+  confidence: z.number(),
+  summary: z.string().nullable(),
+  is_submitted: z.boolean(),
+  article: z.object({
+    url: z.string(),
+    title: z.string(),
+    press: z.string().nullable(),
+    domain: z.string(),
+    published_at: z.string().nullable(),
+  }),
+});
+
+export async function getClaimDetail(id: string) {
+  const admin = createAdminClient();
+  const [claim, articles, timeline, follows, disputes] = await Promise.all([
+    admin
+      .from("claims")
+      .select("id, text, stage, category, created_at, last_checked_at, hidden, is_test, post:posts(raw_url)")
+      .eq("id", id)
+      .maybeSingle(),
+    admin
+      .from("claim_articles")
+      .select("relation, confidence, summary, is_submitted, article:articles(url, title, press, domain, published_at)")
+      .eq("claim_id", id),
+    admin.from("timeline_events").select("message, created_at").eq("claim_id", id).order("created_at"),
+    admin.from("claim_followers").select("claim_id", { count: "exact", head: true }).eq("claim_id", id),
+    admin
+      .from("disputes")
+      .select("id, reason, evidence_url, status, created_at")
+      .eq("claim_id", id)
+      .order("created_at", { ascending: false }),
+  ]);
+  for (const result of [claim, articles, timeline, follows, disputes]) if (result.error) throw result.error;
+  if (!claim.data) return null;
+  return {
+    claim: claimDetailSchema.parse(claim.data),
+    articles: z.array(claimDetailArticleSchema).parse(articles.data),
+    timeline: z.array(z.object({ message: z.string(), created_at: z.string() })).parse(timeline.data),
+    followers: follows.count ?? 0,
+    disputes: z.array(disputeRowSchema.omit({ claim: true })).parse(disputes.data),
+  };
+}
+
+export type AdminClaimDetail = NonNullable<Awaited<ReturnType<typeof getClaimDetail>>>;

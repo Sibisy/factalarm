@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AdminClaimDetailPanel } from "./admin-claim-detail";
 import { useState } from "react";
 import type { AdminDispute } from "@/lib/admin-server";
 import { formatDate } from "@/lib/format";
@@ -26,6 +26,7 @@ export function AdminDisputes({ canModerate }: { canModerate: boolean }) {
   const [filter, setFilter] = useState<"open" | "all">("open");
   const [working, setWorking] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   if (state.status !== "ready") return <Loading state={state} />;
   const disputes = state.data.filter((dispute) => filter === "all" || dispute.status !== "closed");
@@ -73,9 +74,9 @@ export function AdminDisputes({ canModerate }: { canModerate: boolean }) {
               </span>
               <span className="text-[12px] text-slate-400">{formatDate(dispute.created_at)}</span>
             </div>
-            <Link href={`/app/claims/${dispute.claim.id}`} className="mt-2 block text-[15px] font-semibold">
+            <button type="button" onClick={() => setOpenId(dispute.claim.id)} className="mt-2 block text-left text-[15px] font-semibold hover:underline">
               {dispute.claim.text}
-            </Link>
+            </button>
             <p className="text-[12px] text-slate-500">지금 단계 · {getStageText(dispute.claim.stage)}</p>
             <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-[14px] break-keep whitespace-pre-wrap text-slate-700">
               {dispute.reason}
@@ -145,6 +146,7 @@ export function AdminDisputes({ canModerate }: { canModerate: boolean }) {
           </li>
         ))}
       </ul>
+      {openId && <AdminClaimDetailPanel claimId={openId} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

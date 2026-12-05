@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AdminClaimDetailPanel } from "./admin-claim-detail";
 import { useState, type FormEvent } from "react";
 import type { AdminClaim } from "@/lib/admin-server";
 import { CATEGORIES } from "@/lib/categories";
@@ -35,6 +35,7 @@ export function AdminClaims({
   const { state, reload } = useAdminData<AdminClaim[]>(`/api/admin/claims?q=${encodeURIComponent(search)}`);
   const [working, setWorking] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   // 대시보드에서 넘어왔으면 통계와 같게 테스트 소문은 빼고 보여준다.
   const [showTest, setShowTest] = useState(!filter);
 
@@ -173,7 +174,7 @@ export function AdminClaims({
                 {visible.map((claim) => (
                   <tr key={claim.id} className={claim.hidden ? "bg-slate-50 text-slate-400" : ""}>
                     <td className="max-w-xs px-4 py-3">
-                      <Link href={`/app/claims/${claim.id}`} className="line-clamp-2 font-semibold hover:underline">
+                      <button type="button" onClick={() => setOpenId(claim.id)} className="line-clamp-2 text-left font-semibold hover:underline">
                         {claim.hidden && (
                           <span className="mr-1.5 rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-white">숨김</span>
                         )}
@@ -181,7 +182,7 @@ export function AdminClaims({
                           <span className="mr-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-800">테스트</span>
                         )}
                         {claim.text}
-                      </Link>
+                      </button>
                     </td>
                     <td className="px-3 py-3">
                       <StageBadge stage={claim.stage} />
@@ -212,9 +213,9 @@ export function AdminClaims({
                     <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[12px] font-semibold text-amber-800">테스트</span>
                   )}
                 </div>
-                <Link href={`/app/claims/${claim.id}`} className="mt-2 block text-[15px] leading-snug font-semibold">
+                <button type="button" onClick={() => setOpenId(claim.id)} className="mt-2 block text-left text-[15px] leading-snug font-semibold">
                   {claim.text}
-                </Link>
+                </button>
                 <p className="mt-1 text-[12px] text-slate-500">
                   {CATEGORY_LABELS[claim.category] ?? claim.category} · {formatDate(claim.created_at)} · 궁금해요{" "}
                   {claim.followers} · 이의 {claim.disputes}
@@ -224,6 +225,17 @@ export function AdminClaims({
             ))}
           </ul>
         </>
+      )}
+
+      {openId && (
+        <AdminClaimDetailPanel
+          claimId={openId}
+          onClose={() => setOpenId(null)}
+          actions={(() => {
+            const claim = state.status === "ready" ? state.data.find(({ id }) => id === openId) : undefined;
+            return claim ? actions(claim) : undefined;
+          })()}
+        />
       )}
     </div>
   );
