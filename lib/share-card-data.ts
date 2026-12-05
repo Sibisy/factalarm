@@ -42,7 +42,10 @@ const articleSchema = z.object({
 });
 
 // 카드는 링크만 있으면 누구나(카톡 미리보기 등) 보므로, 화면에 이미 보이는 내용만 담는다.
-export async function loadCardData(id: string): Promise<CardData | null> {
+export async function loadCardData(
+  id: string,
+  { includeHidden = false }: { includeHidden?: boolean } = {},
+): Promise<CardData | null> {
   const sample = SAMPLE_CLAIMS.find((claim) => claim.id === id);
   if (sample) {
     const articles = sample.articles.map((article) => ({
@@ -71,8 +74,8 @@ export async function loadCardData(id: string): Promise<CardData | null> {
   if (error) throw error;
   if (!data) return null;
   const claim = claimSchema.parse(data);
-  // 관리자가 숨긴 소문은 카드도 만들지 않는다.
-  if (claim.hidden) return null;
+  // 관리자가 숨긴 소문은 카드도 만들지 않는다 (관리자 화면에서 볼 때만 만든다).
+  if (claim.hidden && !includeHidden) return null;
 
   const { data: rows, error: articleError } = await supabase
     .from("claim_articles")

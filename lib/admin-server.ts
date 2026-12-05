@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ADMIN_ROLES, ADMIN_TITLE_ID, ADMIN_TITLE_IDS, hasRole, type AdminRole } from "./admin-roles";
 import { countBy, dailyCounts, topEntries } from "./admin-stats";
+import { correctionSchema } from "./correction";
 import { STAGES } from "./stage-labels";
 import { createAdminClient } from "./supabase/admin";
 import { createUserClient } from "./supabase/server";
@@ -465,6 +466,7 @@ const claimDetailSchema = z.object({
   last_checked_at: z.string().nullable(),
   hidden: z.boolean(),
   is_test: z.boolean(),
+  correction: correctionSchema.nullable(),
   post: z.object({ raw_url: z.string() }).nullable(),
 });
 const claimDetailArticleSchema = z.object({
@@ -486,7 +488,7 @@ export async function getClaimDetail(id: string) {
   const [claim, articles, timeline, follows, disputes] = await Promise.all([
     admin
       .from("claims")
-      .select("id, text, stage, category, created_at, last_checked_at, hidden, is_test, post:posts(raw_url)")
+      .select("id, text, stage, category, created_at, last_checked_at, hidden, is_test, correction, post:posts(raw_url)")
       .eq("id", id)
       .maybeSingle(),
     admin

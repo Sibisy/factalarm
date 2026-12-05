@@ -168,12 +168,14 @@ export function AdminApp() {
             </span>
           </div>
           <div className="mt-2 grid grid-cols-2 gap-1.5">
-            <Link
+            <a
               href="/app"
+              target="_blank"
+              rel="noopener noreferrer"
               className="rounded-lg bg-white/5 py-2 text-center text-[12px] font-semibold text-slate-300 hover:bg-white/10"
             >
-              앱 보기
-            </Link>
+              앱에서 보기 ↗
+            </a>
             <button
               type="button"
               onClick={handleLogout}

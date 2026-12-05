@@ -6,6 +6,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { formatDate } from "@/lib/format";
 import { toPlainText } from "@/lib/plain-text";
 import { classifyEvidence } from "@/lib/stage";
+import { CorrectionCard } from "../correction-card";
 import { StageBadge } from "../stage-badge";
 import { Loading, useAdminData } from "./use-admin-data";
 
@@ -94,6 +95,7 @@ export function AdminClaimDetailPanel({
 
 function Body({ detail, actions }: { detail: AdminClaimDetail; actions?: ReactNode }) {
   const { claim, articles, timeline, followers, disputes } = detail;
+  const cardUrl = `/api/admin/claims/${claim.id}/card?v=${encodeURIComponent(claim.last_checked_at ?? claim.stage)}`;
   const shown = articles
     .map((item) => ({
       ...item,
@@ -137,6 +139,43 @@ function Body({ detail, actions }: { detail: AdminClaimDetail; actions?: ReactNo
           </a>
         )}
         {actions && <div className="mt-3">{actions}</div>}
+      </section>
+
+      {claim.correction && (
+        <CorrectionCard
+          correction={claim.correction}
+          sources={[
+            ...new Map(
+              shown
+                .filter(({ evidence }) => evidence === "refutes" || evidence === "supports")
+                .map(({ article }) => [article.press ?? article.domain, { press: article.press ?? article.domain, url: article.url }]),
+            ).values(),
+          ]}
+        />
+      )}
+
+      <section className="rounded-2xl border border-slate-200 bg-white px-4 py-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-[14px] font-bold">요약 카드</h3>
+          <a
+            href={cardUrl}
+            download={`factalarm-${claim.id.slice(0, 8)}.png`}
+            className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[12px] font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            이미지 저장
+          </a>
+        </div>
+        <p className="mt-1 text-[12px] text-slate-500">
+          {claim.hidden ? "숨긴 소문이라 학생들에게는 이 카드가 열리지 않아요." : "학생이 공유하면 이 카드가 보여요."}
+        </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={cardUrl}
+          alt="요약 카드"
+          width={1080}
+          height={1080}
+          className="mt-3 aspect-square w-full rounded-xl border border-slate-100 bg-slate-100"
+        />
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white px-4 py-4">
