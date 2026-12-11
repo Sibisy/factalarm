@@ -73,9 +73,48 @@ const VACCINE_MAGNET: MockArticle[] = [
   },
 ];
 
+// 발표 사례 "성심당에서 두바이 쫀득 쿠키 판대" (발표 자료와 같은 지어낸 사례, 2026-12-11)
+// 0일 SNS 화제 보도 → 1일 받아쓴 출시 보도 → 2일 그 언론사의 정정보도와 가게 측 입장
+// 가게 이름만 발표 자료를 따르고, 언론사·기사·링크·입장은 모두 지어낸 것이다.
+const BAKERY_COOKIE: MockArticle[] = [
+  {
+    day: 0,
+    url: "https://gasang.example.com/news/dujjonku-sns",
+    title: "\"성심당에 두쫀쿠 나왔다\" SNS 사진 화제, 가게 측 확인은 아직",
+    description: "성심당 두바이 쫀득 쿠키 사진이 SNS에서 퍼지고 있지만 가게 측 확인은 아직 없다는 가상 기사.",
+    press: "가상일보",
+    domain: "gasang.example.com",
+  },
+  {
+    day: 1,
+    url: "https://yesi.example.com/news/dujjonku-launch",
+    title: "성심당, 두바이 쫀득 쿠키 판매 시작… 벌써 오픈런 조짐",
+    description: "SNS에 올라온 사진을 바탕으로 성심당이 두바이 쫀득 쿠키를 팔기 시작했다고 전한 가상 기사.",
+    press: "예시뉴스",
+    domain: "yesi.example.com",
+  },
+  {
+    day: 2,
+    url: "https://yesi.example.com/news/dujjonku-correction",
+    title: "[정정보도] 성심당 두바이 쫀득 쿠키 판매 보도를 바로잡습니다",
+    description: "성심당이 두바이 쫀득 쿠키를 판다는 앞선 보도가 사실이 아니어서 바로잡는다는 가상 정정보도.",
+    press: "예시뉴스",
+    domain: "yesi.example.com",
+  },
+  {
+    day: 2,
+    url: "https://moui.example.com/news/dujjonku-ai-image",
+    title: "성심당 공식 입장문 \"두바이 쫀득 쿠키 판매한 적 없다\"… SNS 사진은 AI로 만든 것",
+    description: "성심당이 공식 입장문을 내고 해당 제품을 판 적이 없으며 퍼진 사진은 AI로 만든 이미지라고 직접 밝혔다는 가상 기사.",
+    press: "모의신문",
+    domain: "moui.example.com",
+  },
+];
+
 const SCENARIOS = [
-  { keyword: "다온별", articles: SINGER_RUMOR },
-  { keyword: "자석", articles: VACCINE_MAGNET },
+  { keywords: ["성심당", "두쫀쿠", "쫀득"], articles: BAKERY_COOKIE },
+  { keywords: ["다온별"], articles: SINGER_RUMOR },
+  { keywords: ["자석"], articles: VACCINE_MAGNET },
 ];
 
 // 시나리오에 없는 주장은 끝까지 기사가 나오지 않는 소문으로 다룬다.
@@ -83,7 +122,7 @@ export class MockNewsProvider implements NewsProvider {
   async search(query: string, { claimCreatedAt, now }: SearchContext): Promise<NewsArticle[]> {
     const elapsedDays = (now.getTime() - claimCreatedAt.getTime()) / DAY_MS;
 
-    return SCENARIOS.filter(({ keyword }) => query.includes(keyword))
+    return SCENARIOS.filter(({ keywords }) => keywords.some((keyword) => query.includes(keyword)))
       .flatMap(({ articles }) => articles)
       .filter(({ day }) => day <= elapsedDays)
       .map(({ day, ...article }) => ({

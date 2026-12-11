@@ -65,7 +65,7 @@ function Card({ card, logo }: { card: CardData; logo: string }) {
           <span style={{ fontSize: 40, fontWeight: 700 }}>팩트알림</span>
         </div>
         <span style={{ fontSize: 30, fontWeight: 500, color: MUTE }}>
-          {isSample ? "예시 · 실제 사례" : `${trackingDay}일째 따라가는 중`}
+          {isSample ? "예시 · 지어낸 사례" : `${trackingDay}일째 따라가는 중`}
         </span>
       </div>
 
